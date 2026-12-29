@@ -1,0 +1,544 @@
+.section.paper {
+  background: var(--paper);
+  color: var(--ink);
+  --rule: #13131340;
+  padding-bottom: 0;
+}
+.manifesto {
+  max-width: 19em;
+  font-size: clamp(39px, 6.45vw, 137px);
+  line-height: 1.075;
+  letter-spacing: -0.069em;
+  font-weight: 550;
+  margin: 4vw 0 9vw;
+}
+.portrait-grid,
+.skills {
+  display: grid;
+  grid-template-columns: 0.76fr 1fr;
+  gap: 11vw;
+}
+.portrait-grid {
+  align-items: center;
+}
+.portrait {
+  aspect-ratio: 4/5;
+  background: #ff5126;
+  overflow: hidden;
+  position: relative;
+  border-radius: var(--radius);
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.portrait-grid h2 {
+  font-size: clamp(38px, 5.4vw, 124px);
+  max-width: 13ch;
+  letter-spacing: -0.064em;
+  margin-bottom: 36px;
+}
+.portrait-grid p {
+  max-width: 45ch;
+  font-size: clamp(16px, 1.45vw, 30px);
+  margin-bottom: 1em;
+  letter-spacing: -0.03em;
+}
+.portrait-grid .text-link {
+  margin-top: 15px;
+  font-size: 18px;
+}
+.skills {
+  margin-top: 8vw;
+  border-top: 1px solid var(--rule);
+  padding-top: 38px;
+}
+.skills h3 {
+  letter-spacing: -0.062em;
+}
+.skills dl > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 14px;
+  padding: 19px 0;
+  font-size: clamp(15px, 1.15vw, 26px);
+  border-bottom: 1px solid var(--rule);
+}
+.skills dl > div:first-child {
+  padding-top: 0;
+}
+.skills dt {
+  font-weight: 700;
+}
+.skills dd {
+  color: #424242;
+}
+.marquee {
+  overflow: clip;
+  margin-top: 9vw;
+  background: var(--heat);
+  color: var(--ink);
+}
+.marquee > div,
+.marquee span {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+.marquee span {
+  font-size: clamp(42px, 6.5vw, 140px);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 1.25;
+  padding: 0.18em 0 0.24em;
+  white-space: nowrap;
+}
+.marquee svg {
+  width: 0.62em;
+  margin: 0.08em 0.58em 0;
+}
+.experiments {
+  margin-top: 5vw;
+  display: grid;
+  grid-template-columns: 1fr 2.15fr;
+  gap: 6vw;
+}
+.lab-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lab-controls [role="group"] button {
+  width: 100%;
+  padding: 0.65em 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: clamp(23px, 2.2vw, 50px);
+  line-height: 1.22;
+  letter-spacing: -0.05em;
+  border-top: 1px solid var(--rule);
+  color: var(--sub);
+  transition: color 0.25s;
+}
+.lab-controls [role="group"] button svg {
+  margin-left: auto;
+  opacity: 0;
+  transition:
+    translate 0.4s var(--ease),
+    opacity 0.3s;
+  translate: -12px 0;
+}
+.lab-controls [role="group"] button:is([aria-pressed="true"], :hover) {
+  color: var(--heat);
+}
+.lab-controls [role="group"] button[aria-pressed="true"] svg {
+  translate: 0;
+  opacity: 1;
+}
+.parameters {
+  padding-top: 30px;
+  max-width: 30em;
+}
+.parameters p {
+  color: #c6c5c1;
+  font-size: clamp(15px, 1.15vw, 25px);
+}
+.swatches {
+  display: flex;
+  gap: 16px;
+  margin: 20px 4px;
+}
+.swatches button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.swatches [aria-pressed="true"] {
+  outline: 1px solid white;
+  outline-offset: 4px;
+}
+.parameters label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 14px;
+}
+.parameters input {
+  width: 100%;
+  min-width: 0;
+}
+.lab-stage {
+  position: relative;
+  overflow: clip;
+  border-radius: var(--radius);
+  aspect-ratio: 1.34;
+  min-height: 490px;
+  width: 100%;
+  background: radial-gradient(ellipse at 45% 45%, #333, #191919 75%);
+  display: grid;
+  place-items: center;
+  view-transition-name: lab-stage;
+  align-self: center;
+  isolation: isolate;
+}
+.lab-stage .art {
+  position: absolute;
+  height: 90%;
+  width: auto;
+}
+.lab-stage .lab-pause {
+  top: auto;
+  bottom: 16px;
+}
+.badges,
+.orbit-btn,
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.orbit-btn > svg,
+.field canvas {
+  width: 100%;
+  height: 100%;
+}
+.field {
+  background: repeating-radial-gradient(
+    ellipse 80% 90% at 40% 40%,
+    transparent 0 12px,
+    var(--heat) 12px 14px
+  );
+}
+.field.dots {
+  background:
+    radial-gradient(circle at center, #ff602f 28%, transparent 32%) 0 0/23px
+      23px,
+    #111;
+}
+.lottie {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  width: 12%;
+  aspect-ratio: 1;
+}
+.badges button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  padding: 0.45em 0.85em;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: clamp(18px, 2.05vw, 46px);
+  line-height: 1.2;
+  letter-spacing: -0.06em;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.badges button:nth-child(3n) {
+  background: var(--heat);
+}
+.badges button:nth-child(4n) {
+  background: #343434;
+  color: white;
+}
+.badges.still {
+  display: flex;
+  align-content: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.badges.still button {
+  position: static;
+}
+.journey {
+  border-top: 1px solid var(--rule);
+}
+.journey h2 {
+  margin-bottom: 5vw;
+}
+.group {
+  border-top: 1px solid var(--rule);
+}
+.group:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.group > button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(27px, 3.35vw, 72px);
+  letter-spacing: -0.055em;
+  padding: 0.65em 0;
+}
+.group > button svg {
+  width: 0.86em;
+  height: 0.86em;
+  transition: transform 0.42s var(--ease);
+  stroke-width: 1.4;
+}
+.group > button[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+  color: var(--heat);
+}
+.entry {
+  padding: 24px 0;
+  display: grid;
+  grid-template-columns: 15% 27% 1fr auto;
+  align-items: baseline;
+  gap: 2.5%;
+  border-top: 1px solid #ffffff1c;
+}
+.entry:last-child {
+  margin-bottom: 38px;
+}
+.entry strong {
+  font-size: clamp(18px, 1.48vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.entry p,
+.entry time {
+  color: var(--sub);
+}
+.entry p {
+  max-width: 57ch;
+  font-size: clamp(15px, 1.13vw, 24px);
+}
+.entry > div {
+  display: flex;
+  gap: 6px;
+}
+.entry .circle {
+  width: 37px;
+}
+#contact {
+  background: var(--heat);
+  color: var(--ink);
+  padding-bottom: 30px;
+  --rule: #1414145a;
+}
+#contact .overline i {
+  background: var(--ink);
+}
+#contact h2 {
+  font-size: 18.7vw;
+  font-weight: 650;
+  letter-spacing: -0.089em;
+  margin: 3.6vw 0 6.8vw;
+  line-height: 1.1;
+}
+#contact h2 a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#contact h2 svg {
+  width: 0.94em;
+  height: 0.94em;
+  stroke-width: 1.45;
+  transition: transform 0.66s var(--ease);
+}
+#contact h2 a:hover svg {
+  transform: rotate(45deg);
+}
+.details,
+.details > div,
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.details {
+  justify-content: space-between;
+  padding-bottom: 6vw;
+  font-size: clamp(17px, 1.48vw, 32px);
+}
+.details > div {
+  position: relative;
+}
+.copy-feedback {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  font-size: 14px;
+}
+#contact .circle:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+#contact .text-link:hover,
+.email:hover {
+  color: white;
+}
+.email {
+  font-size: clamp(18px, 2.6vw, 62px);
+  letter-spacing: -0.052em;
+  font-weight: 550;
+}
+.bottom {
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bottom .circle {
+  margin-left: auto;
+}
+.bottom .brand {
+  width: 42px;
+}
+@media (max-width: 949px) {
+  .portrait-grid,
+  .skills {
+    gap: 5vw;
+    grid-template-columns: 0.83fr 1fr;
+  }
+  .skills dl > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .experiments {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .lab-controls {
+    display: contents;
+  }
+  .parameters {
+    order: 3;
+    min-height: 105px;
+    padding: 0;
+    max-width: none;
+  }
+  .lab-stage {
+    min-height: 0;
+  }
+  .lab-controls [role="group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 22px;
+  }
+  .lab-controls [role="group"] button {
+    width: auto;
+    border: none;
+    font-size: 19px;
+    gap: 7px;
+    padding: 6px 0;
+  }
+  .lab-controls [role="group"] button svg {
+    display: none;
+  }
+  .entry {
+    grid-template-columns: 16% 32% 1fr auto;
+    gap: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .manifesto {
+    margin: 31px 0 55px;
+    font-size: clamp(32px, 8.7vw, 58px);
+  }
+  .portrait-grid,
+  .skills {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .portrait {
+    width: 86%;
+  }
+  .portrait-grid h2 {
+    margin-bottom: 25px;
+  }
+  .skills {
+    margin-top: 58px;
+    padding-top: 28px;
+    gap: 28px;
+  }
+  .marquee {
+    margin-top: 68px;
+  }
+  .experiments {
+    margin-top: 28px;
+    gap: 18px;
+  }
+  .lab-controls [role="group"] {
+    gap: 3px 17px;
+  }
+  .lab-controls [role="group"] button {
+    font-size: 16px;
+  }
+  .lab-controls [role="group"] .mono {
+    display: none;
+  }
+  .lab-stage {
+    aspect-ratio: 1/1.06;
+  }
+  .lab-stage .art {
+    width: 94%;
+    height: auto;
+  }
+  .lab-pause {
+    right: 12px;
+    bottom: 12px;
+  }
+  .group > button {
+    font-size: clamp(21px, 5.6vw, 32px);
+    padding: 1.1em 0;
+  }
+  .entry {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+  }
+  .entry time,
+  .entry p,
+  .entry strong {
+    grid-column: 1;
+  }
+  .entry > div {
+    grid-column: 2;
+    grid-row: 1/4;
+    flex-direction: column;
+  }
+  .entry:last-child {
+    margin-bottom: 12px;
+  }
+  .journey h2 {
+    margin-bottom: 42px;
+    font-size: clamp(45px, 11.9vw, 70px);
+  }
+  .details {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 36px;
+    padding-bottom: 50px;
+  }
+  .details > div {
+    gap: 14px;
+  }
+  .email {
+    font-size: clamp(15px, 4.75vw, 28px);
+  }
+  .bottom {
+    font-size: 12px;
+    gap: 12px;
+  }
+  .bottom .brand {
+    width: 32px;
+  }
+  #contact h2 {
+    margin: 30px 0;
+  }
+}
