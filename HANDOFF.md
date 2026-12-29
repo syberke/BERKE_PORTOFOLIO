@@ -1,6 +1,6 @@
 # Berke · checkpoint rilis 3D
 
-29 Desember 2026. Repositori [syberke/BERKE_PORTOFOLIO](https://github.com/syberke/BERKE_PORTOFOLIO). Branch kerja `feat/berke-3d-editorial` dari `main` di `8902482`. Status berikut dicatat sebelum push branch.
+29 Desember 2026. Repositori [syberke/BERKE_PORTOFOLIO](https://github.com/syberke/BERKE_PORTOFOLIO). Branch kerja `feat/berke-3d-editorial` dari `main` di `8902482`. Lihat [PR #9](https://github.com/syberke/BERKE_PORTOFOLIO/pull/9) untuk status merge dan deployment.
 
 ## 1. Aset dan Vercel
 
@@ -20,7 +20,15 @@
 
 ## 3. Status Git
 
-Build dan verifikasi lokal selesai. Branch kerja siap dipush. Periksa PR dan status commit Vercel sebelum merge tanpa force. Jika rilis terputus, cek riwayat remote agar tidak mengulang push atau merge.
+- Commit fitur [98b9406](https://github.com/syberke/BERKE_PORTOFOLIO/commit/98b940690414d09e17a281b587417149bbbb2655) sudah dipush ke branch kerja. GitHub mengembalikan tree yang sama dengan hasil pengujian lokal. [Build Vercel untuk commit fitur](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/EPGoPY8AucuJGLaFHrtdXQ1SfDb9) berhasil.
+- [PR #9](https://github.com/syberke/BERKE_PORTOFOLIO/pull/9) menjadi catatan merge. Pada branch main, keberadaan catatan ini menandakan perubahan sudah masuk. Lihat [riwayat main](https://github.com/syberke/BERKE_PORTOFOLIO/commits/main/) untuk hash rilis dan status build terbaru.
+- Cek [GLB produksi](https://jaisyporto.vercel.app/media/continuous.glb) jika memeriksa cache setelah rilis. Bila terputus, gunakan perintah berikut untuk mengecek apakah fitur sudah masuk ke main.
+
+```sh
+git fetch origin main
+git merge-base --is-ancestor 98b9406 origin/main && echo 'Fitur sudah di main'
+git log -1 --oneline origin/main
+```
 
 ## Resume prompt
 
