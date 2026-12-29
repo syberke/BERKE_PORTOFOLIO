@@ -5,6 +5,7 @@ import { blendFrame, frames } from "./projection.mjs";
 export const objects = [
   {
     id: "computer",
+    marker: [0.78, 2.347, 0.48],
     label: "Computer",
     at: [0, 2.82, 0.48],
     box: [1.27, 1.08, 1.48],
@@ -12,6 +13,7 @@ export const objects = [
   },
   {
     id: "game",
+    marker: [-2.935, 1.79, 1.025],
     label: "Play Bits",
     at: [-2.89, 1.961, 0.761],
     box: [0.895, 0.64, 0.83],
@@ -66,6 +68,7 @@ export const objects = [
   },
   {
     id: "cat",
+    marker: [4.428, 2.078, 0.603],
     label: "Pet the cat",
     at: [4.138, 2.236, 0.64],
     box: [0.704, 0.61, 0.637],
@@ -85,6 +88,16 @@ export const objects = [
     view: "table",
   },
 ];
+export function pinVisible([x, y, z], width, height) {
+  return (
+    z <= 1 &&
+    z >= 0 &&
+    x >= 22 &&
+    x <= width - 22 &&
+    y >= (height < 505 ? 60 : 86) &&
+    y <= height - (height < 505 ? 65 : width < 701 ? 134 : 90)
+  );
+}
 export function identify(point) {
   if (!point) return null;
   return (

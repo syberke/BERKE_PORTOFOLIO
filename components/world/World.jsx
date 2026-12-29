@@ -189,13 +189,18 @@ export default function World() {
           });
           let action;
           nav.current = (delta) => {
-            const target =
-              delta === 0
-                ? 0
-                : (Math.round(trigger.progress * (tour.length - 1)) +
-                    delta +
-                    tour.length) %
-                  tour.length;
+            const last = tour.length - 1;
+            let current = Math.round(trigger.progress * last);
+            // The first and last poses match. Skip the duplicate on wrap.
+            if (delta === 1 && current === last) {
+              window.scrollTo(0, 0);
+              current = 0;
+            }
+            if (delta === -1 && current === 0) {
+              window.scrollTo(0, trigger.end);
+              current = last;
+            }
+            const target = delta === 0 ? 0 : current + delta;
             const top = (trigger.end * target) / (tour.length - 1);
             controller.current?.center();
             action?.kill();
@@ -352,7 +357,11 @@ export default function World() {
         {objects.map((o, i) => (
           <button
             key={o.id}
+            data-id={o.id}
             aria-label={o.label}
+            aria-pressed={
+              o.id === "lamp" ? lamp : o.id === "rain" ? rain : undefined
+            }
             hidden
             onClick={() => choose(o.id)}
           >

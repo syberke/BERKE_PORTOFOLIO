@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from "lucide-react";
 import { animate } from "animejs";
-import { draw, fresh, step } from "./bits.mjs";
+import { draw, fresh, advance } from "./bits.mjs";
 
 export default function Bits({ suspended = false }) {
   const canvas = useRef(null),
@@ -31,7 +31,7 @@ export default function Bits({ suspended = false }) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     draw(c, state);
     let frame = 0,
-      last = 0,
+      last = performance.now(),
       flash;
     const pressed = new Set();
     function pause() {
@@ -59,10 +59,12 @@ export default function Bits({ suspended = false }) {
         Number(pressed.has("arrowleft") || pressed.has("a"));
     }
     function loop(now) {
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      last = now;
-      const before = state.score;
-      const playing = step(state, dt, direction.current);
+      const dt = (now - last) / 1000;
+      last = Math.max(last, now);
+      const before = state.score,
+        oldLives = state.lives,
+        oldSeconds = Math.ceil(state.time);
+      const playing = advance(state, dt, direction.current);
       draw(c, state);
       if (before !== state.score && !reduced) {
         flash?.cancel();
@@ -72,9 +74,10 @@ export default function Bits({ suspended = false }) {
           ease: "outQuad",
         });
       }
-      setScore(state.score);
-      setSeconds(Math.ceil(state.time));
-      setShield(state.lives);
+      if (before !== state.score) setScore(state.score);
+      if (oldSeconds !== Math.ceil(state.time))
+        setSeconds(Math.ceil(state.time));
+      if (oldLives !== state.lives) setShield(state.lives);
       if (playing) frame = requestAnimationFrame(loop);
       else {
         let high = state.score;
@@ -153,7 +156,7 @@ export default function Bits({ suspended = false }) {
             <p>
               {phase === "over"
                 ? "Score " + score + " · Best " + best
-                : "Catch the blue bits. Dodge red bugs."}
+                : "Catch blue bits. Dodge red bugs."}
             </p>
             <button onClick={start}>
               {phase === "over" ? <RotateCcw size={16} /> : <Play size={16} />}

@@ -38,8 +38,37 @@ export function position(camera, pose, w, h) {
   camera.updateMatrixWorld();
 }
 export function project(camera, point, width, height) {
-  const p = new Vector3(...point).project(camera);
-  return [((1 + p.x) * width) / 2, ((1 - p.y) * height) / 2, p.z];
+  const p = new Vector3(...point).applyMatrix4(camera.matrixWorldInverse);
+  const depth = -p.z;
+  p.applyMatrix4(camera.projectionMatrix);
+  return [((1 + p.x) * width) / 2, ((1 - p.y) * height) / 2, p.z, depth];
+}
+
+// Reconstruct the screen plane in homogeneous CSS coordinates. Its lower-right
+// corner tracks the CRT even during an oblique camera move. See room.py.
+export function screenMatrix(pin) {
+  const a = pin([-0.941, 3.535, 0.463]),
+    b = pin([0.941, 3.535, 0.463]),
+    c = pin([-0.941, 2.224, 0.463]);
+  if (Math.min(a[3], b[3], c[3]) < 0.08) return null;
+  const column = (end, length) => [
+    (end[0] * end[3] - a[0] * a[3]) / length,
+    (end[1] * end[3] - a[1] * a[3]) / length,
+    0,
+    (end[3] - a[3]) / length,
+  ];
+  return [
+    ...column(b, 600),
+    ...column(c, 418),
+    0,
+    0,
+    1,
+    0,
+    a[0] * a[3],
+    a[1] * a[3],
+    0,
+    a[3],
+  ];
 }
 // CPU path shares geometry, lighting and camera with the WebGL renderer.
 // Quantized geometry is decoded once. Per-pixel reciprocal depth is used for

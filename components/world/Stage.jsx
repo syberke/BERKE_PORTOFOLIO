@@ -7,8 +7,8 @@ import { Observer } from "gsap/Observer";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { CustomEase } from "gsap/CustomEase";
-import { frames, blendFrame } from "./projection.mjs";
-import { identify, objects, tourFrame } from "./objects.mjs";
+import { frames, blendFrame, screenMatrix } from "./projection.mjs";
+import { identify, objects, tourFrame, pinVisible } from "./objects.mjs";
 
 const chapters = [
   "#home",
@@ -48,6 +48,7 @@ export default function Stage({
         InertiaPlugin,
         CustomEase,
       );
+      const monitor = shell.current.querySelector(".crt-screen");
       const parent = shell.current,
         canvas = host.current;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -86,20 +87,17 @@ export default function Stage({
           parent.style.setProperty("--" + name + "-x", x + "px");
           parent.style.setProperty("--" + name + "-y", y + "px");
         }
+        const matrix = screenMatrix(pin);
+        monitor.hidden = !matrix;
+        if (matrix)
+          monitor.style.transform = "matrix3d(" + matrix.join(",") + ")";
         if (!pins?.current) return;
         for (const [index, o] of objects.entries()) {
           const label = pins.current.children[index];
           if (!label) continue;
-          const [x, y, z] = pin(
-            o.id === "computer" ? [0.75, 2.352, 0.47] : o.at,
-          );
-          label.hidden =
-            z > 1 ||
-            z < 0 ||
-            x < 22 ||
-            x > width - 22 ||
-            y < (height < 505 ? 60 : 86) ||
-            y > height - (height < 505 ? 65 : width < 701 ? 134 : 90);
+          const projection = pin(o.marker ?? o.at);
+          const [x, y] = projection;
+          label.hidden = !pinVisible(projection, width, height);
           label.style.transform =
             "translate3d(" +
             Math.round(x) +
@@ -159,7 +157,41 @@ export default function Stage({
       }
       // Fallback devices can still use drag and the tour. Avoid scheduling a new
       // full CPU render for every tiny pointer movement.
+      let hoverJob = 0,
+        hovered = null,
+        pointerX = 0,
+        pointerY = 0;
+      function highlight(id) {
+        if (hovered === id) return;
+        if (hovered)
+          pins.current
+            ?.querySelector("[data-id=" + hovered + "]")
+            ?.removeAttribute("data-hover");
+        hovered = id;
+        if (id) {
+          parent.dataset.target = id;
+          pins.current
+            ?.querySelector("[data-id=" + id + "]")
+            ?.setAttribute("data-hover", "");
+        } else delete parent.dataset.target;
+      }
+      function detect() {
+        hoverJob = 0;
+        if (!live || !engine || state.amount > 0.01 || drag?.isDragging) return;
+        highlight(identify(engine.pick(pointerX, pointerY)));
+      }
       function hover(e) {
+        if (!story && e.pointerType !== "touch") {
+          if (e.target !== parent || drag?.isDragging || state.amount > 0.01) {
+            cancelAnimationFrame(hoverJob);
+            hoverJob = 0;
+            highlight(null);
+          } else {
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+            if (!hoverJob) hoverJob = requestAnimationFrame(detect);
+          }
+        }
         if (
           canvas.dataset.engine === "webgl" &&
           !document.querySelector(".hero[data-paused=true]")
@@ -250,10 +282,12 @@ export default function Stage({
         });
         onController({
           progress(value) {
+            highlight(null);
             state.progress = value;
             invalidate();
           },
           focus(name) {
+            highlight(null);
             travel?.kill();
             if (name) focusPose = frames[name];
             travel = gsap.to(state, {
@@ -302,6 +336,8 @@ export default function Stage({
         live = false;
         abort.abort();
         clearTimeout(timeout);
+        cancelAnimationFrame(hoverJob);
+        gsap.killTweensOf(state);
         window.removeEventListener("pointermove", hover);
         reduce.removeEventListener("change", preference);
         observer.disconnect();
@@ -323,6 +359,14 @@ export default function Stage({
       aria-hidden="true"
     >
       <div ref={host} className="desk-canvas" />
+      <div className="crt-screen" hidden>
+        <div className="crt-logo">BERKE</div>
+        <div className="crt-command">
+          <i />
+          {story ? "STUDIO ONLINE" : "PRESS START"}
+        </div>
+        <div className="crt-sweep" />
+      </div>
       <div className="window-light" />
       <div className="lamp-light" />
       <div className="screen-light" />

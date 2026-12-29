@@ -236,14 +236,14 @@ html:has(.room.frozen) {
   right: 0;
   translate: 0 5px;
 }
-.room-pins button:is(:hover, :focus-visible) {
+.room-pins button:is(:hover, :focus-visible, [data-hover]) {
   z-index: 1;
 }
-.room-pins button:is(:hover, :focus-visible) span {
+.room-pins button:is(:hover, :focus-visible, [data-hover]) span {
   opacity: 1;
   bottom: 100%;
 }
-.room-pins button:is(:hover, :focus-visible) i {
+.room-pins button:is(:hover, :focus-visible, [data-hover]) i {
   background: #ff6636;
   transform: scale(1.3);
 }
@@ -260,6 +260,13 @@ html:has(.room.frozen) {
 }
 .room[data-open="true"] .playable {
   pointer-events: none;
+}
+.room[data-open="true"] :is(.playable *, .room-pins i)::before,
+.room[data-open="true"] .playable * {
+  animation-play-state: paused;
+}
+.room:has(.computer[open]) .playable {
+  visibility: hidden;
 }
 .room-line {
   bottom: 0;

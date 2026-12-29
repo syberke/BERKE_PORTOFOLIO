@@ -48,6 +48,18 @@ export function step(s, dt, direction, random = Math.random) {
   });
   return s.time > 0 && s.lives > 0;
 }
+// Keep wall time and collisions consistent even when a slow frame covers
+// more than one ship height. A hidden tab pauses the clock in Bits.jsx.
+export function advance(state, elapsed, direction, random = Math.random) {
+  let remaining = Math.min(state.time, Math.max(0, elapsed));
+  while (remaining > 0) {
+    const dt = Math.min(1 / 60, remaining);
+    if (!step(state, dt, direction, random)) return false;
+    remaining -= dt;
+  }
+  if (state.time < 1e-8) state.time = 0;
+  return state.time > 0 && state.lives > 0;
+}
 export function draw(ctx, s) {
   ctx.fillStyle = s.flash > 0 ? "#4d1727" : "#151835";
   ctx.fillRect(0, 0, 640, 352);

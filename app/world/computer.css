@@ -1,3 +1,12 @@
+.computer[open]::backdrop {
+  backdrop-filter: none;
+  background: radial-gradient(
+    ellipse at 47% 40%,
+    #42304a 0%,
+    #160f21 66%,
+    #08091c
+  );
+}
 .computer {
   width: min(1110px, 93vw);
   max-width: 100vw;
@@ -352,7 +361,7 @@
   place-items: center;
 }
 .bits {
-  width: min(100%, calc((min(820px, 93dvh) - 275px) * 1.816));
+  width: min(100%, calc((min(820px, 93dvh) - 287px) * 1.816));
   min-width: min(100%, 280px);
   font:
     700 15px/1.15 ui-monospace,
@@ -441,7 +450,7 @@
 }
 @media (max-width: 760px), (max-height: 540px) {
   .computer {
-    width: 98vw;
+    width: min(98vw, 100%);
     height: 98dvh;
     font-size: 13px;
   }
@@ -471,7 +480,7 @@
     border: 0;
     box-shadow: none;
   }
-  .os-expand {
+  .file-title button.os-expand {
     display: none;
   }
   .desktop-type b {
@@ -608,5 +617,40 @@
   }
   .bits-prompt strong {
     font-size: 26px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .computer[open] .os-case {
+    animation: osPower 0.44s var(--ease) both;
+  }
+  .computer[open] .os-screen {
+    animation: signal 0.45s var(--ease) both;
+  }
+  .computer[open]::backdrop {
+    animation: osBackdrop 0.35s ease both;
+  }
+}
+@keyframes osPower {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateZ(-230px) rotateX(5deg);
+  }
+}
+@keyframes osBackdrop {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes signal {
+  0% {
+    clip-path: inset(49% 32%);
+    filter: brightness(2);
+  }
+  33% {
+    clip-path: inset(47% 0);
+  }
+  100% {
+    clip-path: inset(0);
+    filter: brightness(1);
   }
 }

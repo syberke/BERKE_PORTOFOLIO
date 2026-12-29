@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { Box3, Vector3 } from "three";
+import { Box3, Vector3, Raycaster, Vector2, DoubleSide } from "three";
 import { loader, normalize, disposeModel } from "../components/3d/load.mjs";
 import {
   archive,
@@ -158,6 +158,7 @@ import {
   objects,
   tourFrame,
   tour,
+  pinVisible,
 } from "../components/world/objects.mjs";
 import {
   frames,
@@ -166,8 +167,9 @@ import {
   studioCamera,
   surfaceData,
   paintStudio,
+  screenMatrix,
 } from "../components/world/projection.mjs";
-import { fresh, step } from "../components/world/bits.mjs";
+import { fresh, step, advance } from "../components/world/bits.mjs";
 import sharp from "sharp";
 
 test("The 12 object actions are unique and reachable on the studio tour", () => {
@@ -185,15 +187,7 @@ test("The 12 object actions are unique and reachable on the studio tour", () => 
       let reachable = false;
       for (let j = 0; j <= 60; j++) {
         position(camera, tourFrame(j / 60), w, h);
-        const [x, y, z] = project(camera, o.at, w, h);
-        if (
-          x > 22 &&
-          x < w - 22 &&
-          y > (h < 505 ? 60 : 86) &&
-          y < h - (h < 505 ? 65 : w < 701 ? 134 : 90) &&
-          z <= 1 &&
-          z > 0
-        )
+        if (pinVisible(project(camera, o.marker ?? o.at, w, h), w, h))
           reachable = true;
       }
       assert.ok(reachable, o.label + " at " + w);
@@ -233,6 +227,18 @@ test("Both UV atlases map onto the Meshopt room in a software camera", async () 
   assert.ok(bytes < 720 * 1024);
   const parts = surfaceData(scene, tex);
   assert.equal(parts.length, 2);
+  scene.traverse((o) => {
+    if (o.isMesh) o.material.side = DoubleSide;
+  });
+  const ray = new Raycaster(),
+    view = studioCamera();
+  position(view, frames.room, 1500, 850);
+  for (const o of objects) {
+    const [x, y] = project(view, o.at, 1500, 850);
+    ray.setFromCamera(new Vector2(x / 750 - 1, 1 - y / 425), view);
+    const hit = ray.intersectObjects(scene.children, true)[0];
+    assert.equal(identify(hit?.point.toArray()), o.id);
+  }
   const w = 244,
     h = 144,
     cam = studioCamera(),
@@ -271,4 +277,38 @@ test("Bits limits movement to the playfield and ends in 30 seconds", () => {
   assert.equal(s.time, 0);
   assert.equal(s.lives, 3);
   assert.equal(step(s, 0.1, 0), false);
+});
+
+test("The projected CRT follows the real lower-right corner through all camera poses", () => {
+  const camera = studioCamera();
+  for (const pose of Object.values(frames)) {
+    position(camera, pose, 1440, 900);
+    const pin = (p) => project(camera, p, 1440, 900);
+    const matrix = screenMatrix(pin);
+    const expected = pin([0.941, 2.224, 0.463]);
+    const value = (j) => 600 * matrix[j] + 418 * matrix[4 + j] + matrix[12 + j];
+    for (const j of [0, 1])
+      assert.ok(Math.abs(value(j) / value(3) - expected[j]) < 0.001);
+  }
+});
+
+test("Bits counts elapsed time on slow frames and never skips a collision", () => {
+  const state = fresh();
+  state.objects = [{ x: 320, y: 250, speed: 230, bad: false }];
+  assert.equal(
+    advance(state, 0.83, 0, () => 0.99),
+    true,
+  );
+  assert.equal(state.score, 10);
+  assert.equal(state.time.toFixed(2), "29.17");
+  for (let n = 0; n < 29; n++)
+    assert.equal(
+      advance(state, 1, 0, () => 0.99),
+      true,
+    );
+  assert.equal(
+    advance(state, 0.17, 0, () => 0.99),
+    false,
+  );
+  assert.equal(state.time, 0);
 });
