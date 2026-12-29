@@ -1,4 +1,6 @@
 import localFont from "next/font/local";
+import "lenis/dist/lenis.css";
+import "../components/3d/art.css";
 import "./globals.css";
 
 const manrope = localFont({
@@ -6,20 +8,15 @@ const manrope = localFont({
   weight: "200 800",
   display: "swap",
 });
-
 export const metadata = {
   title: "Berke Jaisyurrohman — Full-stack Developer",
-  description: "Web and mobile projects by Qiageng Berke Jaisyurrohman, a full-stack developer in Bekasi, Indonesia. Explore Mizan, KajianQu, PTC Engage and PesanLokal.",
+  description:
+    "Web and app projects by Qiageng Berke Jaisyurrohman, a BNSP-certified Junior Web Developer based in Bekasi, Indonesia.",
 };
-
-export const viewport = { themeColor: "#161616" };
-
-const initTheme = `try{if(localStorage.getItem("berke-theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;
-
+export const viewport = { themeColor: "#101010" };
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head>
+    <html lang="en">
       <body className={manrope.className}>{children}</body>
     </html>
   );

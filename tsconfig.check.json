@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowArbitraryExtensions": true,
+    "types": ["node", "react", "react-dom"]
+  },
+  "include": [
+    "app/**/*.jsx",
+    "components/**/*.js",
+    "components/**/*.jsx",
+    "components/**/*.mjs",
+    "data/**/*.js",
+    "types/*.d.ts"
+  ]
+}

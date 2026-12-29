@@ -1,0 +1,65 @@
+.art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+.art-render,
+.art-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.art-render {
+  opacity: 0;
+}
+.art[data-state="ready"] {
+  cursor: grab;
+}
+.art[data-state="ready"]:active {
+  cursor: grabbing;
+}
+.art[data-state="ready"] .art-render {
+  opacity: 1;
+}
+.art[data-state="ready"] .art-poster {
+  opacity: 0;
+}
+.art:has(.art-poster[hidden]):not([data-state="ready"])::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 12%;
+  border: 1.6em double #ff5826;
+  border-radius: 65% 42% 33% 70%/50% 68% 45% 65%;
+  transform: rotate(-30deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-render,
+  .art-poster {
+    transition: none;
+  }
+}
+.art[data-state="turntable"] {
+  cursor: grab;
+}
+.art[data-state="turntable"]:active {
+  cursor: grabbing;
+}
+.art:has(.turntable) .art-poster {
+  visibility: hidden;
+}
+.turntable {
+  position: absolute;
+  inset: 0;
+  background-size: 600% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
