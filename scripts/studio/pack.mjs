@@ -1,0 +1,62 @@
+import { readFile, stat } from "node:fs/promises";
+import { Document, NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { meshopt, weld } from "@gltf-transform/functions";
+import { MeshoptEncoder } from "meshoptimizer";
+import sharp from "sharp";
+const dir = process.env.STUDIO_BUILD || "../studio";
+const destination = "public/studio";
+await MeshoptEncoder.ready;
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
+const doc = new Document(),
+  buffer = doc.createBuffer(),
+  scene = doc.createScene("Late shift");
+const attr = (a, t) =>
+  doc.createAccessor().setType(t).setArray(a).setBuffer(buffer);
+for (const name of ["shell", "objects"]) {
+  const file = await readFile(dir + "/" + name + ".bin");
+  const f = new Float32Array(file.buffer, file.byteOffset, file.byteLength / 4);
+  const p = [],
+    uv = [];
+  for (let i = 0; i < f.length; i += 5) {
+    p.push(f[i], f[i + 1], f[i + 2]);
+    uv.push(f[i + 3], f[i + 4]);
+  }
+  const prim = doc
+    .createPrimitive()
+    .setAttribute("POSITION", attr(new Float32Array(p), "VEC3"))
+    .setAttribute("TEXCOORD_0", attr(new Float32Array(uv), "VEC2"));
+  scene.addChild(
+    doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)),
+  );
+  const src = dir + "/" + name + ".png";
+  const target = destination + "/" + name + ".webp";
+  const tex = await sharp(src)
+    .removeAlpha()
+    .blur(0.64)
+    .webp({ quality: 82, effort: 5, smartSubsample: true })
+    .toFile(target);
+  console.log(name, p.length / 9, "triangles", tex.size, "texture bytes");
+}
+await doc.transform(
+  weld(),
+  meshopt({
+    encoder: MeshoptEncoder,
+    level: "medium",
+    quantizePosition: 16,
+    quantizeTexcoord: 15,
+  }),
+);
+await io.write(destination + "/studio.glb", doc);
+console.log("mesh", (await stat(destination + "/studio.glb")).size);
+for (const name of ["studio", "entrance"]) {
+  const file = dir + "/" + name + ".png";
+  if (!(await stat(file).catch(() => null))) continue;
+  const info = await sharp(file)
+    .resize(1480)
+    .webp({ quality: 86, effort: 5 })
+    .toFile(destination + "/" + name + ".webp");
+  console.log(name, info.size);
+}

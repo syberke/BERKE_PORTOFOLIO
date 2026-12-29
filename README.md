@@ -18,7 +18,7 @@ npm run check
 npm start
 ```
 
-`check` runs ESLint, TypeScript with JS and JSX checking enabled, eight Node tests, and the production Next.js build. For a portable static build, use `PORTFOLIO_STATIC=1 npm run build` and serve `out/`. On Vercel, use the Next.js preset with the repository root and leave `PORTFOLIO_STATIC` unset.
+`check` runs ESLint, TypeScript with JS and JSX checking enabled, eleven Node tests, and the production Next.js build. For a portable static build, use `PORTFOLIO_STATIC=1 npm run build` and serve `out/`. On Vercel, use the Next.js preset with the repository root and leave `PORTFOLIO_STATIC` unset.
 
 ## Editing guide
 
@@ -26,7 +26,7 @@ npm start
 | --- | --- |
 | `app/` | App Router layout, metadata, local Manrope font, section composition and responsive CSS |
 | `components/3d/` | Meshopt loader, WebGL scene, GLSL, effects, render fallbacks and shader lab |
-| `components/world/` | World UI, controls, animated casts, perspective scene, environment and software renderer |
+| `components/world/` | Studio camera, scene, 12 objects, Berke OS, Bits and software renderer |
 | `components/motion/` | Intro, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
 | `components/sections/` | Hero, media slots, reel, gallery, profile, credentials, lab and contact |
 | `data/portfolio.js` | Verified profile, skills, project details, training, awards and certificate IDs |
@@ -63,7 +63,7 @@ mizan: {
 | Area | Packages installed by npm ci |
 | --- | --- |
 | App | next, react, react-dom, lucide-react |
-| Motion | gsap, lenis, framer-motion, motion, @use-gesture/react, @react-spring/web |
+| Motion | gsap, @gsap/react, animejs, lenis, framer-motion, motion, @use-gesture/react, @react-spring/web |
 | 3D | three, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing, ogl, regl |
 | Vector and physics | lottie-react, @rive-app/react-canvas, matter-js, rough-notation |
 | Asset pipeline | meshoptimizer, @gltf-transform/core, @gltf-transform/extensions, @gltf-transform/functions |
@@ -87,17 +87,35 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 
 ## Two portfolio modes
 
-[Story](https://jaisyporto.vercel.app/) keeps one sculpture mounted across the entire page. The waypoints in `components/motion/path.mjs` use measured section bounds so filtering, accordions, resizing and reverse scroll share one path. The atlas links directly to the projects, biography, lab and game. Reduced motion skips pinning, scrubbing and moving the model.
+[Story](https://jaisyporto.vercel.app/) moves a single sculpture from the cover through the cards and the remaining chapters. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. Behind it, the same studio camera moves between the monitor, portrait, game and phone. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
 
-[Seaside Line](https://jaisyporto.vercel.app/world) loads its renderer on the world route only. Select Aki, Mio or Ren, then visit the lookout, ticket office, clock and post box to fill the ticket. The station is fictional. Its four information panels reuse `data/portfolio.js` without adding any biography or project claims.
+[Berke’s studio](https://jaisyporto.vercel.app/world) is an original single-room scene. The desk and wall objects open the same verified portfolio content as Story. Aki, Mio and Ren are available as desktop avatars.
 
 | Control | Action |
 | --- | --- |
-| WASD, arrows or joystick | Walk relative to the camera and interrupt automatic travel |
-| Drag the view or press Q / F | Turn the camera |
-| Map, destination markers or keys 1–4 | Visit a stop and open its panel |
-| E / Escape | Read the nearest stop / dismiss a panel |
-| R or the reset arrow | Return to the starting point |
-| Character button | Choose another traveler and keep the current ticket |
+| Drag horizontally, scroll or use the arrows | Pan across the desk or tour camera angles |
+| Click an object, its dot or its entry under Objects | Interact with it, including while the markers are switched off |
+| Open computer | Launch Berke OS with seven apps, the WIB clock, avatar switcher and window controls |
+| Play Bits or select the console | Collect blue bits for 30 seconds and avoid red bugs. A streak boosts your score |
+| A/D, arrows, drag or touch controls | Move the ship |
+| P or Pause | Pause a game. Minimizing the game or leaving the tab also pauses it |
+| Escape | Dismiss the menu or app, then return to the room |
 
-The world uses procedural Three.js geometry and a distant original panorama in `public/media/coast.webp`. Run `node scripts/world-icons.mjs` after editing the rigs or palettes to regenerate the three transparent portraits. The optional CPU path renders the same triangles with depth testing and caches stationary geometry. It caps pixel count and updates at most about 30 times per second. Reduced motion disables ambient animation and travels directly between stops. No new runtime dependencies or API keys are required.
+Story uses Lenis, and the room uses ScrollSmoother with ScrollTrigger and ScrollToPlugin. The controllers have separate lifecycles. The room uses useGSAP for cleanup. CustomEase drives the camera, Observer watches gestures, Draggable and InertiaPlugin handle panning and window motion. MorphSVG changes the eye icon, MotionPath moves the cat’s hearts, SplitText reveals the title, ScrambleText displays feedback and Anime.js animates icons, menus and points.
+
+## Studio assets
+
+The checked-in `public/studio/studio.glb` contains two Meshopt-compressed meshes. Their two WebP lighting atlases load separately. `components/world/renderer.js` maps the files by mesh name. Static posters remain in place while loading. A worker renders the same geometry on CPU when WebGL 2 is unavailable. The object list and computer shortcuts work even without the renderer.
+
+To rebuild the assets from source with Blender 4.3, run these commands after npm ci. This is optional for deployment. Blender uses the default font when the local Bebas Neue and DM Mono fonts are absent. The scene references the existing coast art and stylized profile under public.
+
+```sh
+export STUDIO_BUILD=../studio
+RES=1792 RAYS=44 blender -b -t 6 -P scripts/studio/room.py -- bake
+blender -b -t 5 -P scripts/studio/room.py -- posters
+node scripts/studio/pack.mjs
+node scripts/studio/check.mjs
+npm run check
+```
+
+Edit the object positions in `components/world/objects.mjs` alongside any geometric changes in Blender. Keep the paired UV atlases, GLB and two posters together. The build scratch directory contains intermediate PNG and binary files and five sample renders. Only the packaged files in `public/studio` belong in a release.

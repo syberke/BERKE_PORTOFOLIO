@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { Box3, Vector3 } from "three";
+import { Box3, Vector3, Raycaster, Vector2, DoubleSide } from "three";
 import { loader, normalize, disposeModel } from "../components/3d/load.mjs";
 import {
   archive,
@@ -102,16 +102,6 @@ test("The CV records retain both Samsung links and the four national medals", ()
   );
 });
 import { route, sample } from "../components/motion/path.mjs";
-import {
-  cast,
-  stops,
-  advance,
-  nearby,
-  start,
-} from "../components/world/walk.mjs";
-import { diorama } from "../components/world/scene.mjs";
-import { raster } from "../components/world/raster.mjs";
-
 test("A full scroll and its reverse return the sculpture to the same positions", () => {
   for (const { w, h } of [
     { w: 390, h: 844 },
@@ -162,55 +152,163 @@ test("A full scroll and its reverse return the sculpture to the same positions",
     );
   }
 });
-test("All four station stops are reachable, including on slow frames", () => {
-  for (let x = -9; x <= 9; x += 1.5)
-    for (let z = -4.25; z <= 6.8; z += 1.2)
-      for (let n = 0; n < stops.length; n++) {
-        const p = { ...start(), x, z, target: n };
-        let visit = -1;
-        for (let frame = 0; frame < 13 && visit === -1; frame++)
-          visit = advance(p, 0.32, 0, 0);
-        assert.equal(visit, n);
-        assert.equal(nearby(p), n);
-        assert.equal(p.target, -1);
+
+import {
+  identify,
+  objects,
+  tourFrame,
+  tour,
+  pinVisible,
+} from "../components/world/objects.mjs";
+import {
+  frames,
+  position,
+  project,
+  studioCamera,
+  surfaceData,
+  paintStudio,
+  screenMatrix,
+} from "../components/world/projection.mjs";
+import { fresh, step, advance } from "../components/world/bits.mjs";
+import sharp from "sharp";
+
+test("The 12 object actions are unique and reachable on the studio tour", () => {
+  assert.equal(new Set(objects.map((o) => o.id)).size, 12);
+  const camera = studioCamera();
+  for (const o of objects) {
+    assert.equal(identify(o.at), o.id);
+    if (o.view) assert.ok(frames[o.view]);
+    for (const [w, h] of [
+      [390, 844],
+      [320, 568],
+      [844, 390],
+      [1500, 850],
+    ]) {
+      let reachable = false;
+      for (let j = 0; j <= 60; j++) {
+        position(camera, tourFrame(j / 60), w, h);
+        if (pinVisible(project(camera, o.marker ?? o.at, w, h), w, h))
+          reachable = true;
       }
-});
-test("Keyboard and joystick interrupt automatic travel, rotate with the camera, and stay in bounds", () => {
-  const p = start();
-  p.yaw = Math.PI / 2;
-  p.target = 0;
-  advance(p, 0.2, 0, -1);
-  assert.equal(p.target, -1);
-  assert.ok(p.x < -0.9);
-  assert.ok(Math.abs(p.z - start().z) < 0.001);
-  advance(p, 6, 0, 1);
-  assert.equal(p.x, 9);
-});
-test("Three characters share a navigable scene and render with software depth testing", () => {
-  const game = diorama(),
-    w = 340,
-    h = 232;
-  const pixels = new Uint32Array(w * h);
-  const draw = raster(w, h, pixels);
-  const player = start();
-  const frames = [];
-  assert.ok(existsSync("public/media/coast.webp"));
-  for (let n = 0; n < cast.length; n++) {
-    assert.ok(
-      existsSync("public/media/" + cast[n].name.toLowerCase() + ".webp"),
-    );
-    game.compose(player, n, 0, w, h, 2);
-    draw(game.scene, game.camera);
-    assert.ok(pixels.filter((px) => px !== 0).length > w * h * 0.35);
-    assert.ok(!frames.some((prev) => prev.every((px, i) => px === pixels[i])));
-    frames.push(pixels.slice());
+      assert.ok(reachable, o.label + " at " + w);
+    }
   }
-  game.compose(player, 2, 1, 1366, 935, 7);
-  assert.ok(stops.every((_, n) => game.pin(n, 1366, 935)));
-  const baseline = new Uint32Array(w * h);
-  raster(w, h, baseline)(game.scene, game.camera);
-  draw(game.scene, game.camera);
-  assert.deepEqual(pixels, baseline);
-  game.dispose();
-  assert.equal(game.scene.children.length, 0);
+  assert.equal(identify(null), null);
+  assert.equal(identify([19, 23, 12]), null);
+  for (const [j, key] of tour.entries()) {
+    assert.deepEqual(
+      tourFrame(j / (tour.length - 1)).map((v) => v.toFixed(5)),
+      frames[key].map((v) => v.toFixed(5)),
+    );
+  }
+});
+test("Both UV atlases map onto the Meshopt room in a software camera", async () => {
+  const file = readFileSync("public/studio/studio.glb");
+  const { scene, parser } = await loader().parseAsync(
+    new Uint8Array(file).buffer,
+    "",
+  );
+  assert.ok(parser.json.extensionsRequired.includes("EXT_meshopt_compression"));
+  const tex = {};
+  let bytes = file.length;
+  for (const name of ["objects", "shell"]) {
+    const img = readFileSync("public/studio/" + name + ".webp");
+    bytes += img.length;
+    const { info, data } = await sharp(img)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    tex[name] = {
+      width: info.width,
+      height: info.height,
+      pixels: new Uint32Array(data.buffer, data.byteOffset, data.length / 4),
+    };
+  }
+  assert.ok(bytes < 720 * 1024);
+  const parts = surfaceData(scene, tex);
+  assert.equal(parts.length, 2);
+  scene.traverse((o) => {
+    if (o.isMesh) o.material.side = DoubleSide;
+  });
+  const ray = new Raycaster(),
+    view = studioCamera();
+  position(view, frames.room, 1500, 850);
+  for (const o of objects) {
+    const [x, y] = project(view, o.at, 1500, 850);
+    ray.setFromCamera(new Vector2(x / 750 - 1, 1 - y / 425), view);
+    const hit = ray.intersectObjects(scene.children, true)[0];
+    assert.equal(identify(hit?.point.toArray()), o.id);
+  }
+  const w = 244,
+    h = 144,
+    cam = studioCamera(),
+    dest = new Uint32Array(w * h),
+    depth = new Float32Array(w * h);
+  for (const name of ["room", "terminal", "entrance"]) {
+    position(cam, frames[name], w, h);
+    paintStudio(cam, parts, w, h, dest, depth);
+    assert.ok(new Set(dest).size > 1000, name);
+    assert.ok(depth.filter((v) => v > 0).length > w * h * 0.89, name);
+  }
+  disposeModel(scene);
+});
+test("Bits scores combos, misses and damage, then stops when lives run out", () => {
+  const s = fresh();
+  function collide(bad = false, y = 290) {
+    s.objects = [{ x: s.x, y, speed: 130, bad }];
+    return step(s, 0.01, 0, () => 0.2);
+  }
+  for (let i = 0; i < 5; i++) assert.equal(collide(), true);
+  assert.equal(s.score, 60);
+  collide(false, 357);
+  assert.equal(s.combo, 0);
+  assert.equal(collide(true), true);
+  assert.equal(collide(true), true);
+  assert.equal(collide(true), false);
+  assert.equal(s.lives, 0);
+  const end = structuredClone(s);
+  assert.equal(step(s, 0.1, 1), false);
+  assert.deepEqual(s, end);
+});
+test("Bits limits movement to the playfield and ends in 30 seconds", () => {
+  const s = fresh();
+  for (let j = 0; j < 301; j++) step(s, 0.1, j < 100 ? -1 : 1, () => 0.99);
+  assert.equal(s.x, 610);
+  assert.equal(s.time, 0);
+  assert.equal(s.lives, 3);
+  assert.equal(step(s, 0.1, 0), false);
+});
+
+test("The projected CRT follows the real lower-right corner through all camera poses", () => {
+  const camera = studioCamera();
+  for (const pose of Object.values(frames)) {
+    position(camera, pose, 1440, 900);
+    const pin = (p) => project(camera, p, 1440, 900);
+    const matrix = screenMatrix(pin);
+    const expected = pin([0.941, 2.224, 0.463]);
+    const value = (j) => 600 * matrix[j] + 418 * matrix[4 + j] + matrix[12 + j];
+    for (const j of [0, 1])
+      assert.ok(Math.abs(value(j) / value(3) - expected[j]) < 0.001);
+  }
+});
+
+test("Bits counts elapsed time on slow frames and never skips a collision", () => {
+  const state = fresh();
+  state.objects = [{ x: 320, y: 250, speed: 230, bad: false }];
+  assert.equal(
+    advance(state, 0.83, 0, () => 0.99),
+    true,
+  );
+  assert.equal(state.score, 10);
+  assert.equal(state.time.toFixed(2), "29.17");
+  for (let n = 0; n < 29; n++)
+    assert.equal(
+      advance(state, 1, 0, () => 0.99),
+      true,
+    );
+  assert.equal(
+    advance(state, 0.17, 0, () => 0.99),
+    false,
+  );
+  assert.equal(state.time, 0);
 });

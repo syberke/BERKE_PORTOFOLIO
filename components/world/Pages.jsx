@@ -1,15 +1,5 @@
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Compass,
-  Mail,
-  MapPinned,
-  TrainFront,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import {
   profile,
   skills,
@@ -19,7 +9,6 @@ import {
   certificates,
   awards,
 } from "../../data/portfolio";
-import { stops } from "./walk.mjs";
 
 function Out({ href, children }) {
   return (
@@ -29,7 +18,7 @@ function Out({ href, children }) {
     </a>
   );
 }
-function About() {
+export function About() {
   return (
     <>
       <h3>{profile.name}</h3>
@@ -39,6 +28,13 @@ function About() {
         I’m a BNSP-certified Junior Web Developer.
       </p>
       <Out href={profile.cv}>View CV</Out>
+    </>
+  );
+}
+export function Skills() {
+  return (
+    <>
+      <h3>Skills & languages</h3>
       <dl>
         {skills.map(([label, data]) => (
           <div key={label}>
@@ -50,7 +46,7 @@ function About() {
     </>
   );
 }
-function Projects() {
+export function Projects() {
   return (
     <>
       <h3>Selected work</h3>
@@ -81,7 +77,7 @@ function Projects() {
     </>
   );
 }
-function Journey() {
+export function Journey() {
   return (
     <>
       <h3>Experience & education</h3>
@@ -92,6 +88,12 @@ function Journey() {
           <p>{copy}</p>
         </details>
       ))}
+    </>
+  );
+}
+export function Awards() {
+  return (
+    <>
       <h3>Certifications</h3>
       {certificates.map(([date, title, from, links]) => (
         <details key={title}>
@@ -125,7 +127,7 @@ function Journey() {
     </>
   );
 }
-function Contact() {
+export function Contact() {
   return (
     <>
       <h3>Let’s talk.</h3>
@@ -145,88 +147,5 @@ function Contact() {
       ))}
       <Out href={profile.cv}>View CV</Out>
     </>
-  );
-}
-const contents = [About, Projects, Journey, Contact];
-export function RouteMap({ stamps, visit }) {
-  return (
-    <div className="route-list">
-      <p>Pick a stop to walk there. Visit all four to fill your ticket.</p>
-      {stops.map(({ name, station }, n) => (
-        <button key={name} onClick={() => visit(n)}>
-          <b>{stamps.includes(n) ? <Check size={19} /> : n + 1}</b>
-          <span>
-            {name}
-            <small>{station}</small>
-          </span>
-          <ArrowRight size={20} />
-        </button>
-      ))}
-      <p className="world-help">
-        Move with the joystick, arrow keys or WASD. Drag to turn the camera.
-        Press E to read, 1–4 to visit a stop, or R to return to the platform.
-      </p>
-    </div>
-  );
-}
-
-export default function Guide({ page, stamps, close, visit, onMap }) {
-  const ref = useRef(null);
-  const map = page === 4;
-  const Content = contents[page];
-  const title = map ? "Station map" : stops[page].name;
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className="world-guide"
-      aria-label={title}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div className="guide-inside">
-        <div className="guide-header">
-          <span className="mono">
-            {map ? <Compass size={19} /> : <TrainFront size={19} />}
-            {map
-              ? "Seaside Line"
-              : "0" + (page + 1) + " / " + stops[page].station}
-          </span>
-          <button onClick={close} aria-label="Close">
-            <X size={22} />
-          </button>
-        </div>
-        <div className="guide-copy">
-          <h2>{title}</h2>
-          {map ? <RouteMap stamps={stamps} visit={visit} /> : <Content />}
-        </div>
-        <div className="guide-foot">
-          <span>
-            <Check size={18} />
-            {stamps.length === 4
-              ? "Ticket complete"
-              : stamps.length + " / 4 visited"}
-          </span>
-          {map ? (
-            <button onClick={close}>
-              Resume <ArrowRight size={18} />
-            </button>
-          ) : (
-            <button aria-label="Station map" onClick={onMap}>
-              Map <MapPinned size={18} />
-            </button>
-          )}
-        </div>
-      </div>
-    </dialog>
   );
 }
