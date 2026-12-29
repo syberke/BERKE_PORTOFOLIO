@@ -161,12 +161,8 @@ export default function Hero() {
         <a href="#atlas" className="explore">
           <ArrowDown /> <span>Scroll to explore</span>
         </a>
-        {status === "turntable" && !reduce ? (
-          <span className="rotate flat-hint">
-            <Rotate3D size={17} />
-            Drag to rotate
-          </span>
-        ) : (status === "ready" || hero.video) && !reduce ? (
+        {(status === "turntable" || status === "ready" || hero.video) &&
+        !reduce ? (
           <button
             className="rotate"
             onClick={() => setPause((p) => !p)}
