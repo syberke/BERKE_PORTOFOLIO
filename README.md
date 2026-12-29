@@ -18,7 +18,7 @@ npm run check
 npm start
 ```
 
-`check` runs ESLint, TypeScript with JS and JSX checking enabled, four Node tests, and the production Next.js build. For a portable static build, use `PORTFOLIO_STATIC=1 npm run build` and serve `out/`. On Vercel, use the Next.js preset with the repository root and leave `PORTFOLIO_STATIC` unset.
+`check` runs ESLint, TypeScript with JS and JSX checking enabled, eight Node tests, and the production Next.js build. For a portable static build, use `PORTFOLIO_STATIC=1 npm run build` and serve `out/`. On Vercel, use the Next.js preset with the repository root and leave `PORTFOLIO_STATIC` unset.
 
 ## Editing guide
 
@@ -26,6 +26,7 @@ npm start
 | --- | --- |
 | `app/` | App Router layout, metadata, local Manrope font, section composition and responsive CSS |
 | `components/3d/` | Meshopt loader, WebGL scene, GLSL, effects, render fallbacks and shader lab |
+| `components/world/` | World UI, controls, animated casts, perspective scene, environment and software renderer |
 | `components/motion/` | Intro, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
 | `components/sections/` | Hero, media slots, reel, gallery, profile, credentials, lab and contact |
 | `data/portfolio.js` | Verified profile, skills, project details, training, awards and certificate IDs |
@@ -83,3 +84,20 @@ These are possible authoring and export tools for contributors. They are separat
 - Footage and stills — DaVinci Resolve, Premiere Pro, Photoshop, Lightroom.
 
 See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
+
+## Two portfolio modes
+
+[Story](https://jaisyporto.vercel.app/) keeps one sculpture mounted across the entire page. The waypoints in `components/motion/path.mjs` use measured section bounds so filtering, accordions, resizing and reverse scroll share one path. The atlas links directly to the projects, biography, lab and game. Reduced motion skips pinning, scrubbing and moving the model.
+
+[Seaside Line](https://jaisyporto.vercel.app/world) loads its renderer on the world route only. Select Aki, Mio or Ren, then visit the lookout, ticket office, clock and post box to fill the ticket. The station is fictional. Its four information panels reuse `data/portfolio.js` without adding any biography or project claims.
+
+| Control | Action |
+| --- | --- |
+| WASD, arrows or joystick | Walk relative to the camera and interrupt automatic travel |
+| Drag the view or press Q / F | Turn the camera |
+| Map, destination markers or keys 1–4 | Visit a stop and open its panel |
+| E / Escape | Read the nearest stop / dismiss a panel |
+| R or the reset arrow | Return to the starting point |
+| Character button | Choose another traveler and keep the current ticket |
+
+The world uses procedural Three.js geometry and a distant original panorama in `public/media/coast.webp`. Run `node scripts/world-icons.mjs` after editing the rigs or palettes to regenerate the three transparent portraits. The optional CPU path renders the same triangles with depth testing and caches stationary geometry. It caps pixel count and updates at most about 30 times per second. Reduced motion disables ambient animation and travels directly between stops. No new runtime dependencies or API keys are required.

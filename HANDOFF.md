@@ -1,3 +1,20 @@
+# Story & Seaside Line
+
+30 Desember 2026 · Branch `feat/continuous-story-world` mulai dari `b18b773` di `main`. Commit [5266b57](https://github.com/syberke/BERKE_PORTOFOLIO/commit/5266b573d1cec8986da7ec2dfc464f603182ba7e) menyimpan jalur objek dan kartu Story.
+
+- [Story](https://jaisyporto.vercel.app/) memakai `app/story.css`, `components/sections/Atlas.jsx`, `components/motion/Choreography.js`, `path.mjs`, Hero, Director, Viewer dan Scene. Satu [model krom](https://jaisyporto.vercel.app/media/continuous.glb) berpindah dari hero lewat atlas, galeri, profil, lab, riwayat dan kontak. Pengguna yang memilih pengurangan gerakan mendapat tata letak statis.
+- [Seaside Line](https://jaisyporto.vercel.app/world) memakai `app/world/` dan `components/world/`. Kamera perspektif, rig Aki/Mio/Ren, geometri stasiun, kereta, penanda dan kelopak dirender dari mesh Three.js. Ada jalur WebGL 2 dan rasterisasi dengan CPU. Latar jauh [coast.webp](https://jaisyporto.vercel.app/media/coast.webp) dan tiga ikon karakter tersedia di `public/media/`.
+- Gerak melalui WASD, panah, joystick atau pilih tujuan melalui peta. Seret kamera, tekan E untuk membaca, R untuk kembali ke awal dan 1–4 untuk mengunjungi tujuan. Cap kunjungan bertahan selama sesi halaman. Konten memakai sumber data Story yang sama, termasuk kolom yang menunggu detail Mizan, PTC Engage dan UMKM.
+- ESLint, pemeriksaan tipe, delapan tes Node, dan ekspor statis sudah lulus. Uji browser tanpa WebGL mencapai empat cap dan membuka seluruh panel. Tata letak diuji pada lebar 320, 390, 412 dan desktop. Performa di GPU fisik masih perlu pengukuran. Peningkatan terakhir menyimpan objek statis untuk render CPU, membagi simulasi gerakan menjadi langkah pendek, dan menyediakan akses langsung ke empat lokasi di ponsel.
+- Versi game [d3955d3](https://github.com/syberke/BERKE_PORTOFOLIO/commit/d3955d33626c9aa0bb75e9db63b433b04debb233) sudah dipush. [Build preview Vercel](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/GSi4FcWMozBUmXHDFTg8WoRep7Kn) dan npm run check lulus. Uji ulang browser dengan renderer CPU mencapai Projects dalam sekitar 2,5 detik. Tombol pergantian mode, reset, keyboard, akses peta, dan panel profil pada 320 px juga diperiksa. Perubahan setelah uji ini menambahkan gerak halus dan kontrol jeda untuk fallback Story.
+- [PR #10](https://github.com/syberke/BERKE_PORTOFOLIO/pull/10) mencatat status merge, hash akhir, dan verifikasi domain produksi. Periksa riwayat main di GitHub untuk versi terbaru. Jika catatan ini ada di main, kedua mode sudah tergabung.
+
+## Resume prompt
+
+Lanjutkan dari branch feat/continuous-story-world di syberke/BERKE_PORTOFOLIO. Cek git status, riwayat dan PR yang terbuka atau telah digabung. Periksa Story dan /world setelah optimasi CPU, jalankan npm run check, lalu cocokkan commit branch dengan Vercel. Bila sudah masuk main, periksa alias produksi dan hindari merge ulang.
+
+---
+
 # Berke · checkpoint rilis 3D
 
 29 Desember 2026. Repositori [syberke/BERKE_PORTOFOLIO](https://github.com/syberke/BERKE_PORTOFOLIO). Branch kerja `feat/berke-3d-editorial` dari `main` di `8902482`. Lihat [PR #9](https://github.com/syberke/BERKE_PORTOFOLIO/pull/9) untuk status merge dan deployment.

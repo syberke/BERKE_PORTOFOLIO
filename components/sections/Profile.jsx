@@ -58,7 +58,7 @@ export function About() {
           <i />
           02 / About me
         </span>
-        <p className="manifesto" data-reveal>
+        <p className="manifesto">
           I build web applications, from the interface people see to the{" "}
           <span ref={highlight}>APIs</span> and databases behind it.
         </p>
@@ -199,7 +199,7 @@ export function Contact() {
         </span>
         <h2>
           <a href={"mailto:" + profile.email}>
-            Let’s talk <ArrowUpRight />
+            <span>Let’s talk</span> <ArrowUpRight />
           </a>
         </h2>
         <div className="details">

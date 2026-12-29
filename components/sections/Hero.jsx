@@ -4,11 +4,13 @@ import {
   ArrowDown,
   ArrowUpRight,
   Globe2,
+  Gamepad2,
   Menu,
   Play,
   Rotate3D,
   Pause,
 } from "lucide-react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "framer-motion";
 import { Wordmark, Star, Brand } from "./Identity";
@@ -56,9 +58,18 @@ function Header() {
   ));
   return (
     <header className="inset">
-      <a href="#home" className="logo" aria-label="Berke home">
-        <Brand />
-      </a>
+      <div className="brand-tools">
+        <a href="#home" className="logo" aria-label="Berke home">
+          <Brand />
+        </a>
+        <div className="mode-pick" role="group" aria-label="Portfolio mode">
+          <span aria-current="page">Story</span>
+          <Link href="/world" prefetch={false}>
+            <Gamepad2 size={18} />
+            3D World
+          </Link>
+        </div>
+      </div>
       <nav aria-label="Primary">{items}</nav>
       <Magnet className="pill talk" href="#contact">
         Let’s talk <ArrowUpRight />
@@ -79,6 +90,9 @@ function Header() {
         >
           <nav aria-label="Mobile">
             {items}
+            <Link href="/world" prefetch={false}>
+              3D World
+            </Link>
             <a href="#contact" onClick={() => setMenu(false)}>
               Contact
             </a>
@@ -106,10 +120,13 @@ export default function Hero() {
         <span className="sr">{profile.name}</span>
         <Wordmark />
       </h1>
-      <div className="hero-art">
-        <Frame hero media={hero} paused={pause || reel} onStatus={setStatus}>
-          <ViewerFallback />
-        </Frame>
+      <div className="hero-art hero-origin" aria-hidden="true" />
+      <div className="hero-art traveler">
+        <div className="sculpture-stage">
+          <Frame hero media={hero} paused={pause || reel} onStatus={setStatus}>
+            <ViewerFallback />
+          </Frame>
+        </div>
       </div>
       <div className="occupation">
         <Star />
@@ -141,15 +158,11 @@ export default function Hero() {
         </span>
       </Magnet>
       <div className="hero-info inset mono">
-        <a href="#work" className="explore">
+        <a href="#atlas" className="explore">
           <ArrowDown /> <span>Scroll to explore</span>
         </a>
-        {status === "turntable" && !reduce ? (
-          <span className="rotate flat-hint">
-            <Rotate3D size={17} />
-            Drag to rotate
-          </span>
-        ) : (status === "ready" || hero.video) && !reduce ? (
+        {(status === "turntable" || status === "ready" || hero.video) &&
+        !reduce ? (
           <button
             className="rotate"
             onClick={() => setPause((p) => !p)}
