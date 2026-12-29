@@ -1,3 +1,9 @@
+# Studio lengkap · 30 Desember 2026
+
+Checkpoint dari `feat/living-room` di atas `65b7d93`. Satu ruangan lengkap, tur, zoom ke layar, 21 titik interaksi, 31 bagian bergerak, suara kucing, model gamepad, sumber Blender dan 14 tes sudah ada. Model dan tiga atlas ada di `public/studio`. Gamepad dan 36 sudut pandang ada di `public/media`. Logika ada di `components/world` dan `scripts/studio`. Rilis sebelumnya di bawah masih berlaku untuk produksi sampai PR baru merged.
+
+Resume prompt — Lanjutkan dari feat/living-room, periksa status Vercel untuk commit terakhir. Poles Story, Project index dan Playground, uji desktop dan ponsel, jalankan npm run check, lalu merge aman setelah preview hijau dan periksa https://jaisyporto.vercel.app/world. Gunakan hanya fakta CV dan chat.
+
 # Studio interaktif · 30 Desember 2026
 
 [PR #11](https://github.com/syberke/BERKE_PORTOFOLIO/pull/11) menggabungkan perubahan dari `feat/interactive-studio` ke `main` dengan titik awal [fd5213c](https://github.com/syberke/BERKE_PORTOFOLIO/commit/fd5213c90cc50e1b6e2e5cdcf2bead3475ed82f4). Versi sebelumnya ada di [PR #10](https://github.com/syberke/BERKE_PORTOFOLIO/pull/10). Cek status merge dan hasil deploy terakhir di PR. [Commit awal studio](https://github.com/syberke/BERKE_PORTOFOLIO/commit/b2ccfb6e5654cd3ee6129904708f4bb60439421e) sudah lolos [preview Vercel](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/76gXV7TxeFBrRjkvT1oerkQ6QBQB).

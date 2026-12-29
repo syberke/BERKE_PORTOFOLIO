@@ -654,3 +654,59 @@
     filter: brightness(1);
   }
 }
+.computer[open][data-inside="true"] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  background: #19172a;
+}
+.computer[data-inside="true"] .os-case,
+.computer[data-inside="true"] .os-screen {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
+}
+.computer[data-inside="true"] .os-brand {
+  display: none;
+}
+.computer[data-inside="true"] .os-top {
+  padding-top: env(safe-area-inset-top);
+}
+.computer[data-inside="true"] .os-taskbar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.computer[data-inside="true"] .os-file:not(.expanded) {
+  max-width: 1050px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .computer[open][data-inside="true"] {
+    animation: screenOn 0.4s ease-out both;
+  }
+  .computer[open][data-inside="true"] .os-top {
+    animation: menuDrop 0.53s var(--ease) both;
+  }
+  .computer[open][data-inside="true"] .os-taskbar {
+    animation: trayRise 0.53s var(--ease) both;
+  }
+}
+@keyframes screenOn {
+  from {
+    opacity: 0.1;
+  }
+}
+@keyframes menuDrop {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes trayRise {
+  from {
+    translate: 0 100%;
+  }
+}

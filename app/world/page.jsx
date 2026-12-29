@@ -5,7 +5,7 @@ import "./computer.css";
 export const metadata = {
   title: "Berke’s Studio · Interactive 3D Room",
   description:
-    "Look around Berke’s 3D desk. Boot the computer, explore the projects and play Bits.",
+    "Explore Berke’s interactive 3D studio. Boot the computer, explore the projects and play Bits.",
 };
 export default function WorldPage() {
   return <World />;
