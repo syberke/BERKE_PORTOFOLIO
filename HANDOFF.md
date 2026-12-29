@@ -1,3 +1,12 @@
+# Studio interaktif · 30 Desember 2026
+
+Branch `feat/interactive-studio` berawal dari `fd5213c`. Checkpoint lokal `f0f0c96` menyimpan pipeline Blender. Model akhir, dua atlas WebP dan poster ada di `public/studio/`. Dua belas objek sudah dipasang. Story mengikuti ruangan, dan di /world tersedia tur, Berke OS, tujuh aplikasi dan game Bits. Sembilan tes lulus setelah penyesuaian kamera seluler. Produksi masih PR #10.
+
+## Resume prompt
+
+Buka feat/interactive-studio dan baca HANDOFF.md. Uji navigasi Story, aksi objek, desktop dan game di browser serta npm run check. Push ke syberke/BERKE_PORTOFOLIO, pastikan Vercel preview lulus, merge aman dan verifikasi produksi jaisyporto.vercel.app beserta /world dan aset /studio.
+
+---
 # Story & Seaside Line
 
 30 Desember 2026 · Branch `feat/continuous-story-world` mulai dari `b18b773` di `main`. Commit [5266b57](https://github.com/syberke/BERKE_PORTOFOLIO/commit/5266b573d1cec8986da7ec2dfc464f603182ba7e) menyimpan jalur objek dan kartu Story.

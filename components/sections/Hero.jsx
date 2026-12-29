@@ -66,7 +66,7 @@ function Header() {
           <span aria-current="page">Story</span>
           <Link href="/world" prefetch={false}>
             <Gamepad2 size={18} />
-            3D World
+            3D Room
           </Link>
         </div>
       </div>
@@ -91,7 +91,7 @@ function Header() {
           <nav aria-label="Mobile">
             {items}
             <Link href="/world" prefetch={false}>
-              3D World
+              3D Room
             </Link>
             <a href="#contact" onClick={() => setMenu(false)}>
               Contact
@@ -135,6 +135,10 @@ export default function Hero() {
           <span>Developer</span>
         </p>
       </div>
+      <Link className="enter-studio" href="/world" prefetch={false}>
+        <Gamepad2 size={21} />
+        Explore my room <ArrowUpRight size={18} />
+      </Link>
       <Magnet
         className="reel-trigger"
         onClick={() => setReel(true)}

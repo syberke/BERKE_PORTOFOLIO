@@ -1,0 +1,135 @@
+import { Matrix4, Vector3, PerspectiveCamera } from "three";
+
+// The camera's field of view follows the desk width across different displays.
+export function studioCamera() {
+  return new PerspectiveCamera(45, 1, 0.04, 60);
+}
+export const frames = {
+  room: [0, 4.63, 9.52, 0, 2.82, 0, 10.29],
+  disk: [-3.035, 4.52, 4.97, -4.04, 1.58, 0.933, 3.56],
+  cat: [3.07, 2.98, 4.25, 3.99, 2.215, 0.283, 3.96],
+  record: [1.5, 4.461, 3.88, 2.614, 4.782, -0.794, 3.9],
+  entrance: [-4.03, 3.73, 6.42, -1.64, 2.7, -0.04, 8.75],
+  console: [-3.83, 3.74, 3.67, -2.71, 1.72, 0.68, 3.53],
+  terminal: [0, 2.935, 3.72, 0, 2.876, 0.45, 2.34],
+  shelves: [2.13, 3.83, 5.92, 3.388, 3.55, -0.74, 5.89],
+  window: [-1.48, 3.28, 5.56, -3.51, 3.964, -0.677, 5.92],
+  phone: [3.15, 3.54, 4.99, 3.06, 1.981, 0.37, 4.98],
+  portrait: [1.28, 4.2, 3.37, 0.833, 4.548, -1.3, 3.75],
+  table: [-0.86, 6.832, 4.324, 0, 1.812, 0.644, 6.02],
+};
+export const blendFrame = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+export function position(camera, pose, w, h) {
+  const [x, y, z, X, Y, Z, width] = pose;
+  camera.aspect = w / h;
+  camera.position.set(x, y, z);
+  camera.lookAt(X, Y, Z);
+  const size =
+    (Math.max(0.5, Math.min(1.32, (1.0 / camera.aspect) * 1.58)) * width) /
+    1.58;
+  camera.fov =
+    (2 *
+      Math.atan(
+        (0.5 * size) / camera.position.distanceTo(new Vector3(X, Y, Z)),
+      ) *
+      180) /
+    Math.PI;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+}
+export function project(camera, point, width, height) {
+  const p = new Vector3(...point).project(camera);
+  return [((1 + p.x) * width) / 2, ((1 - p.y) * height) / 2, p.z];
+}
+// CPU path shares geometry, lighting and camera with the WebGL renderer.
+// Quantized geometry is decoded once. Per-pixel reciprocal depth is used for
+// visibility and perspective-correct UV interpolation.
+export function surfaceData(root, textures) {
+  root.updateMatrixWorld(true);
+  const parts = [];
+  root.traverse((node) => {
+    if (!node.isMesh) return;
+    const { position: p, uv } = node.geometry.attributes;
+    const n = p.count,
+      xyz = new Float32Array(n * 3),
+      st = new Float32Array(n * 2);
+    const v = new Vector3(),
+      tex = textures[node.name];
+    if (!tex) throw Error("Missing atlas for " + node.name);
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(p, i)
+        .applyMatrix4(node.matrixWorld)
+        .toArray(xyz, i * 3);
+      st[i * 2] = uv.getX(i) * (tex.width - 1);
+      st[i * 2 + 1] = uv.getY(i) * (tex.height - 1);
+    }
+    parts.push({
+      xyz,
+      st,
+      tex,
+      index: node.geometry.index.array,
+      points: new Float32Array(n * 5),
+    });
+  });
+  return parts;
+}
+export function paintStudio(camera, parts, w, h, pixels, depth) {
+  const m = new Matrix4().multiplyMatrices(
+    camera.projectionMatrix,
+    camera.matrixWorldInverse,
+  ).elements;
+  depth.fill(0);
+  pixels.fill(0xff1b1011);
+  for (const { xyz, st, tex, index, points: p } of parts) {
+    const map = tex.pixels,
+      tw = tex.width;
+    for (let k = 0, i = 0, t = 0; k < xyz.length; k += 3, i += 5, t += 2) {
+      const x = xyz[k],
+        y = xyz[k + 1],
+        z = xyz[k + 2];
+      const d = 1 / Math.max(0.035, m[3] * x + m[7] * y + m[11] * z + m[15]);
+      p[i] = (1 + (m[0] * x + m[4] * y + m[8] * z + m[12]) * d) * w * 0.5;
+      p[i + 1] = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) * d) * h * 0.5;
+      p[i + 2] = d;
+      p[i + 3] = st[t] * d;
+      p[i + 4] = st[t + 1] * d;
+    }
+    for (let k = 0; k < index.length; k += 3) {
+      const a = index[k] * 5,
+        b = index[k + 1] * 5,
+        c = index[k + 2] * 5;
+      const x = p[a],
+        y = p[a + 1],
+        X = p[b],
+        Y = p[b + 1],
+        u = p[c],
+        v = p[c + 1];
+      const top = Math.max(0, Math.ceil(Math.min(y, Y, v) - 0.5)),
+        bottom = Math.min(h, Math.ceil(Math.max(y, Y, v) - 0.5));
+      const left = Math.max(0, Math.ceil(Math.min(x, X, u) - 0.5)),
+        right = Math.min(w, Math.ceil(Math.max(x, X, u) - 0.5));
+      if (top >= bottom || left >= right) continue;
+      const det = (Y - v) * (x - u) + (u - X) * (y - v);
+      if (Math.abs(det) < 1e-6) continue;
+      const da = (Y - v) / det,
+        db = (v - y) / det;
+      for (let j = top; j < bottom; j++) {
+        let A = (left + 0.5 - u) * da + ((u - X) * (j + 0.5 - v)) / det;
+        let B = (left + 0.5 - u) * db + ((x - u) * (j + 0.5 - v)) / det;
+        let l = j * w + left;
+        for (let i = left; i < right; i++, l++, A += da, B += db) {
+          const C = 1 - A - B;
+          if (A < 0 || B < 0 || C < 0) continue;
+          const d = A * p[a + 2] + B * p[b + 2] + C * p[c + 2];
+          if (depth[l] >= d) continue;
+          depth[l] = d;
+          const U =
+            (0.5 + (A * p[a + 3] + B * p[b + 3] + C * p[c + 3]) / d) | 0;
+          const V =
+            (0.5 + (A * p[a + 4] + B * p[b + 4] + C * p[c + 4]) / d) | 0;
+          pixels[l] = map[V * tw + U];
+        }
+      }
+    }
+  }
+}

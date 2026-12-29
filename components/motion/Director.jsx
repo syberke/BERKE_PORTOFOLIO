@@ -117,7 +117,7 @@ export default function Director() {
               1.14,
             )
             .from(
-              ".hero-info, .reel-trigger, .occupation .asterisk",
+              ".enter-studio, .hero-info, .reel-trigger, .occupation .asterisk",
               {
                 opacity: 0,
                 y: 14,
@@ -128,6 +128,20 @@ export default function Director() {
             )
             .set(intro, { autoAlpha: 0 }, 1.36);
         }
+        gsap.fromTo(
+          ".narrative .desk-lens",
+          { opacity: 0.1 },
+          {
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#home",
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          },
+        );
         gsap.to(".masthead", {
           yPercent: 35,
           opacity: 0.15,
