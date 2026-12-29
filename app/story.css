@@ -423,3 +423,12 @@
     bottom: 4%;
   }
 }
+
+#contact h2 a span {
+  word-spacing: 0.15em;
+  letter-spacing: -0.074em;
+}
+.atlas-title h2 {
+  letter-spacing: -0.063em;
+  word-spacing: 0.065em;
+}

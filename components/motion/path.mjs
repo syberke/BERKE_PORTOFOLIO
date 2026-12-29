@@ -151,5 +151,14 @@ export function route(doc, viewport) {
     815,
     33,
   );
+  // The contact block can be shorter than the screen, particularly on
+  // phones. Keep the landing at the actual bottom even on a short page.
+  stops[stops.length - 1].at = limit;
+  for (let i = stops.length - 2; i > 0; i--) {
+    stops[i].at = Math.min(
+      stops[i].at,
+      stops[i + 1].at - Math.min(h * 0.11, limit / stops.length),
+    );
+  }
   return stops;
 }

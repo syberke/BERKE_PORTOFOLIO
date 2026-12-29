@@ -1,11 +1,16 @@
-# Mode Story dan 3D World
+# Story & Seaside Line
 
-Branch `feat/continuous-story-world` dari `b18b773` di main, 29 Desember 2026. Status terakhir sebelum integrasi game.
+30 Desember 2026 · Branch `feat/continuous-story-world` mulai dari `b18b773` di `main`. Commit [5266b57](https://github.com/syberke/BERKE_PORTOFOLIO/commit/5266b573d1cec8986da7ec2dfc464f603182ba7e) menyimpan jalur objek dan kartu Story.
 
-- `app/story.css`, `Atlas.jsx`, `Choreography.js`, `path.mjs`, Hero, Director, Viewer dan Scene menghubungkan objek krom ke scroll dari hero hingga kontak. Typecheck lulus.
-- `public/media/coast.webp` adalah latar orisinal untuk dunia stasiun tepi laut. Tahap selanjutnya adalah mengisi `/world`, menguji dua mode, lalu mengirim ke GitHub dan memeriksa Vercel.
-- Belum ada perubahan rilis publik pada checkpoint ini. Versi sebelumnya terbit melalui PR #9.
-- Resume prompt — Lanjutkan branch feat/continuous-story-world. Baca HANDOFF.md, cek git status dan riwayat remote. Selesaikan mode dunia 3D, uji navigasi dan animasi dua arah, jalankan npm run check, lalu push dan verifikasi Vercel.
+- [Story](https://jaisyporto.vercel.app/) memakai `app/story.css`, `components/sections/Atlas.jsx`, `components/motion/Choreography.js`, `path.mjs`, Hero, Director, Viewer dan Scene. Satu [model krom](https://jaisyporto.vercel.app/media/continuous.glb) berpindah dari hero lewat atlas, galeri, profil, lab, riwayat dan kontak. Pengguna yang memilih pengurangan gerakan mendapat tata letak statis.
+- [Seaside Line](https://jaisyporto.vercel.app/world) memakai `app/world/` dan `components/world/`. Kamera perspektif, rig Aki/Mio/Ren, geometri stasiun, kereta, penanda dan kelopak dirender dari mesh Three.js. Ada jalur WebGL 2 dan rasterisasi dengan CPU. Latar jauh [coast.webp](https://jaisyporto.vercel.app/media/coast.webp) dan tiga ikon karakter tersedia di `public/media/`.
+- Gerak melalui WASD, panah, joystick atau pilih tujuan melalui peta. Seret kamera, tekan E untuk membaca, R untuk kembali ke awal dan 1–4 untuk mengunjungi tujuan. Cap kunjungan bertahan selama sesi halaman. Konten memakai sumber data Story yang sama, termasuk kolom yang menunggu detail Mizan, PTC Engage dan UMKM.
+- ESLint, pemeriksaan tipe, delapan tes Node, dan ekspor statis sudah lulus. Uji browser tanpa WebGL mencapai empat cap dan membuka seluruh panel. Tata letak diuji pada lebar 320, 390, 412 dan desktop. Performa di GPU fisik masih perlu pengukuran. Peningkatan terakhir menyimpan objek statis untuk render CPU, membagi simulasi gerakan menjadi langkah pendek, dan menyediakan akses langsung ke empat lokasi di ponsel.
+- Status saat menyimpan checkpoint game ini masih menunggu verifikasi akhir, PR dan rilis. Cek riwayat terbaru sebelum melanjutkan.
+
+## Resume prompt
+
+Lanjutkan dari branch feat/continuous-story-world di syberke/BERKE_PORTOFOLIO. Cek git status, riwayat dan PR yang terbuka atau telah digabung. Periksa Story dan /world setelah optimasi CPU, jalankan npm run check, lalu cocokkan commit branch dengan Vercel. Bila sudah masuk main, periksa alias produksi dan hindari merge ulang.
 
 ---
 
