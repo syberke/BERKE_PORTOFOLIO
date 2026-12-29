@@ -7,6 +7,7 @@ import { CustomEase } from "gsap/CustomEase";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { Flip } from "gsap/Flip";
+import { connectStory } from "./Choreography";
 import Lenis from "lenis";
 import { Brand } from "../sections/Identity";
 
@@ -43,6 +44,7 @@ export default function Director() {
           autoRaf: false,
         });
         scroller = lenis;
+        const disconnect = connectStory();
         const tick = (t) => lenis.raf(t * 1000);
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
@@ -99,7 +101,7 @@ export default function Director() {
               0.61,
             )
             .from(
-              ".hero-art",
+              ".sculpture-stage",
               {
                 opacity: 0,
                 scale: 0.82,
@@ -153,6 +155,7 @@ export default function Director() {
         });
         return () => {
           gsap.ticker.remove(tick);
+          disconnect();
           lenis.destroy();
           scroller = undefined;
           split.revert();

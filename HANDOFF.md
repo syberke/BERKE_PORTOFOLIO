@@ -1,3 +1,14 @@
+# Mode Story dan 3D World
+
+Branch `feat/continuous-story-world` dari `b18b773` di main, 29 Desember 2026. Status terakhir sebelum integrasi game.
+
+- `app/story.css`, `Atlas.jsx`, `Choreography.js`, `path.mjs`, Hero, Director, Viewer dan Scene menghubungkan objek krom ke scroll dari hero hingga kontak. Typecheck lulus.
+- `public/media/coast.webp` adalah latar orisinal untuk dunia stasiun tepi laut. Tahap selanjutnya adalah mengisi `/world`, menguji dua mode, lalu mengirim ke GitHub dan memeriksa Vercel.
+- Belum ada perubahan rilis publik pada checkpoint ini. Versi sebelumnya terbit melalui PR #9.
+- Resume prompt — Lanjutkan branch feat/continuous-story-world. Baca HANDOFF.md, cek git status dan riwayat remote. Selesaikan mode dunia 3D, uji navigasi dan animasi dua arah, jalankan npm run check, lalu push dan verifikasi Vercel.
+
+---
+
 # Berke · checkpoint rilis 3D
 
 29 Desember 2026. Repositori [syberke/BERKE_PORTOFOLIO](https://github.com/syberke/BERKE_PORTOFOLIO). Branch kerja `feat/berke-3d-editorial` dari `main` di `8902482`. Lihat [PR #9](https://github.com/syberke/BERKE_PORTOFOLIO/pull/9) untuk status merge dan deployment.

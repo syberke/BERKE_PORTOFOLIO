@@ -86,7 +86,7 @@ function Sculpture({ src, controls, alloy, ready, fail, warp, tint }) {
     );
     rotation.y = MathUtils.damp(
       rotation.y,
-      x.get() + Math.sin(t * 0.39) * 0.34,
+      x.get() + controls.spin.get() + Math.sin(t * 0.39) * 0.34,
       8,
       dt,
     );

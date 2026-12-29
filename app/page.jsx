@@ -1,4 +1,5 @@
 import Director from "../components/motion/Director";
+import Atlas from "../components/sections/Atlas";
 import Hero from "../components/sections/Hero";
 import Projects from "../components/sections/Projects";
 import Lab from "../components/sections/Lab";
@@ -13,6 +14,7 @@ export default function Portfolio() {
       <Director />
       <main>
         <Hero />
+        <Atlas />
         <Projects />
         <About />
         <Lab />

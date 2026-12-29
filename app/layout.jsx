@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "../components/3d/art.css";
 import "./globals.css";
+import "./story.css";
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",

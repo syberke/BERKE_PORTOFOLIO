@@ -25,7 +25,7 @@ function canRender() {
   return hasGPU;
 }
 
-// These 36 views are rasterized from the same GLB. Load only after an explicit
+// These 36 views are rasterized from the same GLB. Load only after a scroll or rotation
 // gesture on a device without WebGL. Keep the full poster until a strip decodes.
 function Turntable({ frame, strips }) {
   const [loaded, setLoaded] = useState([]);
@@ -90,6 +90,7 @@ export default function Viewer({
   const [frame, setFrame] = useState(null);
   const [status, setStatus] = useState("poster");
   const [controls, api] = useSpring(() => ({
+    spin: 0,
     x: 0,
     y: 0,
     config: { tension: 130, friction: 22 },
@@ -102,6 +103,20 @@ export default function Viewer({
   );
   const flat = status === "turntable" && !reduce;
   const interactive = (status === "ready" || flat) && !reduce;
+  useEffect(() => {
+    if (!priority || reduce || paused) return;
+    let prev = 0;
+    function rotate(event) {
+      if (!flat) api.set({ spin: event.detail });
+      else {
+        const angle = Math.round((event.detail * 18) / Math.PI) % 36;
+        if (angle !== prev) setFrame(angle);
+        prev = angle;
+      }
+    }
+    window.addEventListener("berke:turn", rotate);
+    return () => window.removeEventListener("berke:turn", rotate);
+  }, [priority, reduce, paused, flat, api]);
   const bind = useDrag(
     ({ offset: [x, y], last, velocity: [vx], direction: [dx] }) => {
       if (flat) {

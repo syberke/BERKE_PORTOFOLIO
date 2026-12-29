@@ -1,0 +1,270 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { route, sample } from "./path.mjs";
+
+const markers = {
+  anchor: ".hero-origin",
+  atlas: "#atlas",
+  screen: ".atlas-screen",
+  work: "#work",
+  pin: "#work .stage",
+  heading: ".section-head",
+  index: ".index",
+  about: "#about",
+  portrait: ".portrait",
+  skills: ".skills",
+  lab: "#lab",
+  stage: ".lab-stage",
+  journey: "#journey",
+  footer: "#contact",
+  details: ".details",
+};
+/** @returns {HTMLElement} */
+const select = (selector) => document.querySelector(selector);
+
+export function connectStory() {
+  const floater = select(".traveler");
+  const origin = select(".hero-origin");
+  const root = document.documentElement;
+  root.classList.add("story-live");
+  const rect = (el) => {
+    const b = el.getBoundingClientRect();
+    return {
+      x: b.x,
+      y: b.y + scrollY,
+      width: b.width,
+      height: b.height,
+      bottom: b.bottom + scrollY,
+    };
+  };
+  let stops = [],
+    width = 1,
+    frame = 0;
+  const rebuild = () => {
+    frame = 0;
+    delete floater.dataset.measured;
+    const measurements = Object.fromEntries(
+      Object.entries(markers).map(([key, selector]) => [
+        key,
+        rect(select(selector)),
+      ]),
+    );
+    width = origin.offsetWidth || 1;
+    stops = route(measurements, {
+      w: root.clientWidth,
+      h: innerHeight,
+      limit: Math.max(1, root.scrollHeight - innerHeight),
+    });
+    floater.style.width = width + "px";
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(rebuild);
+  };
+  const observer = new ResizeObserver(schedule);
+  for (const selector of Object.values(markers))
+    observer.observe(select(selector));
+  window.addEventListener("resize", schedule);
+  ScrollTrigger.addEventListener("refresh", schedule);
+  rebuild();
+  let current = scrollY,
+    last = -10,
+    spin = -1;
+  function tick(_time, dt) {
+    const y = window.scrollY;
+    const slower = 1 - Math.exp(-Math.min(60, dt) / 87);
+    current += (y - current) * slower;
+    if (Math.abs(current - y) < 0.18) current = y;
+    if (last === current && floater.dataset.measured) return;
+    last = current;
+    floater.dataset.measured = "true";
+    const pose = sample(stops, current);
+    floater.style.transform =
+      "translate3d(" +
+      (pose.x - width / 2) +
+      "px," +
+      (pose.y - width / 2) +
+      "px,0) rotate(" +
+      pose.roll +
+      "deg) scale(" +
+      pose.size / width +
+      ")";
+    const interactive = current < rectLimit();
+    if (floater.inert === interactive) floater.inert = !interactive;
+    if (Math.abs(spin - pose.spin) > 0.003 || current === 0) {
+      spin = pose.spin;
+      window.dispatchEvent(new CustomEvent("berke:turn", { detail: spin }));
+    }
+  }
+  const rectLimit = () => stops[3].at + 30;
+  tick(0, 17);
+  gsap.ticker.add(tick);
+  const track = gsap.timeline({
+    scrollTrigger: {
+      trigger: "#atlas",
+      start: "top 88%",
+      end: "bottom 8%",
+      scrub: 0.38,
+    },
+  });
+  const fragments = document.querySelectorAll(".fragment");
+  fragments.forEach((el, i) => {
+    const dir = i % 2 ? 1 : -1;
+    const drift = i % 2 ? 1 : -1;
+    track
+      .fromTo(
+        el,
+        {
+          xPercent: dir * 95,
+          yPercent: 70 + i * 29,
+          rotation: dir * 22,
+          rotationY: dir * 47,
+          opacity: 0,
+          scale: 0.78,
+        },
+        {
+          xPercent: 0,
+          yPercent: 0,
+          rotation: 0,
+          rotationY: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 1.15,
+          ease: "power2.out",
+        },
+        i * 0.1,
+      )
+      .to(
+        el,
+        {
+          yPercent: drift * 13,
+          xPercent: dir * -3,
+          rotation: dir * -4,
+          duration: 0.86,
+          ease: "sine.inOut",
+        },
+        1.5,
+      )
+      .to(
+        el,
+        {
+          yPercent: -90 - i * 18,
+          xPercent: dir * 61,
+          rotation: dir * -17,
+          opacity: 0,
+          duration: 0.85,
+          ease: "power1.in",
+        },
+        2.45 + i * 0.06,
+      );
+  });
+  track
+    .from(".atlas-title", { opacity: 0, yPercent: 65, duration: 1 }, 0.16)
+    .to(".atlas-title", { opacity: 0, yPercent: -60, duration: 0.62 }, 2.54)
+    .fromTo(
+      ".atlas-meter i",
+      { scaleX: 0.03 },
+      { scaleX: 1, ease: "none", duration: 2.3 },
+      0.52,
+    );
+  gsap.to(".atlas-rings", {
+    rotation: 72,
+    scale: 1.18,
+    scrollTrigger: {
+      trigger: "#atlas",
+      start: "top bottom",
+      end: "bottom top",
+      scrub: 0.5,
+    },
+  });
+  gsap.to(".hero .occupation", {
+    xPercent: -32,
+    opacity: 0,
+    scrollTrigger: {
+      trigger: "#home",
+      start: "top top",
+      end: "45% top",
+      scrub: true,
+    },
+  });
+  gsap.to(".reel-trigger span", {
+    scale: 0.4,
+    opacity: 0,
+    scrollTrigger: {
+      trigger: "#home",
+      start: "top top",
+      end: "50% top",
+      scrub: true,
+    },
+  });
+  const splits = [];
+  for (const heading of document.querySelectorAll(
+    ".section-head h2,.index-head h3,.portrait-grid h2,.skills h3,#lab h2,#journey h2,#contact h2 a span",
+  )) {
+    const split = SplitText.create(heading, {
+      type: "words,chars",
+      charsClass: "kinetic",
+      ignore: "svg,em,sup",
+      aria: "auto",
+    });
+    splits.push(split);
+    gsap.from(split.chars, {
+      autoAlpha: 0.12,
+      yPercent: 72,
+      rotateX: -64,
+      stagger: 0.042,
+      duration: 0.74,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: heading,
+        start: "top 98%",
+        end: "top 67%",
+        scrub: 0.36,
+      },
+    });
+  }
+  const phrase = SplitText.create(".manifesto", {
+    type: "words",
+    ignore: "span",
+    aria: "auto",
+  });
+  splits.push(phrase);
+  gsap.from(phrase.words, {
+    opacity: 0.19,
+    yPercent: 27,
+    stagger: 0.12,
+    ease: "sine.out",
+    scrollTrigger: {
+      trigger: ".manifesto",
+      start: "top 82%",
+      end: "bottom 44%",
+      scrub: 0.23,
+    },
+  });
+  for (const el of document.querySelectorAll(
+    ".skills dl>div,.group,.details>div,.card-name",
+  )) {
+    gsap.from(el, {
+      x: -23,
+      opacity: 0,
+      duration: 0.8,
+      scrollTrigger: {
+        trigger: el,
+        start: "top 98%",
+        toggleActions: "play none none reverse",
+      },
+    });
+  }
+  return () => {
+    window.removeEventListener("resize", schedule);
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    ScrollTrigger.removeEventListener("refresh", schedule);
+    gsap.ticker.remove(tick);
+    splits.forEach((s) => s.revert());
+    floater.style.removeProperty("transform");
+    floater.style.removeProperty("width");
+    floater.inert = false;
+    root.classList.remove("story-live");
+  };
+}
