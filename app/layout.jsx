@@ -1,30 +1,26 @@
+import localFont from "next/font/local";
 import "./globals.css";
-import "./nano.css";
-import "./atelier.css";
+
+const manrope = localFont({
+  src: "./fonts/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
+  display: "swap",
+});
 
 export const metadata = {
-  metadataBase: new URL("https://github.com/syberke/BERKE_PORTOFOLIO"),
-  title: "Berke Jaisyurrohman — Creative Developer",
-  description:
-    "Portfolio of Berke Jaisyurrohman, full-stack developer and IT student in Bekasi, Indonesia. Web, mobile, security and purposeful digital experiences.",
-  openGraph: {
-    title: "Berke Jaisyurrohman | Creative Developer",
-    description: "Thoughtful code. Extraordinary digital experiences.",
-    type: "website",
-  },
-  robots: { index: true, follow: true },
+  title: "Berke Jaisyurrohman — Full-stack Developer",
+  description: "Web and mobile projects by Qiageng Berke Jaisyurrohman, a full-stack developer in Bekasi, Indonesia. Explore Mizan, KajianQu, PTC Engage and PesanLokal.",
 };
 
-const themeInit = `(function(){try{var theme=localStorage.getItem('berke-theme');document.documentElement.dataset.theme=(theme==='light'||theme==='dark')?theme:'dark'}catch(e){document.documentElement.dataset.theme='dark'}})()`;
+export const viewport = { themeColor: "#161616" };
+
+const initTheme = `try{if(localStorage.getItem("berke-theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="theme-color" content="#08090d" />
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-      </head>
-      <body>{children}</body>
+      <head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head>
+      <body className={manrope.className}>{children}</body>
     </html>
   );
 }

@@ -1,111 +1,60 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { FiMail, FiMenu, FiSun, FiMoon } from "react-icons/fi";
+import { Brand } from "./Identity";
+import Dialog from "./Dialog";
 
-const links = [
-  ["About", "about"],
-  ["Projects", "projects"],
-  ["Skills", "skills-tech"],
-  ["Journey", "journey"],
-  ["Services", "services"],
-  ["Contact", "contact"],
-];
+const links = [["hero", "Home"], ["projects", "Work"], ["about", "About"], ["journey", "Journey"]];
+
+function ThemeControl() {
+  function toggle() {
+    const el = document.documentElement;
+    const theme = el.dataset.theme === "light" ? "dark" : "light";
+    el.dataset.theme = theme;
+    try { localStorage.setItem("berke-theme", theme); } catch {}
+  }
+  return <button onClick={toggle} className="theme" aria-label="Toggle light and dark theme" title="Toggle light and dark theme"><FiSun /><FiMoon /></button>;
+}
 
 export default function Header() {
-  const [active, setActive] = useState("hero");
-  const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState("dark");
-  const menuButton = useRef(null);
-  const progressBar = useRef(null);
+  const [menu, setMenu] = useState(false);
+  const [section, setSection] = useState("hero");
+  const header = useRef(null);
 
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (progressBar.current) progressBar.current.style.transform = `scaleX(${Math.min(1, window.scrollY / maxScroll)})`;
+    const sections = [...links, ["contact"]].map(([id]) => document.getElementById(id));
+    const track = () => {
+      const at = sections.findLast(el => el.getBoundingClientRect().top <= window.innerHeight * .36);
+      setSection(at?.id || "hero");
+      header.current.classList.toggle("solid", window.scrollY > 45);
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    track();
+    window.addEventListener("scroll", track, { passive: true });
+    window.addEventListener("resize", track);
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", track);
+      window.removeEventListener("resize", track);
     };
   }, []);
 
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme || "dark");
-    const nodes = ["hero", ...links.map(([, id]) => id)]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const inView = entries.filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (inView[0]) setActive(inView[0].target.id);
-      },
-      { rootMargin: "-24% 0px -45% 0px", threshold: [0, 0.1, 0.4, 0.75] },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    function onKey(event) {
-      if (event.key === "Escape" && open) {
-        setOpen(false);
-        menuButton.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
-    try { localStorage.setItem("berke-theme", next); } catch { /* storage optional */ }
-  }
-
-  return (
-    <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header" id="site-header">
-        <span ref={progressBar} className="page-progress" aria-hidden="true" />
-        <nav className="nav-shell" aria-label="Primary navigation">
-          <a className="wordmark" href="#hero" onClick={() => setOpen(false)} aria-label="Berke.dev — back to home">
-            <span className="mark-square">B<span className="mark-period">.</span></span>
-            <span className="mark-name">BERKE<span className="mark-divider">/</span>DEV</span>
-          </a>
-          <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
-            {links.map(([label, id]) => (
-              <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>
-                <span className="nav-dot" aria-hidden="true" />{label}
-              </a>
-            ))}
-          </div>
-          <div className="nav-actions">
-            <span className="availability"><span className="availability-dot" /> OPEN TO COLLABORATE</span>
-            <button className="theme-toggle" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} onClick={toggleTheme} type="button">
-              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-            </button>
-            <button ref={menuButton} className="menu-toggle" type="button" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>
-              {open ? "CLOSE" : "MENU"}<span className="menu-icon" aria-hidden="true">{open ? "×" : "≡"}</span>
-            </button>
-          </div>
-        </nav>
-      </header>
-    </>
+  const items = links.map(([id, name]) =>
+    <a key={id} href={`#${id}`} aria-current={section === id ? "location" : undefined}
+       onClick={() => setMenu(false)}>{name}</a>
   );
-}
-
-function SunIcon() {
-  return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>;
-}
-function MoonIcon() {
-  return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" /></svg>;
+  return (
+    <header ref={header}>
+      <a href="#hero" className="logo" aria-label="Berke home"><Brand /></a>
+      <nav aria-label="Primary" className="desktop-nav">{items}</nav>
+      <div className="tools">
+        <ThemeControl />
+        <a href="#contact" className="talk">Let’s talk <FiMail /></a>
+        <button className="menu-trigger" onClick={() => setMenu(true)} aria-expanded={menu} aria-label="Open menu"><FiMenu /></button>
+      </div>
+      {menu && <Dialog variant="menu" title="Navigation" onClose={() => setMenu(false)}>
+        <nav aria-label="Mobile">{items}<a href="#contact" onClick={() => setMenu(false)}>Contact</a></nav>
+        <ThemeControl />
+      </Dialog>}
+    </header>
+  );
 }

@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   reactCompiler: true,
+  devIndicators: false,
+  ...(process.env.PORTFOLIO_STATIC === "1" && { output: "export" }),
 };
 
 export default nextConfig;
