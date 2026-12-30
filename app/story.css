@@ -226,6 +226,13 @@
       width: min(54svh, 53vw);
     }
   }
+  /* On short screens the native anchor scroll can leave the hero in view.
+     Mount the camera once at its destination after that scroll settles. */
+  @media (max-height: 560px) and (orientation: landscape) {
+    :root:not(.story-live):has(#atlas:target) .traveler {
+      display: none;
+    }
+  }
   :root #atlas {
     height: 195svh;
   }
