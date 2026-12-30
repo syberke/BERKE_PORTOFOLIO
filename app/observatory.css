@@ -197,7 +197,10 @@ body:has(.narrative) {
   position: relative;
   isolation: isolate;
   height: 100svh;
-  overflow: hidden;
+  /* Oversized planets must not create another scrollable element when
+     the browser centres a focused control inside the pinned scene. */
+  overflow: clip;
+  overflow-anchor: none;
   color: #fff3db;
   --edge: clamp(23px, 5.5vw, 126px);
 }

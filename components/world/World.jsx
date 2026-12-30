@@ -386,9 +386,7 @@ export default function World() {
             data-id={o.id}
             aria-label={o.label}
             aria-pressed={toggles[o.id]}
-            onClick={(event) => {
-              if (event.detail === 0) choose(o.id);
-            }}
+            onClick={() => choose(o.id)}
           >
             <i style={{ animationDelay: -i * 0.37 + "s" }} />
             <span>{o.label}</span>

@@ -429,17 +429,19 @@ export default function Stage({
         }
         function begin(e) {
           if (!e.isPrimary || e.button !== 0 || !ctl()) return;
+          const marker = e.target.closest(".room-pins button");
+          if (!marker && !parent.contains(e.target)) return;
           spinTween?.kill();
           gesture = {
             x: e.clientX,
             y: e.clientY,
             at: e.timeStamp,
             id: e.pointerId,
-            marker: e.target.closest("[data-id]")?.dataset.id,
+            marker,
             dx: 0,
             dy: 0,
           };
-          parent.setPointerCapture(e.pointerId);
+          if (!marker) parent.setPointerCapture(e.pointerId);
         }
         function move(e) {
           if (!gesture || e.pointerId !== gesture.id) return;
@@ -448,6 +450,9 @@ export default function Stage({
           if (!drag.isDragging) {
             if (Math.hypot(x, y) < 5) return;
             drag.isDragging = true;
+            // A tap belongs to the button. Only capture a marker gesture
+            // on the canvas once it crosses the panning threshold.
+            if (gesture.marker) parent.setPointerCapture(e.pointerId);
             startSpin();
             parent.classList.add("handling");
           }
@@ -465,6 +470,7 @@ export default function Stage({
           apply();
         }
         function end(e) {
+          if (e.type === "lostpointercapture" && e.target !== parent) return;
           if (!gesture || e.pointerId !== gesture.id) return;
           const g = gesture,
             dragged = drag.isDragging;
@@ -473,11 +479,7 @@ export default function Stage({
           parent.classList.remove("handling");
           if (e.type !== "pointerup" || !ctl()) return;
           if (!dragged) {
-            // Capturing on the canvas lets a swipe start on a marker too.
-            if (g.marker) {
-              open.current?.(g.marker);
-              return;
-            }
+            if (g.marker) return;
             if (!engine || travel?.isActive()) return;
             const hit = engine.pick(e.clientX, e.clientY);
             const id = selected(hit) || identify(hit);
@@ -519,6 +521,7 @@ export default function Stage({
           }
         }
         window.addEventListener("keydown", key, { signal: abort.signal });
+        const room = parent.closest(".room");
         for (const [n, fn] of Object.entries({
           pointerdown: begin,
           pointermove: move,
@@ -526,13 +529,10 @@ export default function Stage({
           pointercancel: end,
           lostpointercapture: end,
         })) {
-          parent.addEventListener(n, fn, { signal: abort.signal });
+          room.addEventListener(n, fn, { signal: abort.signal });
         }
-        pins.current?.addEventListener("pointerdown", begin, {
-          signal: abort.signal,
-        });
         const look = Observer.create({
-          target: parent.closest(".room"),
+          target: room,
           type: "wheel",
           onChange: (_, dx, dy) =>
             rotate(
