@@ -115,10 +115,15 @@ export function surfaceData(root, textures) {
       v.fromBufferAttribute(p, i)
         .applyMatrix4(node.matrixWorld)
         .toArray(xyz, i * 3);
-      st[i * 2] = uv.getX(i) * (tex.width - 1);
-      st[i * 2 + 1] = uv.getY(i) * (tex.height - 1);
+      // Keep normalized coordinates. Daylight and evening maps have
+      // different pixel dimensions, and the worker reuses this geometry.
+      st[i * 2] = uv.getX(i);
+      st[i * 2 + 1] = ["sky", "bay"].includes(node.name)
+        ? 1 - uv.getY(i)
+        : uv.getY(i);
     }
     parts.push({
+      atlas: node.name.split("__")[0],
       part: node.name.split("__")[1],
       xyz,
       st,
@@ -138,6 +143,7 @@ export function paintStudio(
   depth,
   movement = {},
   overlay = false,
+  cutaway = false,
 ) {
   const clip = new Matrix4().multiplyMatrices(
     camera.projectionMatrix,
@@ -147,29 +153,72 @@ export function paintStudio(
     depth.fill(0);
     pixels.fill(0);
   }
-  for (const { xyz, st, tex, index, points: p, part } of parts) {
+  for (const { atlas, xyz, st, tex, index, points: p, part } of parts) {
+    if (cutaway && (atlas === "vista" || atlas === "sky")) continue;
     const m =
       part && movement[part]
         ? new Matrix4().multiplyMatrices(clip, movement[part]).elements
         : clip.elements;
+    const scratch = new Float32Array(20);
     const map = tex.pixels,
       tw = tex.width;
     for (let k = 0, i = 0, t = 0; k < xyz.length; k += 3, i += 5, t += 2) {
       const x = xyz[k],
         y = xyz[k + 1],
         z = xyz[k + 2];
-      const d = 1 / Math.max(0.035, m[3] * x + m[7] * y + m[11] * z + m[15]);
+      const wClip = m[3] * x + m[7] * y + m[11] * z + m[15];
+      const d = wClip >= 0.04 ? 1 / wClip : 1;
       p[i] = (1 + (m[0] * x + m[4] * y + m[8] * z + m[12]) * d) * w * 0.5;
       p[i + 1] = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) * d) * h * 0.5;
-      p[i + 2] = d;
-      p[i + 3] = st[t] * d;
-      p[i + 4] = st[t + 1] * d;
+      p[i + 2] = wClip >= 0.04 ? d : -1000 + wClip;
+      p[i + 3] = st[t] * (tw - 1) * d;
+      p[i + 4] = st[t + 1] * (tex.height - 1) * d;
     }
     for (let k = 0; k < index.length; k += 3) {
       const a = index[k] * 5,
         b = index[k + 1] * 5,
         c = index[k + 2] * 5;
-      if (p[a + 2] >= 28 || p[b + 2] >= 28 || p[c + 2] >= 28) continue;
+
+      if (p[a + 2] > 0 && p[b + 2] > 0 && p[c + 2] > 0) {
+        raster(p, a, b, c);
+        continue;
+      }
+      if (p[a + 2] < 0 && p[b + 2] < 0 && p[c + 2] < 0) continue;
+      // Clip triangles crossing the lens in homogeneous space. Dropping the
+      // entire face creates holes when looking along a wall or across the floor.
+      let n = 0;
+      for (const [u, v] of [
+        [a, b],
+        [b, c],
+        [c, a],
+      ]) {
+        const iu = p[u + 2] > 0,
+          iv = p[v + 2] > 0;
+        if (iu) {
+          for (let i = 0; i < 5; i++) scratch[n++] = p[u + i];
+        }
+        if (iu === iv) continue;
+        const front = iu ? u : v,
+          back = iu ? v : u,
+          df = 1 / p[front + 2],
+          db = 1000 + p[back + 2];
+        const q = (0.04 - db) / (df - db);
+        for (let i = 0; i < 5; i++) {
+          if (i === 2) {
+            scratch[n++] = 25;
+            continue;
+          }
+          const mid = i === 0 ? w / 2 : i === 1 ? h / 2 : 0;
+          scratch[n++] =
+            mid +
+            25 *
+              ((p[front + i] - mid) * df * q + (p[back + i] - mid) * (1 - q));
+        }
+      }
+      raster(scratch, 0, 5, 10);
+      if (n === 20) raster(scratch, 0, 10, 15);
+    }
+    function raster(p, a, b, c) {
       const x = p[a],
         y = p[a + 1],
         X = p[b],
@@ -180,9 +229,9 @@ export function paintStudio(
         bottom = Math.min(h, Math.ceil(Math.max(y, Y, v) - 0.5));
       const left = Math.max(0, Math.ceil(Math.min(x, X, u) - 0.5)),
         right = Math.min(w, Math.ceil(Math.max(x, X, u) - 0.5));
-      if (top >= bottom || left >= right) continue;
+      if (top >= bottom || left >= right) return;
       const det = (Y - v) * (x - u) + (u - X) * (y - v);
-      if (Math.abs(det) < 1e-6) continue;
+      if (Math.abs(det) < 1e-6) return;
       const da = (Y - v) / det,
         db = (v - y) / det;
       for (let j = top; j < bottom; j++) {

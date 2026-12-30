@@ -1,0 +1,536 @@
+body:has(.room),
+html:has(.room) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.room {
+  --paper: #fff3db;
+  --ink: #221b2e;
+  --apricot: #ffb579;
+  --glass: #19162fe0;
+  --rim: 1px solid #ffe7c43d;
+}
+.room .studio-stage.playable {
+  touch-action: none;
+  background: #33223b url(/studio/interior.webp) center/cover no-repeat;
+  will-change: auto;
+}
+.room .playable:after {
+  background: linear-gradient(
+    180deg,
+    #110c27a8,
+    transparent 19%,
+    transparent 68%,
+    #130d24b3
+  );
+}
+.room .sky-orb {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 36% 43% at var(--roof-x) var(--roof-y),
+      #ff95af20 0%,
+      #fac8ac0c 50%,
+      transparent
+    ),
+    radial-gradient(
+      circle 14vmin at var(--orb-x) var(--orb-y),
+      #ead8fa27,
+      transparent
+    );
+  animation: air 9s ease-in-out infinite alternate;
+}
+.room .playable[data-wide="true"] .sky-orb {
+  display: none;
+}
+.room[data-day="true"] .sky-orb {
+  background:
+    radial-gradient(
+      ellipse 55% 65% at var(--roof-x) var(--roof-y),
+      #fff3ae33 0%,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 50% 50% at var(--cloud-x) var(--cloud-y),
+      #fff0af36,
+      transparent
+    );
+}
+.room[data-day="true"] .desk-lens {
+  opacity: 0.32;
+}
+.room[data-day="true"] .window-light {
+  opacity: 0.5;
+}
+.room .skyfade {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, #fff7cc, #ffb285);
+  opacity: 0;
+  transition: opacity 0.68s;
+}
+.room[data-switching="true"] .skyfade {
+  opacity: 0.16;
+  transition-duration: 0.24s;
+}
+.room[data-day="true"] .skyfade {
+  background: linear-gradient(135deg, #7a85d8, #442f69);
+}
+@keyframes air {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.room-head {
+  z-index: 4;
+}
+.room .light-change {
+  padding-inline: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.room .light-change:disabled {
+  opacity: 0.75;
+}
+.room .tool[aria-label="Room overview"][aria-pressed="true"] {
+  background: var(--apricot);
+  color: var(--ink);
+}
+.room-intro strong {
+  font-size: clamp(16px, 1.56vw, 25px);
+  letter-spacing: -0.055em;
+}
+.room-pins {
+  z-index: 2;
+}
+.room-pins button {
+  touch-action: none;
+}
+.room .room-pins i {
+  width: 10px;
+  height: 10px;
+  border-color: #391e37;
+  border-width: 1px;
+  box-shadow:
+    0 0 0 1px #fff6d4,
+    0 0 0 5px #24112a59,
+    0 2px 7px #13122c87;
+}
+.room .room-pins i:before {
+  inset: 13px;
+  border-width: 1px;
+  animation-duration: 4.8s;
+}
+.room .room-pins button:first-child i {
+  background: #ff9052;
+  width: 13px;
+  height: 13px;
+}
+.cat-heart {
+  z-index: 3;
+  pointer-events: none;
+}
+.roam-bar,
+.landmarks,
+.landmarks button,
+.inspect-bar,
+.quick-actions,
+.quick-actions button,
+.inspect-bar button,
+.space-link,
+.look-hint span,
+.cancel-zoom,
+.lighting-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.roam-bar {
+  position: fixed;
+  z-index: 4;
+  left: var(--space);
+  right: var(--space);
+  bottom: max(25px, calc(env(safe-area-inset-bottom) + 12px));
+  pointer-events: none;
+  gap: 16px;
+  transition: opacity 0.3s;
+}
+.room[data-open="true"] .roam-bar {
+  visibility: hidden;
+  opacity: 0;
+}
+.roam-bar button,
+.space-link,
+.cancel-zoom {
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  gap: 7px;
+}
+.roam-bar svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.landmarks,
+.inspect-bar,
+.quick-actions,
+.cancel-zoom,
+.lighting-status {
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: auto;
+  background: var(--glass);
+  box-shadow: 0 10px 25px #0e082338;
+  backdrop-filter: blur(12px);
+  border: var(--rim);
+  border-radius: 30px;
+  padding: 5px;
+  gap: 2px;
+}
+.landmarks button,
+.inspect-bar button,
+.quick-actions button,
+.space-link {
+  min-height: 44px;
+  border-radius: 25px;
+  padding: 0 clamp(11px, 1.07vw, 20px);
+  transition:
+    background 0.23s,
+    color 0.23s,
+    transform 0.27s var(--ease);
+}
+.landmarks button[aria-current],
+.inspect-bar .open-item,
+.space-link {
+  color: var(--ink);
+  background: var(--apricot);
+}
+.landmarks button[aria-current] svg {
+  transform: rotate(-6deg);
+}
+.quick-actions,
+.look-hint {
+  position: absolute;
+  right: 0;
+}
+.quick-actions button:first-child span {
+  display: none;
+}
+.quick-actions button:first-child {
+  background: #fff4d81a;
+}
+.look-hint {
+  left: 0;
+  right: auto;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  text-shadow: 0 1px 8px #120812;
+}
+.look-hint span {
+  gap: 8px;
+}
+.look-hint .bearing {
+  font:
+    600 15px ui-monospace,
+    monospace;
+  letter-spacing: 0.05em;
+}
+.inspect-bar {
+  padding: 6px;
+  animation: inspect 0.4s var(--ease);
+}
+.inspect-bar strong {
+  margin: 0 13px;
+  letter-spacing: -0.025em;
+  font-size: 15px;
+}
+.inspect-bar button:first-child {
+  background: #ffffff15;
+}
+.inspect-bar button:disabled {
+  opacity: 0.53;
+}
+.inspect-bar .space-link svg:last-child,
+.quick-actions .space-link svg:last-child {
+  width: 14px;
+}
+@keyframes inspect {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+}
+.cancel-zoom,
+.lighting-status {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: 7%;
+  translate: -50% 0;
+  padding: 14px 23px;
+  gap: 8px;
+}
+.lighting-status {
+  bottom: auto;
+  top: 14%;
+  pointer-events: none;
+}
+.room-feedback {
+  z-index: 5;
+}
+@media (hover: hover) {
+  .roam-bar button:hover:not(:disabled),
+  .space-link:hover {
+    background: var(--paper);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+}
+.object-sheet {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  max-width: 96vw;
+  width: 680px;
+  max-height: 94dvh;
+  --os-paper: var(--paper);
+  --os-accent: var(--apricot);
+  --os-edge: 2px solid #2c2132;
+  color: var(--ink);
+}
+.object-sheet::backdrop {
+  background: #140d24b8;
+  backdrop-filter: blur(6px);
+}
+.object-sheet article {
+  display: flex;
+  flex-direction: column;
+  max-height: 91dvh;
+  background: var(--paper);
+  border-radius: 25px;
+  overflow: hidden;
+  animation: inspect 0.41s var(--ease);
+}
+.object-sheet .sheet-heading,
+.object-sheet .sheet-heading button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.object-sheet .sheet-heading {
+  padding: 12px 18px 12px 26px;
+  border-bottom: 1px solid #2d203031;
+}
+.object-sheet h2 {
+  font-size: clamp(23px, 3vw, 36px);
+  letter-spacing: -0.055em;
+}
+.object-sheet .sheet-heading button {
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--ink);
+}
+.object-sheet.arcade .file-content {
+  padding: 6px 8px 13px;
+}
+.object-sheet.arcade .pocket-arcade {
+  max-width: 100%;
+}
+.room .desk-index > div {
+  overscroll-behavior: contain;
+}
+@media (max-width: 1190px) {
+  .roam-bar {
+    flex-direction: column-reverse;
+    gap: 9px;
+  }
+  .quick-actions {
+    position: static;
+  }
+  .quick-actions button:first-child span {
+    display: inline;
+  }
+  .look-hint {
+    bottom: 12px;
+  }
+  .landmarks button {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 860px) {
+  .look-hint {
+    bottom: auto;
+    top: -28px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: 15px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .look-hint .bearing {
+    font-size: 12px;
+  }
+  .look-hint svg {
+    width: 15px;
+  }
+  .room:has(.inspect-bar) .look-hint {
+    display: none;
+  }
+  .room-intro strong {
+    display: none;
+  }
+  .room .tool {
+    min-height: 42px;
+  }
+}
+@media (max-width: 600px) {
+  .room {
+    --space: 12px;
+  }
+  .room .light-change {
+    padding-inline: 11px;
+    gap: 5px;
+  }
+  .room .room-tools {
+    gap: 4px;
+  }
+  .roam-bar {
+    bottom: max(12px, calc(env(safe-area-inset-bottom) + 7px));
+    gap: 8px;
+  }
+  .landmarks {
+    width: min(100%, 420px);
+    border-radius: 24px;
+    gap: 1px;
+    padding: 4px;
+  }
+  .landmarks button {
+    border-radius: 20px;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 2px;
+    font-size: clamp(10px, 2.85vw, 13px);
+    line-height: 1.2;
+  }
+  .quick-actions,
+  .inspect-bar {
+    font-size: 12px;
+  }
+  .quick-actions button,
+  .space-link,
+  .inspect-bar button {
+    padding-inline: 11px;
+    min-height: 40px;
+    gap: 5px;
+  }
+  .inspect-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 22px;
+    max-width: 100%;
+  }
+  .inspect-bar strong {
+    width: 100%;
+    order: -1;
+    text-align: center;
+    padding: 5px 0 3px;
+    font-size: 14px;
+  }
+  .room:has(.inspect-bar) .quick-actions {
+    display: none;
+  }
+  .room .room-head {
+    top: max(10px, env(safe-area-inset-top));
+  }
+  .room-intro .brand {
+    width: 35px;
+  }
+  .room .tool {
+    font-size: 12px;
+  }
+  .room .room-pins i:before {
+    animation-iteration-count: 2;
+  }
+}
+@media (max-width: 371px) {
+  .room .light-change span,
+  .room .tool[href="/"] svg,
+  .inspect-bar button svg {
+    display: none;
+  }
+  .room .light-change,
+  .room .tool[href="/"] {
+    padding-inline: 8px;
+  }
+  .inspect-bar button,
+  .space-link {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 520px) and (min-width: 601px) {
+  .roam-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 5px;
+    bottom: 8px;
+  }
+  .roam-bar .look-hint,
+  .quick-actions button:first-child span {
+    display: none;
+  }
+  .landmarks button,
+  .quick-actions button,
+  .inspect-bar button,
+  .space-link {
+    font-size: 11px;
+    min-height: 36px;
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .room:has(.inspect-bar) .quick-actions {
+    display: none;
+  }
+  .roam-bar:has(.inspect-bar) {
+    justify-content: center;
+  }
+  .landmarks svg {
+    display: none;
+  }
+  .object-sheet article {
+    max-height: 94dvh;
+  }
+  .object-sheet .sheet-heading {
+    padding: 4px 12px;
+  }
+  .object-sheet .sheet-heading button {
+    height: 34px;
+    width: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room .sky-orb,
+  .inspect-bar,
+  .object-sheet article {
+    animation: none;
+  }
+  .room .skyfade,
+  .roam-bar {
+    transition: none;
+  }
+}

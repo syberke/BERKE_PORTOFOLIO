@@ -4,6 +4,7 @@ import Atlas from "../components/sections/Atlas";
 import Hero from "../components/sections/Hero";
 import Projects from "../components/sections/Projects";
 import Lab from "../components/sections/Lab";
+import Documentation from "../components/sections/Documentation";
 import { About, Journey, Contact } from "../components/sections/Profile";
 
 export default function Portfolio() {
@@ -20,6 +21,7 @@ export default function Portfolio() {
         <Projects />
         <About />
         <Lab />
+        <Documentation />
         <Journey />
       </main>
       <Contact />

@@ -132,6 +132,11 @@ export function route(doc, viewport) {
     421,
     25.84,
   );
+  if (doc.gallery) {
+    at(doc.gallery.y - h * 0.59, right, h * 0.37, side, 438, 26.1);
+    at(doc.gallery.y - h * 0.16, w * 0.61, h * 0.43, 0, 542, 27);
+    at(doc.gallery.bottom - h * 0.78, right, h * 0.47, 0, 665, 27.1);
+  }
   at(journey.y - h * 0.64, right, h * 0.36, side, 688, 27.27);
   at(
     journey.y - h * 0.052,

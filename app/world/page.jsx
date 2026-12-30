@@ -1,10 +1,11 @@
 import World from "../../components/world/World";
 import "./world.css";
+import "./immersive.css";
 
 export const metadata = {
   title: "Berke’s Studio · Interactive 3D Room",
   description:
-    "Explore Berke’s interactive 3D studio. Boot the computer, explore the projects and play Bits.",
+    "Look around Berke’s 360° studio, switch between day and night, explore projects and play three games.",
 };
 export default function WorldPage() {
   return <World />;

@@ -4,12 +4,20 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Observer } from "gsap/Observer";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
+
 import { CustomEase } from "gsap/CustomEase";
 import { movements } from "./motion.mjs";
-import { frames, focusPose, blendFrame, screenMatrix } from "./projection.mjs";
-import { identify, objects, tourFrame, pinVisible } from "./objects.mjs";
+import { frames, blendFrame, screenMatrix } from "./projection.mjs";
+import {
+  items as objects,
+  view,
+  approach,
+  compass,
+  angles,
+  selected,
+  turn,
+} from "./look.mjs";
+import { identify, tourFrame, pinVisible } from "./objects.mjs";
 
 const chapters = [
   "#home",
@@ -21,7 +29,7 @@ const chapters = [
   "#journey",
   "#contact",
 ];
-const angles = [
+const storyAngles = [
   "entrance",
   "desk",
   "terminal",
@@ -45,17 +53,16 @@ export default function Stage({
       gsap.registerPlugin(
         ScrollTrigger,
         Observer,
-        Draggable,
-        InertiaPlugin,
+
         CustomEase,
       );
       const monitor = shell.current.querySelector(".crt-screen");
       const parent = shell.current,
         canvas = host.current;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-      const ease = CustomEase.create("focusRoom", "0.62,0,0.16,1");
+
       const events = {};
-      const flags = { fan: true, deck: false, rain: false };
+      const flags = { fan: true, deck: false, rain: false, drapes: false };
       let latest = null,
         from = null,
         stopPose = null,
@@ -65,12 +72,19 @@ export default function Stage({
         lastAmbient = 0,
         settled = true;
       const state = { progress: 0, amount: 0, dx: 0, dy: 0, pan: 0 };
+      let station = "desk",
+        focusId = "",
+        saved = null,
+        baseLook = null,
+        spinTween,
+        lightDay = false;
+      const facing = parent.closest(".room")?.querySelector(".bearing");
       let live = true,
         engine,
         timeout,
         travel,
         slip,
-        drag,
+        drag = { isDragging: false },
         watch;
       let w = 1,
         h = 1,
@@ -80,8 +94,18 @@ export default function Stage({
         dirty = true;
       };
       const measure = () => {
+        const changed = w !== parent.clientWidth || h !== parent.clientHeight;
         w = parent.clientWidth;
         h = parent.clientHeight;
+        if (!story && w && h && changed) {
+          const p = view(focusId || station, w, h, !!focusId);
+          baseLook =
+            baseLook && !focusId && station !== "room"
+              ? turn(p, ...angles(baseLook))
+              : p;
+          if (stopPose) stopPose = baseLook;
+          saved = null;
+        }
         invalidate();
       };
       const observer = new ResizeObserver(measure);
@@ -95,6 +119,32 @@ export default function Stage({
         }
         if (frame.idle) return;
         const wide = frame.pose[2] > 14;
+        const heading = compass(angles(frame.pose)[0]);
+        if (facing)
+          facing.textContent = wide
+            ? "Map"
+            : String(heading).padStart(3, "0") + "°";
+        const seen = [];
+        const anchored = (name, pt) => {
+          const [x, y, z] = pin(pt);
+          const valid =
+            z >= 0 &&
+            z <= 1 &&
+            Math.abs(x) < width * 2.7 &&
+            Math.abs(y) < height * 2.7;
+          parent.style.setProperty(
+            "--" + name + "-x",
+            (valid ? x : -9999) + "px",
+          );
+          parent.style.setProperty(
+            "--" + name + "-y",
+            (valid ? y : -9999) + "px",
+          );
+          return valid;
+        };
+        anchored("roof", [-0.25, 3.84, 9.9]);
+        anchored("orb", [-2.94, 5.96, 7.62]);
+        parent.dataset.map = String(wide);
         parent.dataset.wide = String(wide);
         if (pins?.current) pins.current.dataset.wide = String(wide);
 
@@ -105,22 +155,25 @@ export default function Stage({
           ["light", [-6.64, 3.47, 1.93]],
           ["steam", [-2.52, 0.87, 5.73]],
         ]) {
-          const [x, y] = pin(point);
-          parent.style.setProperty("--" + name + "-x", x + "px");
-          parent.style.setProperty("--" + name + "-y", y + "px");
+          anchored(name, point);
         }
         // The marker layer is a perspective projection, not depth-tested.
         // Hide distant desk UI when the lens is behind a foreground object.
         const [cx, cy, cz, tx, ty, tz] = frame.pose;
         const focusDepth = Math.hypot(cx - tx, cy - ty, cz - tz);
-        const foreground = !wide && tz > 4.6;
+        const foreground =
+          !wide &&
+          (tz > 4.6 ||
+            pin([0, 2.88, 0.46])[3] < 0 ||
+            cz < 0.48 ||
+            Math.abs(cx) > cz * 1.5);
         const matrix = screenMatrix(pin);
         monitor.hidden =
           !matrix ||
           foreground ||
           frame.pose[2] < 1.18 ||
           Math.abs(frame.pose[0]) > frame.pose[2] * 1.14;
-        if (matrix) {
+        if (matrix && !monitor.hidden) {
           const size = Math.abs(
             (600 * matrix[0] + matrix[12]) / (600 * matrix[3] + matrix[15]) -
               matrix[12] / matrix[15],
@@ -137,6 +190,7 @@ export default function Stage({
         if (matrix)
           monitor.style.transform = "matrix3d(" + matrix.join(",") + ")";
         if (!pins?.current) return;
+        const gap = width < 680 ? 48 : 42;
         for (const [index, o] of objects.entries()) {
           const label = pins.current.children[index];
           if (!label) continue;
@@ -144,7 +198,15 @@ export default function Stage({
           const [x, y] = projection;
           label.hidden =
             !pinVisible(projection, width, height) ||
-            (!wide && projection[3] > focusDepth * 1.45);
+            (wide && index >= 21) ||
+            (!wide &&
+              (projection[3] > Math.max(4.2, focusDepth * 1.72) ||
+                (focusId && focusId !== o.id))) ||
+            seen.some(
+              ([a, b]) => Math.abs(x - a) < gap && Math.abs(y - b) < gap,
+            );
+          if (label.hidden) continue;
+          seen.push([x, y]);
           label.style.transform =
             "translate3d(" +
             Math.round(x) +
@@ -158,8 +220,8 @@ export default function Stage({
       function compose(moving, idle = false, finish = 0) {
         if (!engine || !live) return;
         const base = story
-          ? tourFrame(state.progress, angles)
-          : tourFrame(state.progress);
+          ? tourFrame(state.progress, storyAngles)
+          : (baseLook ?? view("desk", w, h)).slice();
         if (story && w < h && state.progress < 1 / 7) {
           const mobile = blendFrame(frames.desk, frames.entrance, 0.136);
           mobile[1] = 4.55;
@@ -175,14 +237,9 @@ export default function Stage({
         base[3] += state.pan;
         base[1] += state.dy;
         const pose = from
-          ? blendFrame(from, stopPose || base, state.amount)
+          ? approach(from, stopPose || base, state.amount)
           : base;
-        if (from && stopPose?.[2] === frames.inside[2]) {
-          const zoom = state.amount;
-          const targetWidth = focusPose("inside", w, h)[6];
-          pose[6] = Math.pow(from[6], 1 - zoom) * Math.pow(targetWidth, zoom);
-          pose[1] += Math.sin(zoom * Math.PI) * 0.44;
-        }
+
         latest = pose;
         const movement = movements(
           performance.now() / 1000,
@@ -208,12 +265,14 @@ export default function Stage({
               document.querySelector(".hero[data-paused=true]"))
           )
             return;
-          if (now - lastAmbient < (canvas.dataset.engine === "webgl" ? 16 : 80))
-            return;
+          if (now - lastAmbient < 81) return;
           lastAmbient = now;
           compose(false, true);
           return;
         }
+        if (!story && canvas.dataset.engine === "cpu" && now - lastAmbient < 29)
+          return;
+        lastAmbient = now;
         dirty = false;
         settled = false;
         compose(true);
@@ -264,7 +323,8 @@ export default function Stage({
       function detect() {
         hoverJob = 0;
         if (!live || !engine || travel?.isActive() || drag?.isDragging) return;
-        highlight(identify(engine.pick(pointerX, pointerY)));
+        const pt = engine.pick(pointerX, pointerY);
+        highlight(selected(pt) || identify(pt));
       }
       function hover(e) {
         if (!story && e.pointerType !== "touch") {
@@ -279,6 +339,7 @@ export default function Stage({
           }
         }
         if (
+          story &&
           canvas.dataset.engine === "webgl" &&
           !stopPose &&
           parent.closest(".room")?.dataset.open !== "true" &&
@@ -336,129 +397,226 @@ export default function Stage({
         });
         abort.signal.addEventListener("abort", () => layout.disconnect());
       } else {
-        const proxy = document.createElement("div");
-        const updateDrag = function () {
-          if (stopPose && !endCamera) release();
-          state.pan = clamp(-this.x / Math.max(w * 0.225, 134), 3.22);
-          invalidate();
-        };
-        drag = Draggable.create(proxy, {
-          type: "x",
-          trigger: parent,
-          inertia: !reduce.matches,
-          allowNativeTouchScrolling: true,
-          edgeResistance: 0.81,
-          dragResistance: 0.05,
-          minimumMovement: 5,
-          bounds: { minX: -w * 0.75, maxX: w * 0.75 },
-          maximumDuration: 0.76,
-          onDrag: updateDrag,
-          onThrowUpdate: updateDrag,
-          onClick: function () {
-            if (!engine || travel?.isActive()) return;
-            const hit = identify(
-              engine.pick(
-                this.pointerX - window.scrollX,
-                this.pointerY - window.scrollY,
-              ),
-            );
-            if (hit) open.current(hit);
-          },
-        })[0];
-        const look = Observer.create({
-          target: parent,
-          type: "pointer,touch,wheel",
-          onChange: () => parent.classList.add("handling"),
-          onStop: () => parent.classList.remove("handling"),
-          onStopDelay: 0.24,
-        });
-        function fly(target, duration, done) {
+        // A hand gesture rotates the lens around the viewer's head. Yaw is
+        // continuous across north, so a swipe can pass through any number of turns.
+        const ctl = () => parent.closest(".room")?.dataset.open !== "true";
+        let gesture = null;
+        const spin = { yaw: 0, pitch: 0 };
+        function clean() {
           highlight(null);
+          spinTween?.kill();
           travel?.kill();
-          slip?.kill();
           clearTimeout(finishTimer);
-          const id = ++finishId;
-          endCamera = done;
-          from = latest ?? tourFrame(state.progress);
+          endCamera = null;
+          finishId++;
+          from = stopPose = null;
+        }
+        function apply() {
+          baseLook = turn(baseLook, spin.yaw, clamp(spin.pitch, 1.19));
+          invalidate();
+        }
+        function startSpin() {
+          const cur = latest || baseLook;
+          clean();
+          open.current?.(null);
+          if (station === "room") {
+            station = "desk";
+            baseLook = view(station, w, h);
+          } else baseLook = cur.slice();
+          saved = null;
+          focusId = "";
+          [spin.yaw, spin.pitch] = angles(baseLook);
+        }
+        function begin(e) {
+          if (!e.isPrimary || e.button !== 0 || !ctl()) return;
+          const marker = e.target.closest(".room-pins button");
+          if (!marker && !parent.contains(e.target)) return;
+          spinTween?.kill();
+          gesture = {
+            x: e.clientX,
+            y: e.clientY,
+            at: e.timeStamp,
+            id: e.pointerId,
+            marker,
+            dx: 0,
+            dy: 0,
+          };
+          if (!marker) parent.setPointerCapture(e.pointerId);
+        }
+        function move(e) {
+          if (!gesture || e.pointerId !== gesture.id) return;
+          const x = e.clientX - gesture.x,
+            y = e.clientY - gesture.y;
+          if (!drag.isDragging) {
+            if (Math.hypot(x, y) < 5) return;
+            drag.isDragging = true;
+            // A tap belongs to the button. Only capture a marker gesture
+            // on the canvas once it crosses the panning threshold.
+            if (gesture.marker) parent.setPointerCapture(e.pointerId);
+            startSpin();
+            parent.classList.add("handling");
+          }
+          const dt = Math.max(8, e.timeStamp - gesture.at);
+          const speed = 2.36 / Math.max(Math.min(1000, w), 415);
+          const dx = -x * speed,
+            dy = y * speed * 0.75;
+          gesture.dx = gesture.dx * 0.4 + (dx / dt) * 0.6;
+          gesture.dy = gesture.dy * 0.4 + (dy / dt) * 0.6;
+          gesture.x = e.clientX;
+          gesture.y = e.clientY;
+          gesture.at = e.timeStamp;
+          spin.yaw += dx;
+          spin.pitch = clamp(spin.pitch + dy, 1.19);
+          apply();
+        }
+        function end(e) {
+          if (e.type === "lostpointercapture" && e.target !== parent) return;
+          if (!gesture || e.pointerId !== gesture.id) return;
+          const g = gesture,
+            dragged = drag.isDragging;
+          drag.isDragging = false;
+          gesture = null;
+          parent.classList.remove("handling");
+          if (e.type !== "pointerup" || !ctl()) return;
+          if (!dragged) {
+            if (g.marker) return;
+            if (!engine || travel?.isActive()) return;
+            const hit = engine.pick(e.clientX, e.clientY);
+            const id = selected(hit) || identify(hit);
+            if (objects.some((o) => o.id === id)) open.current?.(id);
+          } else if (!reduce.matches && e.timeStamp - g.at < 90) {
+            spinTween = gsap.to(spin, {
+              yaw: spin.yaw + clamp(g.dx * 106, 0.73),
+              pitch: clamp(spin.pitch + clamp(g.dy * 85, 0.34), 1.19),
+              duration: 0.41,
+              ease: "power3.out",
+              onUpdate: apply,
+            });
+          }
+        }
+        function rotate(dx, dy) {
+          if (!ctl()) return;
+          if (!spinTween?.isActive() || from || focusId) startSpin();
+          const dest = spinTween?.isActive() ? spinTween.vars : spin;
+          spinTween?.kill();
+          spinTween = gsap.to(spin, {
+            yaw: Number(dest.yaw) + dx,
+            pitch: clamp(Number(dest.pitch) + dy, 1.19),
+            duration: reduce.matches ? 0 : 0.31,
+            ease: "power2.out",
+            onUpdate: apply,
+          });
+        }
+        function key(e) {
+          if (!ctl() || e.metaKey || e.altKey || e.ctrlKey) return;
+          const pair = {
+            ArrowLeft: [-0.29, 0],
+            ArrowRight: [0.29, 0],
+            ArrowDown: [0, -0.18],
+            ArrowUp: [0, 0.18],
+          }[e.key];
+          if (pair) {
+            e.preventDefault();
+            rotate(pair[0], pair[1]);
+          }
+        }
+        window.addEventListener("keydown", key, { signal: abort.signal });
+        const room = parent.closest(".room");
+        for (const [n, fn] of Object.entries({
+          pointerdown: begin,
+          pointermove: move,
+          pointerup: end,
+          pointercancel: end,
+          lostpointercapture: end,
+        })) {
+          room.addEventListener(n, fn, { signal: abort.signal });
+        }
+        const look = Observer.create({
+          target: room,
+          type: "wheel",
+          onChange: (_, dx, dy) =>
+            rotate(
+              clamp((Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.002, 0.38),
+              0,
+            ),
+        });
+        function fly(id, close = false, done = null) {
+          const start = latest || baseLook;
+          clean();
+          if (close && !focusId) saved = baseLook.slice();
+          if (!close) station = id;
+          focusId = close ? id : "";
+          baseLook =
+            id === "back" && saved
+              ? saved.slice()
+              : view(id === "back" ? "desk" : id, w, h, close);
+          if (!close) saved = null;
+          if (id === "back") station = "desk";
+          const target = baseLook;
           stopPose = target;
+          from = start;
           state.amount = 0;
+          endCamera = done;
+          const token = finishId;
           travel = gsap.to(state, {
             amount: 1,
-            duration: reduce.matches ? 0 : duration,
+            duration: reduce.matches
+              ? 0
+              : id === "inside"
+                ? 1.65
+                : id === "room" || start[2] > 14
+                  ? 1.24
+                  : close
+                    ? 0.94
+                    : 1.05,
             ease: "power2.inOut",
             onUpdate: invalidate,
             onComplete: () => {
-              if (!target) from = null;
+              from = stopPose = null;
               clearTimeout(timeout);
               dirty = false;
               settled = true;
-              if (engine) compose(false, false, id);
-              if (done) {
+              if (engine) compose(false, false, token);
+              if (done && endCamera) {
                 if (!engine || reduce.matches) {
                   endCamera = null;
                   done();
                 } else
                   finishTimer = setTimeout(() => {
-                    if (live && id === finishId && endCamera) {
+                    if (live && token === finishId && endCamera) {
                       endCamera = null;
                       done();
                     }
-                  }, 420);
+                  }, 480);
               }
             },
           });
         }
-        function release() {
-          fly(null, 0.96, null);
-        }
+        const refreshLight = async (day) => {
+          lightDay = day;
+          if (!engine) return true;
+          const applied = await engine.setLight(day);
+          if (live && applied) invalidate();
+          return applied;
+        };
         onController({
+          focus: fly,
+          light: refreshLight,
           act(id) {
             events[id] = performance.now() / 1000;
-            if (id in flags) flags[id] = !flags[id];
+            if (id === "drapes") flags.drapes = !flags.drapes;
+            else if (id in flags) flags[id] = !flags[id];
             invalidate();
-          },
-          progress(value) {
-            if (
-              stopPose &&
-              !endCamera &&
-              !parent.closest(".room")?.matches("[data-open=true]")
-            )
-              release();
-            highlight(null);
-            state.progress = value;
-            invalidate();
-          },
-          focus(name, done = undefined) {
-            if (!name) {
-              release();
-              return;
-            }
-            const target = focusPose(name, w, h);
-            fly(target, name === "inside" ? 1.62 : 1.03, done);
-          },
-          center() {
-            if (stopPose) release();
-            gsap.killTweensOf(proxy);
-            gsap.set(proxy, { x: 0 });
-            drag.update();
-            gsap.to(state, {
-              pan: 0,
-              dx: 0,
-              dy: 0,
-              duration: reduce.matches ? 0 : 0.63,
-              onUpdate: invalidate,
-              ease,
-            });
           },
         });
         abort.signal.addEventListener("abort", () => {
           look.kill();
-          gsap.killTweensOf(proxy);
+          spinTween?.kill();
         });
       }
       import("./renderer")
         .then(({ createRenderer }) =>
-          live ? createRenderer(canvas, abort.signal, present) : null,
+          live ? createRenderer(canvas, abort.signal, present, !story) : null,
         )
         .then((api) => {
           if (!live) {
@@ -466,6 +624,11 @@ export default function Stage({
             return;
           }
           engine = api;
+          if (lightDay)
+            void engine
+              .setLight(true)
+              .then(invalidate)
+              .catch(() => {});
           dirty = false;
           compose(false);
         })
@@ -486,12 +649,12 @@ export default function Stage({
         watch?.kill();
         slip?.kill();
         travel?.kill();
-        drag?.kill();
+
         engine?.dispose();
         onController?.(null);
       };
     },
-    { scope: shell },
+    { dependencies: [story], revertOnUpdate: true },
   );
   return (
     <div
@@ -514,6 +677,7 @@ export default function Stage({
       <div className="screen-light" />
       <div className="rain-glass" />
       <div className="floor-glow" />
+      {!story && <div className="sky-orb" aria-hidden="true" />}
       {!story && (
         <div className="steam">
           <i />

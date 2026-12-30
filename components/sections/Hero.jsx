@@ -25,6 +25,7 @@ const links = [
   ["work", "Work"],
   ["about", "About"],
   ["lab", "Playground"],
+  ["documentation", "Gallery"],
   ["journey", "Journey"],
 ];
 

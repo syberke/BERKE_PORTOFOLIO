@@ -110,7 +110,7 @@ export function Journey() {
     <section className="journey section inset" id="journey">
       <span className="mono overline">
         <i />
-        04 / Journey
+        05 / Journey
       </span>
       <h2>
         Background<em>.</em>
@@ -195,7 +195,7 @@ export function Contact() {
       <div className="inset">
         <span className="mono overline">
           <i />
-          05 / Contact
+          06 / Contact
         </span>
         <h2>
           <a href={"mailto:" + profile.email}>

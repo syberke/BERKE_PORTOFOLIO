@@ -14,7 +14,7 @@ export const objects = [
   {
     id: "game",
     marker: [-2.935, 1.79, 1.025],
-    label: "Play Bits",
+    label: "Game console",
     at: [-2.89, 1.961, 0.761],
     box: [0.895, 0.64, 0.83],
     view: "console",

@@ -25,9 +25,9 @@ import gsap from "gsap";
 import { animate, stagger } from "animejs";
 import { About, Projects, Journey, Awards, Contact, Skills } from "./Pages";
 
-const Bits = dynamic(() => import("./Bits"), {
+const Arcade = dynamic(() => import("./Arcade"), {
   ssr: false,
-  loading: () => <p>Loading Bits…</p>,
+  loading: () => <p>Loading arcade…</p>,
 });
 /** @type {Array<[string,string,import("lucide-react").LucideIcon,React.ComponentType]>} */
 const apps = [
@@ -37,7 +37,7 @@ const apps = [
   ["journey", "Experience", BookOpen, Journey],
   ["awards", "Awards", Award, Awards],
   ["mail", "Contact", Mail, Contact],
-  ["game", "Bits", Gamepad2, Bits],
+  ["game", "Arcade", Gamepad2, Arcade],
 ];
 const avatars = ["aki", "mio", "ren"];
 function Clock() {
@@ -127,7 +127,7 @@ function FileWindow({ id, close, minimize, hidden }) {
         </button>
       </div>
       <div className="file-content" data-lenis-prevent>
-        {id === "game" ? <Bits suspended={hidden} /> : <Content />}
+        {id === "game" ? <Arcade suspended={hidden} /> : <Content />}
       </div>
     </section>
   );

@@ -1,0 +1,654 @@
+.pocket-arcade {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  color: #ffefda;
+  font:
+    600 14px/1.3 ui-monospace,
+    monospace;
+  letter-spacing: -0.04em;
+  --os-paper: #fff0d6;
+  --os-accent: #ff804c;
+  --os-edge: 2px solid #18152c;
+}
+.pocket-arcade button {
+  font: inherit;
+  cursor: pointer;
+}
+.arc-picker,
+.arc-score,
+.arc-picker button,
+.arc-next,
+.arc-next button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.arc-picker {
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+.arc-picker button,
+.arc-next button {
+  padding: 8px 13px;
+  border-radius: 9px;
+  background: #302d53;
+  gap: 6px;
+  color: #f8eedf;
+}
+.arc-picker button[aria-pressed="true"],
+.arc-next button {
+  background: #ff9559;
+  color: #19152f;
+}
+.arc-picker button:hover,
+.arc-next button:hover,
+.arc-grid button:hover {
+  outline: 1px solid #fff1cd;
+}
+.arc-puzzle {
+  width: min(100%, 460px);
+  padding: 2px 14px 5px;
+}
+.arc-score {
+  justify-content: space-between;
+  gap: 9px;
+}
+.arc-score span {
+  margin-left: auto;
+  color: #c1badb;
+}
+.arc-score button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: inherit;
+}
+.arc-grid {
+  display: grid;
+  gap: 7px;
+  margin: 5px auto;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: min(100%, 44dvh);
+}
+.arc-grid.lights {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: min(80%, 33dvh);
+}
+.arc-grid button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  color: #a29fd8;
+  background: #383768;
+  box-shadow: inset 0 -4px #0a0d304f;
+  transition:
+    background 0.18s,
+    transform 0.22s;
+}
+.arc-grid button:active {
+  transform: scale(0.9);
+}
+.arc-grid button[aria-pressed="true"] {
+  color: #433054;
+  background: #ffce8d;
+}
+.arc-grid button[data-match="true"] {
+  background: #80e0cf;
+}
+.arc-grid button[aria-pressed="true"] svg {
+  animation: star-pop 0.25s var(--ease);
+}
+.arc-grid.lights button[aria-pressed="true"] {
+  color: #ffdd8b;
+  background: #79404c;
+  box-shadow:
+    inset 0 -3px #522b45,
+    0 0 18px #ff984235;
+}
+.arc-next {
+  min-height: 42px;
+  text-align: center;
+  font-size: 12px;
+}
+@keyframes star-pop {
+  from {
+    scale: 0.65;
+    rotate: -20deg;
+  }
+}
+@media (max-width: 500px) {
+  .pocket-arcade {
+    font-size: 12px;
+  }
+  .arc-picker button {
+    padding: 10px 9px;
+  }
+  .arc-grid {
+    gap: 5px;
+  }
+}
+@media (max-height: 520px) {
+  .arc-grid {
+    max-width: 52dvh;
+  }
+  .arc-grid.lights {
+    max-width: 39dvh;
+  }
+  .arc-picker {
+    margin: 4px 0;
+  }
+  .arc-next {
+    min-height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-grid button[aria-pressed="true"] svg {
+    animation: none;
+  }
+}
+/* A single camera roll connects the rooftop, project artwork and sunrise. */
+body:has(.narrative) {
+  --heat: #ff8a57;
+  --paper: #fff2dc;
+  --ink: #141425;
+}
+.hero .mode-pick,
+.hero .enter-studio {
+  backdrop-filter: blur(10px);
+}
+.hero .mode-pick [aria-current] {
+  background: #4b4862;
+}
+.hero .mode-pick a svg {
+  color: #ffb37a;
+}
+.hero .hero-art {
+  filter: drop-shadow(0 16px 19px #140d2766);
+}
+#lab {
+  background:
+    radial-gradient(ellipse at 75% 55%, #383059, transparent 74%),
+    linear-gradient(#17162b, #211f36 51%, #141425);
+}
+#lab .lab-stage[data-scene="Arcade"] {
+  background: radial-gradient(ellipse at 46% 42%, #5c5489, #211d38);
+  border: 1px solid #a490ce58;
+}
+#lab .lab-controls [role="group"] button[aria-pressed="true"] {
+  background: #ffb279;
+  color: #211c30;
+}
+#documentation {
+  position: relative;
+  background: #12132a;
+  --lift: 0;
+  --orbit: 0;
+}
+.flight-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  transform: translateZ(0);
+}
+.flight {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  /* Oversized planets must not create another scrollable element when
+     the browser centres a focused control inside the pinned scene. */
+  overflow: clip;
+  overflow-anchor: none;
+  color: #fff3db;
+  --edge: clamp(23px, 5.5vw, 126px);
+}
+.deep-sky,
+.deep-sky canvas,
+.rooftop,
+.flight:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.deep-sky {
+  background:
+    radial-gradient(ellipse at 72% 60%, #584c8e77, transparent 51%),
+    radial-gradient(ellipse at 42% 120%, #9b486a91, transparent 57%),
+    linear-gradient(9deg, #282657, #0a1028 84%);
+  z-index: -4;
+}
+.deep-sky:before {
+  content: "";
+  position: absolute;
+  width: 150%;
+  height: 42%;
+  background: radial-gradient(ellipse, #c999ff2b, transparent 67%);
+  transform: translate3d(-16%, calc(175% - var(--orbit) * 110%), 0)
+    rotate(-26deg);
+}
+.planet {
+  position: absolute;
+  right: 7%;
+  top: 10%;
+  width: min(15vw, 21svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 64% 38%,
+    #2b2956 25%,
+    #454178 63%,
+    #fcac86 75%,
+    #ffddab
+  );
+  box-shadow:
+    inset 5px -5px 6px #ffbf9257,
+    inset 10px -11px 25px #ffc99d63,
+    -14px 13px 60px #ffbc9859;
+  transform: translate3d(
+    calc(56% - var(--orbit) * 83%),
+    calc(64% - var(--orbit) * 86%),
+    0
+  );
+}
+.horizon {
+  position: absolute;
+  width: 182%;
+  height: 91%;
+  border-radius: 50%;
+  top: 78%;
+  left: -35%;
+  background: linear-gradient(
+    180deg,
+    #ffdfaf,
+    #ffa589 1%,
+    #bd79a5 3%,
+    #47558d 7%,
+    #162145 16%,
+    #0d0f22 24%
+  );
+  box-shadow:
+    0 -3px 6px #fff9cb,
+    0 -7px 35px #fca669,
+    0 -40px 95px #b367b68c;
+  transform: translateY(calc(22% - var(--orbit) * 18%))
+    rotate(calc(-10deg + var(--orbit) * 17deg));
+}
+.rooftop {
+  opacity: calc(1 - var(--lift));
+  z-index: -2;
+}
+.rooftop img {
+  object-fit: cover;
+  object-position: 55% 56%;
+}
+.flight:after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(
+      0deg,
+      #100b25df 0%,
+      transparent 31%,
+      transparent 82%,
+      #0a0924ac
+    ),
+    linear-gradient(90deg, #0b0b24bf, transparent 69%);
+}
+.flight-head,
+.flight-foot {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+.flight-head {
+  top: max(5svh, 24px);
+}
+.flight-head span,
+.flight-head a,
+.flight-foot a,
+.flight-copy button,
+.shot-steps,
+.shot-steps button,
+.flight-card b {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.flight-head a,
+.flight-foot a {
+  padding-block: 12px;
+}
+.flight-head svg:first-child,
+.flight-foot a svg {
+  color: #ffb176;
+}
+.flight-copy {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: var(--edge);
+  translate: 0 -50%;
+  width: 39%;
+  text-shadow: 0 4px 22px #0e07273a;
+}
+.flight-copy > div {
+  animation: film-in 0.55s var(--ease) both;
+}
+.flight-copy .mono {
+  color: #ffcc97;
+  margin: 0 0 2.5svh;
+}
+.flight-copy h2 {
+  margin: 0;
+  font-size: clamp(56px, min(7.35vw, 12svh), 170px);
+  font-weight: 620;
+  letter-spacing: -0.065em;
+  word-spacing: 0.065em;
+  line-height: 0.94;
+  max-width: 8em;
+  text-wrap: balance;
+}
+.flight-copy h2 em {
+  color: #ff985f;
+  font-style: normal;
+}
+.flight-copy button {
+  pointer-events: auto;
+  margin-top: 4svh;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  background: #110d2882;
+  backdrop-filter: blur(12px);
+  border: 1px solid #fff1d77a;
+  border-radius: 40px;
+  min-height: 46px;
+  padding: 0 22px;
+  color: inherit;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.flight-copy button:hover,
+.shot-steps button:hover:not(:disabled) {
+  color: #1c1630;
+  background: #ffecce;
+}
+.frames {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 55% 51%;
+  pointer-events: none;
+}
+.flight-card {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: auto;
+  top: 48%;
+  left: 68%;
+  translate: -50% -50%;
+  width: min(43vw, 88svh);
+  padding: clamp(7px, 0.95vw, 21px);
+  padding-bottom: 0;
+  background: #faefd6;
+  color: #1e1c30;
+  box-shadow:
+    0 29px 55px #0c082d7a,
+    0 3px 2px #18152c33;
+  transform-style: preserve-3d;
+  border-radius: 4px;
+}
+.flight-card > span {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  background: #393453;
+}
+.flight-card img {
+  object-fit: cover;
+}
+.flight-card b {
+  padding: 1.5svh 2px;
+  justify-content: space-between;
+}
+.flight-card svg {
+  transition: transform 0.3s;
+}
+.flight-card:hover svg {
+  transform: scale(1.22);
+}
+.flight-foot {
+  bottom: max(5svh, 22px);
+  gap: 6vw;
+}
+.shot-steps {
+  gap: 19px;
+  flex: none;
+}
+.shot-steps button {
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  border: 1px solid #efe6ff6b;
+  border-radius: 50%;
+  color: inherit;
+  background: #18122b85;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.shot-steps button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.flight-rail {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+}
+.flight-rail button {
+  flex: 1;
+  height: 42px;
+  display: flex;
+  align-items: center;
+}
+.flight-rail button:after {
+  content: "";
+  width: 100%;
+  height: 2px;
+  background: #fff2de4d;
+}
+.flight-rail button:hover:after {
+  background: #fff2de94;
+}
+.flight-rail button[aria-current]:after {
+  background: #ffac77;
+  height: 4px;
+}
+.dialog.full-shot {
+  margin: auto;
+  width: 100%;
+  height: 100dvh;
+  background: #0f0d20f7;
+}
+.full-shot .dialog-body {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 28px 0 20px;
+  gap: 16px;
+}
+.open-shot {
+  position: relative;
+  min-height: 0;
+}
+.open-shot img {
+  object-fit: contain;
+}
+.full-shot .shot-steps {
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+@keyframes film-in {
+  from {
+    transform: translateY(15px);
+    opacity: 0.1;
+  }
+}
+@media (min-width: 960px) and (max-width: 1260px) {
+  .hero header nav {
+    gap: 20px;
+    left: 55%;
+  }
+}
+@media (min-width: 760px) and (max-width: 959px) {
+  .hero header > nav {
+    display: none;
+  }
+  .hero header .menu-toggle {
+    display: flex;
+  }
+  .hero header .brand-tools {
+    margin-right: auto;
+  }
+  .hero header .talk {
+    margin-right: 14px;
+  }
+}
+@media (max-width: 740px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .flight {
+    --edge: 6vw;
+  }
+  .flight-head {
+    top: 3svh;
+  }
+  .flight-head .mono,
+  .flight .mono {
+    font-size: clamp(10px, 2.65vw, 14px);
+    letter-spacing: 0.035em;
+  }
+  .flight-head span,
+  .flight-head a {
+    gap: 7px;
+  }
+  .flight-copy {
+    top: auto;
+    translate: none;
+    bottom: 16svh;
+    width: 88%;
+  }
+  .flight-copy h2 {
+    font-size: min(13vw, 7svh);
+    max-width: 9em;
+    line-height: 0.99;
+  }
+  .flight-copy .mono {
+    margin-bottom: 1.2svh;
+  }
+  .flight-copy button {
+    margin-top: 1.8svh;
+    padding: 0 16px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .flight[data-start="true"] h2 {
+    font-size: min(16vw, 10svh);
+    max-width: 6.3em;
+  }
+  .rooftop img {
+    object-position: 63% 50%;
+  }
+  .flight:after {
+    background: linear-gradient(
+      0deg,
+      #0e0924ea 4%,
+      #0b092598 32%,
+      transparent 65%,
+      #110b2d80
+    );
+  }
+  .flight-card {
+    left: 50%;
+    top: 32%;
+    width: min(82vw, 49svh);
+  }
+  .flight-card b {
+    padding: 1svh 0;
+  }
+  .flight-foot {
+    bottom: 4svh;
+    gap: 12px;
+  }
+  .shot-steps {
+    gap: 11px;
+  }
+  .shot-steps button {
+    width: 42px;
+    height: 42px;
+  }
+  .flight-rail {
+    position: absolute;
+    bottom: -19px;
+    left: 0;
+    right: 0;
+    gap: 4px;
+  }
+  .flight-rail button {
+    height: 20px;
+  }
+  .planet {
+    width: 23vw;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .flight-head {
+    top: 8px;
+  }
+  .flight-foot {
+    bottom: 12px;
+  }
+  .flight .mono {
+    font-size: 10px;
+  }
+  .flight-copy h2 {
+    font-size: 10svh;
+  }
+  .flight-card {
+    width: min(43vw, 74svh);
+  }
+  .flight-copy button,
+  .shot-steps button {
+    min-height: 34px;
+    height: 34px;
+    font-size: 11px;
+  }
+  .shot-steps button {
+    width: 34px;
+  }
+  .flight-card b {
+    padding: 4px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight-copy > div {
+    animation: none;
+  }
+  .planet,
+  .horizon {
+    transform: none;
+  }
+  .flight-card {
+    transform: none !important;
+  }
+}
