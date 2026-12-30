@@ -33,8 +33,16 @@
   pointer-events: none;
 }
 .desk-canvas {
+  /* Fade the rendered room and its opaque backdrop in together. The poster
+     stays behind them until the first frame is completely visible. */
+  background: radial-gradient(
+    ellipse at 51% 37%,
+    #483753 0%,
+    #241f3a 48%,
+    #100f21 89%
+  );
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity 0.32s ease-out;
 }
 .desk-canvas[data-engine="webgl"],
 .desk-canvas[data-engine="cpu"] {
@@ -468,21 +476,23 @@ body:has(.hero[data-paused="true"]) .narrative * {
     background-image: url(/studio/studio.webp);
   }
 }
-/* The floor plan is an open 3D scene. Alpha beyond its walls must never
-   reveal the poster from the preceding view. */
-.studio-stage:has(.desk-canvas:is([data-engine="cpu"], [data-engine="webgl"])) {
-  background: radial-gradient(
-    ellipse at 51% 37%,
-    #483753 0%,
-    #241f3a 48%,
-    #100f21 89%
-  );
-}
+/* Match the Blender poster's lens and optical center to frames.room.
+   Keep the visible height in sync with position() in projection.mjs. */
 .studio-stage.playable {
-  background-size: contain;
   --unit: 1;
+  --room-height: 21.58;
+  --pixel-scale: min(calc(100vw / 26.75), calc(100dvh / var(--room-height)));
+  background-color: #232a43;
+  background-size: min(125.18%, calc(3348.67dvh / var(--room-height))) auto;
+  background-position: calc(50% + 0.262 * var(--pixel-scale))
+    calc(50% - 0.813 * var(--pixel-scale));
 }
-.playable[data-wide="true"]:before {
+@media (max-height: 509px) {
+  .studio-stage.playable {
+    --room-height: 24.45;
+  }
+}
+.playable[data-wide="true"] .desk-canvas::before {
   content: "";
   position: absolute;
   left: 17%;
