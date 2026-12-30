@@ -1,3 +1,14 @@
+# Terowongan foto · 30 Desember 2026
+
+Cabang `feat/studio-photo-tunnel` berangkat dari [main c304274](https://github.com/syberke/BERKE_PORTOFOLIO/commit/c30427438f6e3e876802719a1f063ca02cc77fdf). Periksa [PR cabang ini](https://github.com/syberke/BERKE_PORTOFOLIO/pulls?q=is%3Apr+head%3Afeat%2Fstudio-photo-tunnel) untuk commit GitHub, status merge dan deployment Vercel terakhir.
+
+- Buka [Documentation](https://jaisyporto.vercel.app/#documentation). Gulir maju dan mundur, klik salah satu kartu atau pilih dari 20 thumbnail. All photos langsung membuka kisi. Mode reduced motion melewati terowongan. Setelah satu putaran, pembaca bisa lanjut ke bagian berikutnya.
+- `components/sections/Documentation.jsx` mengatur gulir, pilihan dan penampil. `components/motion/flight.mjs` menghitung posisi dan kedalaman. `app/observatory.css` mengatur perspektif dan tampilan responsif. `scripts/portfolio.test.mjs` menguji jalur dan pergantian lapisan. Jalankan `npm run check`.
+- Aset tetap memakai 20 ilustrasi dan render yang terdaftar di `data/documentation.js`. Tidak ada tambahan model, dependensi atau perubahan ruang 3D. Untuk mengganti foto, lihat README.md.
+
+**Resume prompt**
+Lanjutkan dari PR feat/studio-photo-tunnel. Cocokkan SHA main dan status Vercel dengan PR. Bila sudah live, pertahankan pemilihan gambar melalui kartu, thumbnail dan kisi. Uji gulir dua arah serta pemilihan foto pada HP fisik.
+
 # Jendela, tata surya dan 20 gambar · 30 Desember 2026
 
 Cabang `feat/through-the-lens` dibuat di atas [main 2508f16](https://github.com/syberke/BERKE_PORTOFOLIO/commit/2508f165485abcbf406cc174bf10f9a9434c9130) setelah PR #16. Prototipe awal di `checkpoint/prints` sudah dipadukan dengan perubahan pada Studio Files, Berke OS, buku dan radio. Lihat [PR #17 dan deployment](https://github.com/syberke/BERKE_PORTOFOLIO/pull/17) untuk SHA dan hasil rilis terkini.

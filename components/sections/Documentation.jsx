@@ -1,10 +1,19 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
-import { Expand, Images, Maximize, Minimize } from "lucide-react";
+import {
+  Expand,
+  Images,
+  Maximize,
+  Minimize,
+  Aperture,
+  Grid2X2,
+  Mouse,
+} from "lucide-react";
 import Dialog from "../motion/Dialog";
 import { documentation as prints } from "../../data/documentation";
-import { printPose } from "../motion/flight.mjs";
+import { moveTo } from "../motion/Director";
+import { printPose, clip, tunnelPose } from "../motion/flight.mjs";
 const no = (i) => String(i + 1).padStart(2, "0");
 function PrintViewer({ start, close }) {
   const [i, pick] = useState(start);
@@ -233,103 +242,236 @@ function PrintViewer({ start, close }) {
     </Dialog>
   );
 }
-export default function Documentation() {
-  const root = useRef(null);
-  const [chosen, choose] = useState(null);
+function PhotoTunnel({ choose, sheet }) {
+  const root = useRef(null),
+    field = useRef(null),
+    strip = useRef(null);
+  const [hover, setHover] = useState(null);
   useEffect(() => {
-    const wall = root.current;
+    const runway = root.current,
+      stage = field.current,
+      rail = strip.current;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const items = Array.from(wall.querySelectorAll(".print-slot"));
-    const papers = items.map((el) => el.querySelector(".paper-face"));
+    const cards = Array.from(stage.querySelectorAll(".tunnel-card"));
+    const guides = Array.from(stage.querySelectorAll(".tunnel-guide"));
+    const count = cards.length;
     let raf = 0,
       visible = false,
-      positions = [];
-    function layout() {
-      positions = items.map((el) => el.offsetTop + el.offsetHeight * 0.5);
-      request();
-    }
-    function paint() {
+      last = -1;
+    function draw() {
       raf = 0;
-      const top = wall.getBoundingClientRect().top,
-        h = innerHeight;
-      items.forEach((el, i) => {
-        const y = (top + positions[i]) / h;
-        const l = Math.min(1, Math.max(0, (y - 0.67) * 2.3));
-        const depth = reduce.matches ? 0 : l * l;
-        const tilt = (i % 2 ? 1 : -1) * depth;
-        // Keep the hit area fixed. Only the print inside the button moves.
-        const paper = papers[i];
-        paper.style.transform = depth
-          ? `perspective(1000px) translate3d(${tilt * 4}%,${depth * 3}%,${-depth * 160}px) rotateX(${depth * 16}deg) rotateZ(${tilt * 4}deg)`
-          : "";
+      const w = stage.clientWidth,
+        h = stage.clientHeight;
+      if (!w || !h || reduce.matches) return;
+      const distance =
+        runway.offsetHeight - runway.firstElementChild.clientHeight;
+      const progress = clip(
+        -runway.getBoundingClientRect().top / Math.max(1, distance),
+      );
+      const travel = progress * count;
+      const head = Math.min(count - 1, Math.floor(travel));
+      if (last !== head) {
+        if (last >= 0) rail.children[last].removeAttribute("data-near");
+        rail.children[head].setAttribute("data-near", "");
+        last = head;
+      }
+      runway.style.setProperty("--tunnel-progress", String(progress));
+      const perspective = Math.max(w, h) * 1.12;
+      stage.style.perspective = perspective + "px";
+      cards.forEach((el, i) => {
+        const p = tunnelPose(i, travel, count, w, h);
+        const hidden = p.opacity < 0.025;
+        if (el.hidden !== hidden) el.hidden = hidden;
+        if (hidden) return;
+        el.style.transform = `translate3d(${p.x}px,${p.y}px,${p.z}px) translate(-50%,-50%) rotateZ(${p.roll}deg) rotateY(${p.yaw}deg) rotateX(${p.pitch}deg)`;
+        el.style.opacity = String(p.opacity);
+        el.style.zIndex = String(Math.round(1000 - p.depth * 100));
+        el.style.pointerEvents = p.opacity > 0.07 ? "auto" : "none";
+      });
+      guides.forEach((el, i) => {
+        const t =
+          ((((i - travel * 0.33) % guides.length) + guides.length) %
+            guides.length) /
+          guides.length;
+        el.style.transform = `translate(-50%,-50%) scale(${Math.pow(0.063, t)})`;
+        el.style.opacity = String(0.24 * Math.sin(t * Math.PI));
       });
     }
-    function request() {
-      if (!raf && visible) raf = requestAnimationFrame(paint);
+    function schedule() {
+      if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(draw);
     }
-    const observe = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        request();
+        schedule();
       },
-      { rootMargin: "10% 0px" },
+      { rootMargin: "40% 0px" },
     );
-    const size = new ResizeObserver(layout);
-    size.observe(wall);
-    observe.observe(wall);
-    layout();
-    window.addEventListener("scroll", request, { passive: true });
-    reduce.addEventListener("change", request);
+    observer.observe(runway);
+    const size = new ResizeObserver(schedule);
+    size.observe(stage);
+    size.observe(runway);
+    window.addEventListener("scroll", schedule, { passive: true });
+    reduce.addEventListener("change", schedule);
     return () => {
+      observer.disconnect();
       size.disconnect();
-      observe.disconnect();
+      window.removeEventListener("scroll", schedule);
+      reduce.removeEventListener("change", schedule);
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", request);
-      reduce.removeEventListener("change", request);
     };
   }, []);
+  function goToSheet() {
+    const target = sheet.current;
+    target.focus({ preventScroll: true });
+    moveTo(window.scrollY + target.getBoundingClientRect().top);
+  }
   return (
-    <section id="documentation" aria-labelledby="prints-title">
-      <div className="print-heading">
-        <div>
-          <span>
-            <Images size={17} /> Documentation
-          </span>
-          <h2 id="prints-title">
-            Studio prints<span>.</span>
-          </h2>
+    <div className="tunnel-runway" ref={root}>
+      <div className="tunnel-sticky">
+        <div className="tunnel-head">
+          <div>
+            <span>
+              <Aperture size={17} /> Documentation
+            </span>
+            <h2>
+              Studio prints<span>.</span>
+            </h2>
+          </div>
+          <button onClick={goToSheet}>
+            <Grid2X2 size={16} />
+            All photos <span>{prints.length}</span>
+          </button>
         </div>
-        <p>
-          {prints.length} frames <span>/</span> Select a photo
-        </p>
-      </div>
-      <div className="print-wall" ref={root}>
-        {prints.map(({ title, src, alt }, i) => (
-          <div key={src} className="print-slot">
+        <div className="tunnel-field" ref={field}>
+          <div className="tunnel-depth" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => (
+              <i className="tunnel-guide" key={i} />
+            ))}
+          </div>
+          {prints.map(({ src, title, alt }, i) => (
             <button
-              className="contact-print"
+              type="button"
+              key={src}
+              className="tunnel-card"
+              tabIndex={-1}
+              aria-label={"Open " + title}
               onClick={() => choose(i)}
-              aria-label={"Enlarge " + title}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(null)}
             >
-              <span className="paper-face">
-                <span className="print-image">
+              <span className="tunnel-paper">
+                <span className="tunnel-picture">
                   <Image
                     src={src}
-                    alt={alt}
                     fill
+                    sizes="(max-width:680px) 44vw, 26vw"
+                    alt={alt}
                     unoptimized
-                    sizes="(max-width:600px) 45vw,25vw"
                   />
-                  <Expand size={18} />
+                  <Expand size={16} />
                 </span>
-                <span className="print-id">
+                <span className="tunnel-name">
                   <b>{no(i)}</b>
                   {title}
                 </span>
               </span>
             </button>
+          ))}
+        </div>
+        <div className="tunnel-controls">
+          <div className="tunnel-info">
+            <span>
+              <Mouse size={16} /> Scroll to explore
+            </span>
+            <span>
+              {hover === null
+                ? "Select a photo"
+                : no(hover) + "  /  " + prints[hover].title}
+            </span>
           </div>
-        ))}
+          <div
+            className="tunnel-strip"
+            ref={strip}
+            role="group"
+            aria-label="Choose any photo"
+          >
+            {prints.map(({ src, title }, i) => (
+              <button
+                type="button"
+                key={src}
+                aria-label={"View " + title}
+                title={title}
+                onClick={() => choose(i)}
+                onMouseEnter={() => setHover(i)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+              >
+                <Image src={src} alt="" fill unoptimized sizes="50px" />
+              </button>
+            ))}
+          </div>
+          <div className="tunnel-meter" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Documentation() {
+  const sheet = useRef(null);
+  const [chosen, choose] = useState(null);
+  return (
+    <section id="documentation" aria-label="Studio prints">
+      <PhotoTunnel choose={choose} sheet={sheet} />
+      <div
+        className="photo-index"
+        tabIndex={-1}
+        ref={sheet}
+        aria-labelledby="prints-title"
+      >
+        <div className="print-heading">
+          <div>
+            <span>
+              <Images size={17} /> Documentation
+            </span>
+            <h2 id="prints-title">
+              All photos<span>.</span>
+            </h2>
+          </div>
+          <p>
+            {prints.length} frames <span>/</span> Select a photo
+          </p>
+        </div>
+        <div className="print-wall">
+          {prints.map(({ title, src, alt }, i) => (
+            <div key={src} className="print-slot">
+              <button
+                className="contact-print"
+                onClick={() => choose(i)}
+                aria-label={"Enlarge " + title}
+              >
+                <span className="paper-face">
+                  <span className="print-image">
+                    <Image
+                      src={src}
+                      alt={alt}
+                      fill
+                      unoptimized
+                      sizes="(max-width:600px) 45vw,25vw"
+                    />
+                    <Expand size={18} />
+                  </span>
+                  <span className="print-id">
+                    <b>{no(i)}</b>
+                    {title}
+                  </span>
+                </span>
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
       {chosen !== null && (
         <PrintViewer start={chosen} close={() => choose(null)} />
