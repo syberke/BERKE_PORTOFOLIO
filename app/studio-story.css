@@ -85,16 +85,6 @@ body:has(.narrative) {
   object-fit: contain;
   background: #111123;
 }
-.story-live .fragment {
-  width: min(19vw, 30svh);
-}
-.story-live .fragment:nth-child(3) {
-  left: 12%;
-}
-.story-live .fragment:nth-child(4) {
-  right: 12%;
-}
-
 #work,
 #index,
 #journey {
@@ -494,17 +484,6 @@ body:has(.narrative) {
   }
 }
 @media (max-width: 759px) {
-  .story-live .fragment {
-    width: min(34vw, 24svh);
-  }
-  .story-live .fragment:nth-child(3) {
-    left: 7%;
-    top: 69%;
-  }
-  .story-live .fragment:nth-child(4) {
-    right: 7%;
-    top: 67%;
-  }
   .atlas-title h2 {
     font-size: min(11vw, 8svh);
   }
@@ -607,15 +586,6 @@ body:has(.narrative) {
   }
   .lab-stage .arcade .bits-prompt strong {
     font-size: 22px;
-  }
-}
-@media (max-height: 550px) and (orientation: landscape) {
-  .story-live .fragment:nth-child(3),
-  .story-live .fragment:nth-child(4) {
-    top: 60%;
-  }
-  .story-live .fragment {
-    width: 29svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {

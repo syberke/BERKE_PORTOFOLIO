@@ -111,14 +111,6 @@
   visibility: hidden;
   animation-play-state: paused !important;
 }
-@media (max-width: 759px) and (orientation: portrait) {
-  .story-live .fragment:first-child {
-    top: 23%;
-  }
-  .story-live .fragment:nth-child(2) {
-    top: 22%;
-  }
-}
 .print.file-wipe {
   display: grid;
   grid-template-rows: 1fr auto;

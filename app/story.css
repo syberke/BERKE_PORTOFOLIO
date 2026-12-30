@@ -181,38 +181,6 @@
   height: 100%;
   object-fit: cover;
 }
-/* Reserve scroll distance before hydration for links below the fold. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  #atlas {
-    min-height: 195svh;
-  }
-}
-.story-live #atlas {
-  height: 195svh;
-}
-.story-live .atlas-screen {
-  padding: 0;
-  position: sticky;
-  top: 0;
-  height: 100svh;
-}
-.story-live .atlas-cards {
-  display: block;
-  position: absolute;
-  inset: 0;
-  margin: 0;
-}
-.story-live .atlas-rings {
-  display: block;
-  position: absolute;
-  top: 54%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(91vw, 121svh);
-  aspect-ratio: 1;
-  pointer-events: none;
-  z-index: -1;
-}
 .atlas-rings > div {
   position: absolute;
   inset: 0;
@@ -237,41 +205,134 @@
   inset: 24%;
   rotate: -87deg;
 }
-.story-live .atlas-title {
-  position: absolute;
-  top: 7%;
-  width: 100%;
-}
-.story-live .fragment {
-  position: absolute;
-  width: min(20vw, 32svh);
-  --tilt: -9deg;
-  --delay: 0s;
-  top: 17%;
-  left: 10%;
-}
-.story-live .fragment:nth-child(2) {
-  top: 19%;
-  left: auto;
-  right: 9%;
-  --tilt: 9deg;
-  --delay: -1.2s;
-}
-.story-live .fragment:nth-child(3) {
-  top: 60%;
-  left: 14%;
-  --tilt: 6deg;
-  --delay: -1.9s;
-}
-.story-live .fragment:nth-child(4) {
-  top: 56%;
-  left: auto;
-  right: 14%;
-  --tilt: -7deg;
-  --delay: -3.1s;
+/* Set the chapter geometry before paint, even for a direct #atlas visit.
+   Only the floating motion waits for the scroll controller. No script or
+   reduced motion keeps the inline grid above. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Match the atlas waypoint in path.mjs on an initial hash visit.
+     Keep the invisible hero-origin at the desk for the return journey. */
+  :root:not(.story-live):has(#atlas:target) .traveler {
+    position: fixed;
+    left: 0;
+    top: 0;
+    translate: none;
+    z-index: 6;
+    width: min(54svh, 33.4vw);
+    transform: translate3d(calc(50vw - 50%), calc(54svh - 50%), 0) rotate(-9deg);
+    pointer-events: none;
+  }
+  @media (max-width: 759px) {
+    :root:not(.story-live):has(#atlas:target) .traveler {
+      width: min(54svh, 53vw);
+    }
+  }
+  :root #atlas {
+    height: 195svh;
+  }
+  :root .atlas-screen {
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  :root .atlas-cards {
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+  :root .atlas-rings {
+    display: block;
+    position: absolute;
+    top: 54%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(91vw, 121svh);
+    aspect-ratio: 1;
+    pointer-events: none;
+    z-index: -1;
+  }
+  :root .atlas-title {
+    position: absolute;
+    top: 7%;
+    width: 100%;
+  }
+  :root .fragment {
+    position: absolute;
+    width: min(19vw, 30svh);
+    --tilt: -9deg;
+    --delay: 0s;
+    top: 17%;
+    left: 10%;
+  }
+  :root .fragment:nth-child(2) {
+    top: 19%;
+    left: auto;
+    right: 9%;
+    --tilt: 9deg;
+    --delay: -1.2s;
+  }
+  :root .fragment:nth-child(3) {
+    top: 60%;
+    left: 12%;
+    --tilt: 6deg;
+    --delay: -1.9s;
+  }
+  :root .fragment:nth-child(4) {
+    top: 56%;
+    left: auto;
+    right: 12%;
+    --tilt: -7deg;
+    --delay: -3.1s;
+  }
+
+  :root .print {
+    rotate: var(--tilt);
+  }
+  @media (max-width: 759px) {
+    :root .atlas-title {
+      top: 6%;
+    }
+    :root .atlas-rings {
+      width: 122vw;
+    }
+    :root .fragment {
+      width: min(34vw, 24svh);
+      top: 24%;
+      left: 7%;
+    }
+    :root .fragment:nth-child(2) {
+      top: 20%;
+      right: 8%;
+    }
+    :root .fragment:nth-child(3) {
+      top: 69%;
+      left: 7%;
+    }
+    :root .fragment:nth-child(4) {
+      top: 67%;
+      right: 7%;
+    }
+  }
+  @media (max-width: 759px) and (orientation: portrait) {
+    :root .fragment:first-child {
+      top: 23%;
+    }
+    :root .fragment:nth-child(2) {
+      top: 22%;
+    }
+  }
+  @media (max-height: 550px) and (orientation: landscape) {
+    :root .fragment {
+      width: 29svh;
+    }
+    :root .fragment:nth-child(3),
+    :root .fragment:nth-child(4) {
+      top: 60%;
+    }
+  }
 }
 .story-live .print {
-  rotate: var(--tilt);
   animation: card-float 4.8s ease-in-out var(--delay) infinite;
 }
 @keyframes card-float {
@@ -321,32 +382,8 @@
     grid-template-columns: repeat(2, 1fr);
     margin-top: 36px;
   }
-  .story-live .atlas-title {
-    top: 6%;
-  }
   .atlas-title h2 {
     font-size: min(12vw, 8svh);
-  }
-  .story-live .fragment {
-    width: min(33vw, 25svh);
-    top: 24%;
-    left: 7%;
-  }
-  .story-live .fragment:nth-child(2) {
-    top: 20%;
-    right: 8%;
-  }
-  .story-live .fragment:nth-child(3) {
-    top: 71%;
-    left: 7%;
-  }
-  .story-live .fragment:nth-child(4) {
-    top: 64%;
-    right: 8%;
-  }
-
-  .story-live .atlas-rings {
-    width: 122vw;
   }
   .print strong {
     font-size: clamp(11px, 2.75vw, 16px);
@@ -376,13 +413,6 @@
   }
 }
 @media (max-height: 550px) and (orientation: landscape) {
-  .story-live .fragment {
-    width: min(22vw, 35svh);
-  }
-  .story-live .fragment:nth-child(3),
-  .story-live .fragment:nth-child(4) {
-    top: 56%;
-  }
   .atlas-title h2 {
     font-size: 10svh;
   }
