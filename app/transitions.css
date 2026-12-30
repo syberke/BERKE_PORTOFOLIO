@@ -558,3 +558,42 @@
     transition: none;
   }
 }
+
+.journey-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.journey-panel[inert] {
+  grid-template-rows: 0fr;
+}
+.journey-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-panel {
+    transition: grid-template-rows 0.38s var(--ease);
+  }
+  .dialog[open]:not(.print-view) .dialog-body {
+    animation: open-panel 0.36s var(--ease);
+  }
+  [data-magnet] {
+    transition:
+      translate 0.35s var(--ease),
+      background-color 0.2s;
+  }
+  [data-magnet]:hover {
+    transition-duration: 0.16s;
+  }
+}
+@keyframes open-panel {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-magnet] {
+    translate: none !important;
+  }
+}

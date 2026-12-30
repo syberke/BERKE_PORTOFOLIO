@@ -49,6 +49,14 @@
   height: 100%;
   object-fit: contain;
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.story-live) .traveler {
+    transform: rotate(-10deg);
+  }
+  html:not(.story-live) .narrative .desk-lens {
+    opacity: 0.1;
+  }
+}
 .story-live .hero {
   isolation: auto;
   overflow: visible;
@@ -282,9 +290,7 @@
 .fragment:is(:hover, :focus-visible) img {
   scale: 1.1;
 }
-.kinetic {
-  transform-origin: 50% 90%;
-}
+
 #contact h2 a span {
   white-space: nowrap;
 }

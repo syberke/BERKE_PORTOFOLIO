@@ -288,7 +288,7 @@ export default function Projects() {
                   <span className="row-year">{p.year}</span>
                   <MoveRight />
                   <span className="row-thumb" aria-hidden="true">
-                    <Cover project={p} still />
+                    <Cover project={p} still thumb />
                   </span>
                 </button>
               );

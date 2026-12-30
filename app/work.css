@@ -621,3 +621,12 @@
     flex-basis: min(75vw, 110svh);
   }
 }
+/* A deep link may move focus to a full-height section. Keep the indicator
+   beside its heading instead of drawing a border around the entire rail. */
+#work:focus {
+  outline: none;
+}
+#work:focus-visible .stage h2 em {
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
+}

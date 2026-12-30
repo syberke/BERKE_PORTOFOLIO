@@ -2,7 +2,6 @@
 import { useLayoutEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 
 import { connectStory } from "./Choreography";
 import Lenis from "lenis";
@@ -61,84 +60,109 @@ function alignChapter() {
   align();
   return clean;
 }
-export default function Director() {
-  useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger, SplitText);
-    const mm = gsap.matchMedia();
-    const context = gsap.context(() => {
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const lenis = new Lenis({
-          lerp: 0.115,
-          smoothWheel: true,
-          anchors: true,
-          autoRaf: false,
-        });
-        scroller = lenis;
-        const disconnect = connectStory();
-        const tick = (t) => lenis.raf(t * 1000);
-        lenis.on("scroll", ScrollTrigger.update);
-        gsap.ticker.add(tick);
-        // The name, role and navigation are present in the very first frame.
-        if (!location.hash && window.scrollY < 12) {
-          gsap.from(".masthead path", {
-            yPercent: 9,
-            stagger: 0.035,
-            duration: 0.56,
-            ease: "power3.out",
-            clearProps: "transform",
-          });
-        }
-        gsap.fromTo(
-          ".narrative .desk-lens",
-          { opacity: 0.1 },
-          {
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: "#home",
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          },
-        );
-        gsap.to(".masthead", {
-          yPercent: 35,
-          opacity: 0.15,
+function startStory() {
+  gsap.registerPlugin(ScrollTrigger);
+  const mm = gsap.matchMedia();
+  const context = gsap.context(() => {
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const lenis = new Lenis({
+        lerp: 0.115,
+        smoothWheel: true,
+        anchors: true,
+        autoRaf: false,
+      });
+      scroller = lenis;
+      if (document.querySelector(".dialog[open]")) lenis.stop();
+      const disconnect = connectStory();
+      const tick = (t) => lenis.raf(t * 1000);
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      gsap.fromTo(
+        ".narrative .desk-lens",
+        { opacity: 0.1 },
+        {
+          opacity: 1,
           ease: "none",
           scrollTrigger: {
             trigger: "#home",
             start: "top top",
-            end: "bottom 15%",
+            end: "bottom top",
             scrub: true,
           },
-        });
-        for (const el of document.querySelectorAll("[data-reveal]")) {
-          gsap.from(el, {
-            opacity: 0.7,
-            duration: 0.48,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: { trigger: el, start: "top 95%", once: true },
-          });
-        }
-        const refresh = () => ScrollTrigger.refresh();
-        document.fonts.ready.then(() => {
-          if (scroller === lenis) refresh();
-        });
-        return () => {
-          gsap.ticker.remove(tick);
-          disconnect();
-          lenis.destroy();
-          scroller = undefined;
-        };
+        },
+      );
+      gsap.to(".masthead", {
+        yPercent: 35,
+        opacity: 0.15,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#home",
+          start: "top top",
+          end: "bottom 15%",
+          scrub: true,
+        },
       });
+      for (const el of document.querySelectorAll("[data-reveal]")) {
+        gsap.from(el, {
+          opacity: 0.7,
+          duration: 0.48,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, start: "top 95%", once: true },
+        });
+      }
+      const refresh = () => ScrollTrigger.refresh();
+      document.fonts.ready.then(() => {
+        if (scroller === lenis) refresh();
+      });
+      return () => {
+        gsap.ticker.remove(tick);
+        disconnect();
+        lenis.destroy();
+        scroller = undefined;
+      };
     });
+  });
+  return () => {
+    mm.revert();
+    context.revert();
+  };
+}
+
+// The entrance uses the same geometry as the first camera keyframe.
+// Prepare scroll-specific effects only once the visitor starts navigating.
+export default function Director() {
+  useLayoutEffect(() => {
+    let dispose;
+    const watch = new AbortController();
+    function begin() {
+      if (watch.signal.aborted) return;
+      watch.abort();
+      dispose = startStory();
+    }
+    if (window.scrollY > 0 || (location.hash && location.hash !== "#home"))
+      begin();
+    else {
+      const options = { passive: true, signal: watch.signal };
+      for (const name of ["scroll", "wheel", "hashchange", "touchmove"])
+        window.addEventListener(name, begin, options);
+      window.addEventListener(
+        "keydown",
+        (event) => {
+          if (
+            ["Tab", "PageDown", "ArrowDown", " ", "End"].includes(event.key) &&
+            !document.querySelector("dialog[open]")
+          )
+            begin();
+        },
+        options,
+      );
+    }
     const releaseAnchor = alignChapter();
     return () => {
+      watch.abort();
       releaseAnchor();
-      mm.revert();
-      context.revert();
+      dispose?.();
     };
   }, []);
   return null;

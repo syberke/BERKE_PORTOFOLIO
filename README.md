@@ -64,7 +64,7 @@ mizan: {
 | Area | Packages installed by npm ci |
 | --- | --- |
 | App | next, react, react-dom, lucide-react |
-| Motion | gsap, @gsap/react, animejs, lenis, framer-motion, motion, @use-gesture/react, @react-spring/web |
+| Motion | gsap, @gsap/react, animejs, lenis, @use-gesture/react, @react-spring/web |
 | 3D | three, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing, ogl, regl |
 | Vector and physics | lottie-react, @rive-app/react-canvas, matter-js, rough-notation |
 | Asset pipeline | meshoptimizer, @gltf-transform/core, @gltf-transform/extensions, @gltf-transform/functions |

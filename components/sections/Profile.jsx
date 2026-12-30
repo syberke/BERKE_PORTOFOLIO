@@ -2,7 +2,7 @@
 import useReducedMotion from "../motion/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowUp, Check, Copy, Plus } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+
 import {
   profile,
   featured,
@@ -119,7 +119,6 @@ export function About() {
 const groups = ["Experience & education", "Certifications", "Awards"];
 export function Journey() {
   const [active, setActive] = useState([0]);
-  const reduce = useReducedMotion();
   return (
     <section className="journey section inset" id="journey">
       <h2>
@@ -139,46 +138,40 @@ export function Journey() {
             <span>{title}</span>
             <Plus />
           </button>
-          <div id={"panel" + i}>
-            <AnimatePresence initial={false}>
-              {active.includes(i) && (
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: "auto" }}
-                  exit={{ height: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.4 }}
-                  style={{ overflow: "hidden" }}
-                >
-                  {[experience, certificates, awards][i].map(
-                    ([date, name, desc, urls]) => (
-                      <div className="entry" key={name + desc}>
-                        <time className="mono">{date}</time>
-                        <strong>{name}</strong>
-                        <p>{desc}</p>
-                        <div>
-                          {urls?.map((file, k) => (
-                            <a
-                              key={file}
-                              href={
-                                "https://drive.google.com/file/d/" +
-                                file +
-                                "/view?usp=sharing"
-                              }
-                              className="circle"
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={name + " certificate " + (k + 1)}
-                            >
-                              <ArrowUpRight />
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </motion.div>
+          <div
+            id={"panel" + i}
+            className="journey-panel"
+            inert={!active.includes(i)}
+          >
+            <div>
+              {[experience, certificates, awards][i].map(
+                ([date, name, desc, urls]) => (
+                  <div className="entry" key={name + desc}>
+                    <time className="mono">{date}</time>
+                    <strong>{name}</strong>
+                    <p>{desc}</p>
+                    <div>
+                      {urls?.map((file, k) => (
+                        <a
+                          key={file}
+                          href={
+                            "https://drive.google.com/file/d/" +
+                            file +
+                            "/view?usp=sharing"
+                          }
+                          className="circle"
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={name + " certificate " + (k + 1)}
+                        >
+                          <ArrowUpRight />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ),
               )}
-            </AnimatePresence>
+            </div>
           </div>
         </div>
       ))}

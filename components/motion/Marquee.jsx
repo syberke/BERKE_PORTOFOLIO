@@ -1,69 +1,57 @@
 "use client";
 import useReducedMotion from "./useReducedMotion";
 import { useEffect, useRef } from "react";
-import {
-  motion,
-  useScroll,
-  wrap,
-  useVelocity,
-  useTransform,
-  useSpring,
-  useMotionValue,
-  useAnimationFrame,
-} from "framer-motion";
-import gsap from "gsap";
-import { Observer } from "gsap/Observer";
 import { Star } from "../sections/Identity";
 
 export default function Marquee() {
   const reduce = useReducedMotion();
-  const dir = useRef(-1);
   const viewport = useRef(null);
-  const visible = useRef(false);
-  const { scrollY } = useScroll();
-  const velocity = useVelocity(scrollY);
-  const smooth = useSpring(velocity, { stiffness: 150, damping: 32 });
-  const speed = useTransform(smooth, [-2200, 0, 2200], [4, 0, 4]);
-  const phase = useMotionValue(0);
-  const x = useTransform(phase, (v) => wrap(-50, 0, v) + "%");
   useEffect(() => {
     if (reduce) return;
-    gsap.registerPlugin(Observer);
-    const observer = Observer.create({
-      target: window,
-      type: "scroll",
-      onDown: () => {
-        dir.current = -1;
-      },
-      onUp: () => {
-        dir.current = 1;
-      },
+    const element = viewport.current;
+    const line = element.firstElementChild;
+    let raf = 0,
+      last = 0,
+      offset = 0,
+      speed = 0,
+      dir = -1,
+      previousY = 0;
+    function tick(now) {
+      const dt = Math.min(50, now - last);
+      last = now;
+      const dy = window.scrollY - previousY;
+      previousY += dy;
+      if (Math.abs(dy) > 0.5) dir = -Math.sign(dy);
+      speed +=
+        (Math.min(4, (Math.abs(dy) / Math.max(1, dt)) * 1.8) - speed) *
+        (1 - Math.exp(-dt / 90));
+      offset = (offset + dir * (1 + speed) * dt * 0.00135 + 50) % 50;
+      line.style.transform = `translate3d(${offset - 50}%, 0, 0)`;
+      raf = requestAnimationFrame(tick);
+    }
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (!entry.isIntersecting) return;
+      previousY = window.scrollY;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
     });
-    const io = new IntersectionObserver(([e]) => {
-      visible.current = e.isIntersecting;
-    });
-    io.observe(viewport.current);
+    io.observe(element);
     return () => {
-      observer.kill();
       io.disconnect();
+      cancelAnimationFrame(raf);
+      line.style.removeProperty("transform");
     };
   }, [reduce]);
-  useAnimationFrame((_, delta) => {
-    if (visible.current && !reduce)
-      phase.set(
-        phase.get() +
-          dir.current * (1 + speed.get()) * Math.min(delta, 50) * 0.00135,
-      );
-  });
   return (
     <div className="marquee" ref={viewport} aria-hidden="true">
-      <motion.div style={{ x }}>
+      <div>
         {[0, 1].map((i) => (
           <span key={i}>
             Web development <Star /> REST APIs <Star /> Database design <Star />
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }

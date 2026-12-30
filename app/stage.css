@@ -216,6 +216,7 @@ body:has(.hero[data-paused="true"]) .narrative * {
   left: 64%;
 }
 .occupation {
+  word-spacing: 0.09em;
   top: calc(26% + min(12.4vw, 23svh) + 3.6svh);
   bottom: auto;
   display: flex;

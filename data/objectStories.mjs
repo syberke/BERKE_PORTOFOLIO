@@ -38,7 +38,8 @@ export const stories = {
     title: "Portrait",
     description: "The framed print above the desk opens Berke’s profile.",
     fact: "A daguerreotype forms a unique image on a silver-coated copper plate.",
-    source: "https://www.loc.gov/rr/print/coll/589_daguerre.html",
+    source:
+      "https://www.loc.gov/collections/daguerreotypes/articles-and-essays/the-daguerreotype-medium/",
     frames: [
       [
         "camera",
@@ -266,7 +267,7 @@ export const stories = {
     title: "Reading lamp",
     description: "A second light near the sofa leaves the desk undisturbed.",
     fact: "Some miners wore tiny oil lamps on their caps.",
-    source: "https://americanhistory.si.edu/collections/object/nmah_872641",
+    source: "https://americanhistory.si.edu/collections/object/nmah_872122",
     frames: [
       ["flame", "Oil lamps fed a flame through a wick."],
       ["oil", "A compact metal vessel made the light portable."],
@@ -463,7 +464,7 @@ export const stories = {
     title: "Photo wall",
     description: "A collection of prints opens the complete studio gallery.",
     fact: "A single calotype negative could produce several prints.",
-    source: "https://www.loc.gov/rr/print/coll/589_calotype.html",
+    source: "https://www.vam.ac.uk/articles/fox-talbot-and-the-calotype",
     frames: [
       [
         "camera",

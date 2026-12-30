@@ -2,6 +2,7 @@
 import useReducedMotion from "../motion/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
 
+import Image from "next/image";
 import { Play, Pause } from "lucide-react";
 import Viewer from "../3d/Viewer";
 import { getMedia } from "../../data/media";
@@ -64,6 +65,7 @@ export function Frame({
   media,
   hero = false,
   controls = false,
+  sizes = "",
   paused = false,
   onStatus = undefined,
   children = null,
@@ -85,6 +87,17 @@ export function Frame({
         priority={hero}
         paused={paused}
         onStatus={onStatus}
+      />
+    );
+  if (sizes && media.image?.startsWith("/") && !broken.image)
+    return (
+      <Image
+        fill
+        sizes={sizes}
+        alt={media.alt}
+        src={media.image}
+        draggable={false}
+        onError={() => setBroken({ ...broken, image: true })}
       />
     );
   if (media.image && !broken.image)
@@ -138,7 +151,12 @@ function Artwork({ project }) {
     </div>
   );
 }
-export default function Cover({ project, detail = false, still = false }) {
+export default function Cover({
+  project,
+  detail = false,
+  still = false,
+  thumb = false,
+}) {
   const media = getMedia(project.id, detail);
   if (still) {
     media.video = "";
@@ -146,7 +164,19 @@ export default function Cover({ project, detail = false, still = false }) {
   }
   return (
     <div className={"cover cover-" + project.id}>
-      <Frame media={media} controls={detail}>
+      <Frame
+        media={media}
+        controls={detail}
+        sizes={
+          detail
+            ? ""
+            : thumb
+              ? "74px"
+              : still
+                ? "36vw"
+                : "(max-width: 760px) 85vw, 57vw"
+        }
+      >
         <Artwork project={project} />
       </Frame>
       {["kajian", "umkm"].includes(project.id) && media.image && !detail && (

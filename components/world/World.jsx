@@ -31,7 +31,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-import { CustomEase } from "gsap/CustomEase";
+
 import { animate, stagger } from "animejs";
 import Stage from "./Stage";
 import { items, stations } from "./look.mjs";
@@ -256,21 +256,7 @@ export default function World() {
   }, []);
   const { contextSafe } = useGSAP(
     () => {
-      gsap.registerPlugin(
-        useGSAP,
-        MorphSVGPlugin,
-        MotionPathPlugin,
-        CustomEase,
-      );
-      if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-        gsap.from(".room-head, .roam-bar", {
-          opacity: 0,
-          y: 12,
-          stagger: 0.11,
-          duration: 0.75,
-          ease: CustomEase.create("roomEase", "0.16,1,0.3,1"),
-          clearProps: "all",
-        });
+      gsap.registerPlugin(useGSAP, MorphSVGPlugin, MotionPathPlugin);
       if (location.hash === "#sky") {
         controller.current?.focus("sky");
         locate("sky");

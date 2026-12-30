@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
+
 import { route, sample } from "./path.mjs";
 
 const markers = {
@@ -302,64 +302,6 @@ export function connectStory() {
       },
     },
   );
-  const splits = [];
-  for (const heading of document.querySelectorAll(
-    ".section-head h2,.portrait-grid h2,.skills h3,#lab h2",
-  )) {
-    const split = SplitText.create(heading, {
-      type: "words,chars",
-      charsClass: "kinetic",
-      ignore: "svg,em,sup",
-      aria: "auto",
-    });
-    splits.push(split);
-    gsap.from(split.chars, {
-      opacity: 0.84,
-      yPercent: 72,
-      rotateX: -64,
-      stagger: 0.042,
-      duration: 0.74,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: heading,
-        start: "top 98%",
-        end: "top 67%",
-        scrub: 0.36,
-      },
-    });
-  }
-  const phrase = SplitText.create(".manifesto", {
-    type: "words",
-    ignore: "span",
-    aria: "auto",
-  });
-  splits.push(phrase);
-  gsap.from(phrase.words, {
-    opacity: 0.72,
-    yPercent: 27,
-    stagger: 0.12,
-    ease: "sine.out",
-    scrollTrigger: {
-      trigger: ".manifesto",
-      start: "top 82%",
-      end: "bottom 44%",
-      scrub: 0.23,
-    },
-  });
-  for (const el of document.querySelectorAll(
-    ".skills dl>div,.details>div,.card-name",
-  )) {
-    gsap.from(el, {
-      x: -10,
-      opacity: 0.84,
-      duration: 0.8,
-      scrollTrigger: {
-        trigger: el,
-        start: "top 98%",
-        once: true,
-      },
-    });
-  }
   return () => {
     window.removeEventListener("resize", schedule);
     pageSize.disconnect();
@@ -368,7 +310,6 @@ export function connectStory() {
     cancelAnimationFrame(frame);
     ScrollTrigger.removeEventListener("refresh", schedule);
     gsap.ticker.remove(tick);
-    splits.forEach((s) => s.revert());
     floater.style.removeProperty("transform");
     floater.style.removeProperty("width");
     floater.style.removeProperty("visibility");
