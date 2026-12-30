@@ -732,3 +732,144 @@ test("The star field only opens on lens alignment and fills even ultrawide scree
     assert.ok(last > Math.hypot(w, h) / 2);
   }
 });
+import { stories } from "../data/objectStories.mjs";
+import { ink } from "../components/world/ink.mjs";
+import { bodies, coordinates, galaxy } from "../components/world/astronomy.mjs";
+import { telescopePath, refit } from "../components/world/look.mjs";
+import { mountLinings } from "../components/world/interior.mjs";
+import { tileRoom, visibleTiles } from "../components/world/tiles.mjs";
+import { Scene } from "three";
+
+test("A sourced three-frame pencil history for every selectable studio object", () => {
+  assert.deepEqual(Object.keys(stories).sort(), items.map((o) => o.id).sort());
+  for (const { title, description, fact, source, frames } of Object.values(
+    stories,
+  )) {
+    assert.ok(
+      title && description && fact && new URL(source).protocol === "https:",
+    );
+    assert.equal(frames.length, 3);
+    assert.equal(new Set(frames.map(([key]) => key)).size, 3);
+    for (const [key, caption] of frames) {
+      assert.ok(ink[key]?.startsWith("M") && caption.length > 24, key);
+      assert.doesNotMatch(ink[key], /NaN|undefined/);
+    }
+  }
+});
+test("The contact sheet goes directly to twenty different local images", async () => {
+  assert.ok(documentation.length >= 20);
+  assert.equal(
+    new Set(documentation.map(({ src }) => src)).size,
+    documentation.length,
+  );
+  for (const { src, alt, label } of documentation) {
+    assert.ok(alt && label && src.startsWith("/") && !src.includes("rooftop"));
+    const photo = await sharp("public" + src).metadata();
+    assert.ok(photo.width >= 680);
+  }
+});
+test("All planet textures are local, and three-dimensional orbits stay finite on a full turn", async () => {
+  assert.deepEqual(
+    bodies.map((b) => b.name),
+    [
+      "Sun",
+      "Mercury",
+      "Venus",
+      "Earth",
+      "Mars",
+      "Jupiter",
+      "Saturn",
+      "Uranus",
+      "Neptune",
+    ],
+  );
+  for (const b of [...bodies, galaxy]) {
+    assert.ok(b.info && new URL(b.source).hostname === "science.nasa.gov");
+    if (b !== galaxy) {
+      const { width, height, hasAlpha } = await sharp(
+        "public/planets/" + b.name.toLowerCase() + ".webp",
+      ).metadata();
+      assert.equal(width, height);
+      assert.ok(hasAlpha);
+    }
+  }
+  for (let j = 0; j <= 100; j++) {
+    const positions = coordinates(j * 0.3, j * 0.0628, 0.1 + j * 0.0127);
+    assert.equal(positions.length, 9);
+    for (const p of positions)
+      assert.ok(p.r > 0 && Object.values(p).every(Number.isFinite));
+  }
+});
+test("Entering the telescope, changing aspect and returning keep the original framing", () => {
+  for (const [w, h] of [
+    [320, 568],
+    [844, 390],
+    [1920, 1080],
+  ])
+    for (const [id] of stations) {
+      const start = turn(view(id, w, h), -Math.PI + 0.04, 0.04);
+      const back = refit(refit(start, w / h, h / w), h / w, w / h);
+      assert.ok(start.every((v, k) => Math.abs(v - back[k]) < 1e-6));
+      assert.deepEqual(telescopePath(start, 0, w, h), start);
+      let prev = start;
+      for (let j = 0; j <= 240; j++) {
+        const p = telescopePath(start, j / 240, w, h);
+        assert.ok(p.every(Number.isFinite));
+        assert.ok(
+          Math.hypot(...p.slice(0, 3).map((v, i) => v - prev[i])) < 0.24,
+        );
+        prev = p;
+      }
+      assert.ok(
+        ocular(0.155, w, h).every((v, j) => Math.abs(prev[j] - v) < 1e-6),
+      );
+    }
+});
+test("Closed curtains hide the whole opening in both renderers, including the top seam", () => {
+  const scene = new Scene();
+  mountLinings(scene);
+  scene.updateMatrixWorld(true);
+  const tex = { width: 1, height: 1, pixels: new Uint32Array([0xffffffff]) };
+  const parts = tileRoom(surfaceData(scene, { lining: tex }));
+  const camera = studioCamera();
+  const ray = new Raycaster();
+  for (const reduce of [false, true])
+    for (const t of [1.4, 3, 5.3, 7.8]) {
+      const m = movements(t, { drapes: 0 }, { drapes: true }, reduce);
+      for (const node of scene.children) {
+        node.matrixAutoUpdate = false;
+        node.matrix.copy(m[node.name.split("__")[1]]);
+      }
+      scene.updateMatrixWorld(true);
+      for (let j = 0; j <= 12; j++)
+        for (let i = 0; i <= 32; i++) {
+          ray.set(
+            new Vector3(-4.91 + (9.32 * i) / 32, 0.82 + (5.6 * j) / 12, 7),
+            new Vector3(0, 0, 1),
+          );
+          assert.ok(
+            ray.intersectObjects(scene.children).length > 0,
+            [t, i, j].join(","),
+          );
+        }
+      position(camera, view("sky", 390, 844), 390, 844);
+      const visible = visibleTiles(camera, parts, m);
+      assert.equal(visible.length, 2);
+      const pixels = new Uint32Array(390 * 844);
+      paintStudio(
+        camera,
+        visible,
+        390,
+        844,
+        pixels,
+        new Float32Array(pixels.length),
+        m,
+      );
+      assert.equal(pixels[422 * 390 + 195], 0xffffffff);
+    }
+  for (const node of scene.children) node.matrix.identity();
+  scene.updateMatrixWorld(true);
+  ray.set(new Vector3(0, 4, 7), new Vector3(0, 0, 1));
+  assert.equal(ray.intersectObjects(scene.children).length, 0);
+  disposeModel(scene);
+});

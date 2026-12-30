@@ -1,5 +1,6 @@
 import {
   Frustum,
+  LinearFilter,
   Matrix4,
   Mesh,
   WebGLRenderer,
@@ -9,6 +10,7 @@ import {
 import { disposeModel } from "../3d/load.mjs";
 import { position, studioCamera, project, surfaceData } from "./projection.mjs";
 
+import { panorama } from "./horizon.mjs";
 import { loadRoom, lighting, attachMaps } from "./interior.mjs";
 import { partitionRoom, motionQuality } from "./visibility.mjs";
 import { vistaOffsets, vistaUV } from "./window.mjs";
@@ -17,6 +19,10 @@ function textureData(maps, low = false) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const data = {};
   for (const [name, tex] of Object.entries(maps)) {
+    if (name === "bay" && maps.sky === tex && data.sky) {
+      data.bay = data.sky;
+      continue;
+    }
     const scale = Math.min(
       1,
       (low ? 1000 : 1792) / Math.max(tex.image.width, tex.image.height),
@@ -38,7 +44,27 @@ export async function createRenderer(host, signal, present, full = false) {
   const compact = matchMedia("(pointer:coarse), (max-width:760px)").matches;
   let { scene, maps } = await loadRoom(signal, full);
   let switchId = 0;
-  partitionRoom(scene);
+  const economy = compact || (navigator.hardwareConcurrency || 8) <= 4;
+  let city, readback;
+  function horizon(day) {
+    if (!full) return;
+    const m = maps.sky;
+    city = panorama(m.image, day, economy || !gl);
+    // Both windows share a dynamic surface. Only the one ahead is visible.
+
+    readback = !gl ? city.out.getContext("2d") : null;
+    m.image = city.out;
+    m.generateMipmaps = false;
+    m.minFilter = LinearFilter;
+    m.needsUpdate = true;
+  }
+  let canvas = document.createElement("canvas");
+  const support = canvas.getContext("webgl2", {
+    antialias: !economy,
+    alpha: true,
+    powerPreference: "low-power",
+  });
+  if (support) partitionRoom(scene);
   const quality = motionQuality();
   const panes = [],
     tiles = [],
@@ -48,7 +74,7 @@ export async function createRenderer(host, signal, present, full = false) {
   const shell = [];
   scene.traverse((node) => {
     if (!(node instanceof Mesh)) return;
-    if (/^(vista|sky)/.test(node.name)) shell.push(node);
+    if (/^(vista|sky|lining)/.test(node.name)) shell.push(node);
     if (node.userData.glass) panes.push(node);
     if (
       node.parent === scene &&
@@ -81,25 +107,20 @@ export async function createRenderer(host, signal, present, full = false) {
     // WebGL updates world matrices in render. CPU picking needs the same update.
     if (!gl) scene.updateMatrixWorld();
   }
-  let canvas = document.createElement("canvas"),
-    worker,
+  let worker,
     gl,
     ctx,
     busy = false,
     waiting,
     held,
     active;
-  const webgl = canvas.getContext("webgl2", {
-    antialias: !compact,
-    alpha: true,
-    powerPreference: "low-power",
-  });
+  const webgl = support;
   if (webgl) {
     try {
       gl = new WebGLRenderer({
         canvas,
         context: webgl,
-        antialias: !compact,
+        antialias: !economy,
         alpha: true,
       });
       gl.setClearColor(0x111326, 0);
@@ -107,7 +128,16 @@ export async function createRenderer(host, signal, present, full = false) {
       canvas = document.createElement("canvas");
     }
   }
+  let cost = 22,
+    started = 0,
+    pixelBudget = economy ? 96000 : 169000;
   function display(frame) {
+    if (!gl && frame.moving) {
+      cost = 0.8 * cost + 0.2 * (performance.now() - started);
+      if (cost > 37) pixelBudget = Math.max(69000, pixelBudget * 0.91);
+      else if (cost < 23)
+        pixelBudget = Math.min(economy ? 145000 : 237000, pixelBudget * 1.055);
+    }
     active = frame;
     const { pose, w, h } = frame;
     if (!gl) position(camera, pose, w, h);
@@ -122,7 +152,7 @@ export async function createRenderer(host, signal, present, full = false) {
       node.matrix.copy(base);
       node.matrixWorldNeedsUpdate = true;
     }
-    const parts = surfaceData(scene, textureData(maps, compact));
+    const parts = surfaceData(scene, textureData(maps, economy));
     worker = new Worker(new URL("./paint.worker.js", import.meta.url), {
       type: "module",
     });
@@ -169,6 +199,7 @@ export async function createRenderer(host, signal, present, full = false) {
     software();
     if (active) render(active);
   }
+  horizon(false);
   if (!gl) software();
   else canvas.addEventListener("webglcontextlost", lost);
   host.replaceChildren(canvas);
@@ -190,20 +221,51 @@ export async function createRenderer(host, signal, present, full = false) {
         }
       : null;
     const budget = gl
-      ? compact
+      ? economy
         ? moving
           ? 490000
-          : 840000
+          : 620000
         : moving
           ? 1240000
-          : 1950000
+          : 1750000
       : moving
-        ? compact
-          ? 115000
-          : 221000
-        : compact
-          ? 485000
-          : 1100000;
+        ? pixelBudget
+        : economy
+          ? 390000
+          : 880000;
+    position(camera, pose, w, h);
+    frustum.setFromProjectionMatrix(
+      clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    const side = pose[5] < pose[2];
+    const windowAhead =
+      city &&
+      !cutaway &&
+      panes.some(
+        (p) => p.name === (side ? "bay" : "sky") && frustum.intersectsObject(p),
+      );
+    if (windowAhead) {
+      const changed = city.draw(pose, frame.time || 0, side);
+      if (changed) {
+        if (gl) {
+          maps.sky.needsUpdate = true;
+        } else {
+          const { width, height } = city.out;
+          const img = (readback ?? city.out.getContext("2d")).getImageData(
+            0,
+            0,
+            width,
+            height,
+          );
+          const tex = {
+            width,
+            height,
+            pixels: new Uint32Array(img.data.buffer),
+          };
+          worker.postMessage({ sky: tex }, [tex.pixels.buffer]);
+        }
+      }
+    }
     const ratio =
       (gl ? quality(performance.now(), moving) : 1) *
       Math.min(
@@ -213,17 +275,11 @@ export async function createRenderer(host, signal, present, full = false) {
       );
     const width = Math.ceil(w * ratio),
       height = Math.ceil(h * ratio);
-    position(camera, pose, w, h);
     if (gl) {
       if (canvas.width !== width || canvas.height !== height)
         gl.setSize(width, height, false);
       move(frame.movement);
-      frustum.setFromProjectionMatrix(
-        clip.multiplyMatrices(
-          camera.projectionMatrix,
-          camera.matrixWorldInverse,
-        ),
-      );
+
       for (const node of tiles)
         node.visible =
           !(cutaway && node.name === "vista") &&
@@ -238,6 +294,7 @@ export async function createRenderer(host, signal, present, full = false) {
       display(frame);
     } else {
       busy = true;
+      started = performance.now();
       held = frame;
       worker.postMessage({
         cutaway,
@@ -279,6 +336,8 @@ export async function createRenderer(host, signal, present, full = false) {
   return {
     render,
     pick,
+    low: economy || !gl,
+    blocked: () => busy,
     async setLight(day) {
       const id = ++switchId;
       const next = await lighting(day, full, signal);
@@ -286,16 +345,17 @@ export async function createRenderer(host, signal, present, full = false) {
         for (const t of Object.values(next)) t.dispose();
         return false;
       }
+      const previous = maps;
+      maps = next;
+      horizon(day);
       if (!gl && worker) {
-        const data = textureData(next, compact);
-        worker.postMessage(
-          { relight: data },
-          Object.values(data).map((tex) => tex.pixels.buffer),
-        );
+        const data = textureData(next, economy);
+        worker.postMessage({ relight: data }, [
+          ...new Set(Object.values(data).map((tex) => tex.pixels.buffer)),
+        ]);
       }
       attachMaps(scene, next);
-      for (const tex of Object.values(maps)) tex.dispose();
-      maps = next;
+      for (const tex of Object.values(previous)) tex.dispose();
       return true;
     },
     dispose() {

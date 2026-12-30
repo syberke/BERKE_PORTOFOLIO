@@ -1,3 +1,28 @@
+# Jendela, tata surya dan 20 gambar · 30 Desember 2026
+
+Cabang `feat/through-the-lens` dibuat di atas [main 2508f16](https://github.com/syberke/BERKE_PORTOFOLIO/commit/2508f165485abcbf406cc174bf10f9a9434c9130) setelah PR #16. Prototipe awal di `checkpoint/prints` sudah dipadukan dengan perubahan pada Studio Files, Berke OS, buku dan radio. Lihat [PR #17 dan deployment](https://github.com/syberke/BERKE_PORTOFOLIO/pull/17) untuk SHA dan hasil rilis terkini.
+
+Push awal [9d3ee84](https://github.com/syberke/BERKE_PORTOFOLIO/commit/9d3ee846043a72b076f0de28b7d8eef8003a2760) mendapat status sukses dari [Vercel preview](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/GdSPszTUJXUkNVPmwvB8yk796vy8). Revisi lanjutan mencakup pemilihan foto saat dialog terbuka, rasi bintang dan kontrol layar penuh. Status merge, SHA produksi serta hasil verifikasi terakhir dicatat di PR agar tidak perlu commit tambahan setelah rilis.
+
+## Cara mencoba
+
+- [Galeri Story](https://jaisyporto.vercel.app/#documentation) langsung menampilkan 20 gambar. Pilih gambar, lalu gulir, usap atau tekan thumbnail di penampil. Tombol layar penuh muncul jika didukung. Semua gambar saat ini berupa ilustrasi dan render studio. Ganti sumber, judul, alt dan label di `data/documentation.js`.
+- [Jendela studio](https://jaisyporto.vercel.app/world#sky) membuka tampilan teluk. Klik tirai atau pilih Objects → Curtains. Coba juga Day, Night dan gerakkan sudut pandang. Lipatan kain memakai lapisan penutup di belakangnya.
+- Pilih objek untuk membaca fungsi dan fakta uniknya. Illustrated history membuka tiga adegan pensil yang bisa digulir dua arah. Angka 01, 02 dan 03 dapat dipilih langsung. Di komputer dan teleskop, tekan History. Sumber disertakan pada setiap cerita.
+- Pilih Telescope untuk terbang melewati lensa. Geser untuk mengitari tata surya, ketuk planet untuk melihat detail dan gunakan ikon bintang untuk Orion atau Cassiopeia. Photos membuka galeri. Tombol tutup kembali ke sudut awal. Skala, periode dan posisi bersifat ilustratif.
+
+## Implementasi dan verifikasi
+
+- `components/world/Stage.jsx`, `look.mjs` dan `renderer.js` menyimpan posisi sebelum zoom, menyaring frame lama dan menyesuaikan resolusi. `paint.worker.js`, `tiles.mjs` dan `projection.mjs` mengurangi pekerjaan rasterisasi saat WebGL tidak tersedia. `horizon.mjs`, `window.mjs`, `motion.mjs` dan `interior.mjs` menangani teluk dan kain.
+- Model Meshopt terpisah di [studio.glb](https://jaisyporto.vercel.app/studio/studio.glb) dan [vista.glb](https://jaisyporto.vercel.app/studio/vista.glb). `SolarSystem.jsx`, `astronomy.mjs` dan `cosmos.mjs` memproyeksikan posisi 3D ke satu canvas. Tekstur bola di `public/planets` dimuat saat teleskop dibuka. Jalankan `node scripts/studio/planets.mjs` atau `node scripts/studio/prints.mjs` untuk membuat ulang aset terkait. Tanpa perubahan dependensi.
+- `World.jsx`, `Computer.jsx`, `History.jsx`, `ink.mjs`, `data/objectStories.mjs` serta `app/world/fieldguide.css` mengatur 27 cerita. `components/sections/Documentation.jsx`, `app/observatory.css` dan `public/prints` mengatur galeri. Konten profil dan CV tetap.
+- Jalankan `npm run check` untuk lint, typecheck, 30 tes dan build. Pengujian mencakup proyeksi lensa, rotasi kamera, penutupan tirai, sumber sketsa, berkas gambar dan orbit. Pengujian browser pada viewport ponsel belum mengukur FPS perangkat fisik.
+
+## Resume prompt
+
+> Lanjut dari HANDOFF.md cabang feat/through-the-lens di syberke/BERKE_PORTOFOLIO. Cek status PR, SHA main dan Vercel terlebih dahulu. Jika sudah live, jangan deploy ulang. Uji /world#sky dan /#documentation pada ponsel fisik. Pertahankan galeri langsung, sejarah 27 objek, tata surya serta isi CV tanpa menambah fakta pribadi.
+
+---
 # Teleskop, galeri foto dan Studio Files · 30 Desember 2026
 
 Cabang `feat/studio-observatory` berawal dari [main 1ee7af9](https://github.com/syberke/BERKE_PORTOFOLIO/commit/1ee7af9f327e45b79b052bf404c185816be68bcc). Untuk mencoba revisi ini, buka preview cabang tersebut. Tautan produksi pada catatan lama mengikuti versi yang sudah dirilis.

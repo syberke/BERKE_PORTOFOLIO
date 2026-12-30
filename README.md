@@ -30,7 +30,7 @@ npm start
 | `components/motion/` | Intro, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
 | `components/sections/` | Hero, media slots, reel, gallery, profile, credentials, lab and contact |
 | `data/portfolio.js` | Verified profile, skills, project details, training, awards and certificate IDs |
-| `data/documentation.js` | Replaceable rooftop and gallery frames, captions and alt text |
+| `data/documentation.js` | Replaceable studio prints, captions and alt text |
 | `data/media.js` | Replaceable hero, project cards, case studies, video, Rive and model URLs |
 | `public/media/` | Story camera and lab sculpture GLBs, their posters, 36-view strips and grain |
 | `public/portfolio/` | Existing image sources and muted KajianQu preview |
@@ -95,10 +95,11 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 | Control | Action |
 | --- | --- |
 | Drag the scene, use the wheel, or press the arrow keys | Turn 360° and look up or down from an eye-level viewpoint |
-| Desk, Sofa, Rooftop, Cat, Stereo | Travel to a landmark without hunting for a precise hit area. The cube toggles a cutaway view |
+| Desk, Sofa, Window, Cat, Stereo | Travel to a landmark without hunting for a precise hit area. The cube toggles a cutaway view |
 | Day / Night | Swap the baked lighting on the room, props and window views. Day textures load on demand |
-| Telescope or Gallery | Zoom along the eyepiece to a night sky with four planets and two constellations. Select one for details, then scroll into the gallery or jump to All photos |
-| Fun fact | Open an illustrated notebook with a page for each of 27 objects |
+| Telescope | Travel through the eyepiece, drag to orbit and inspect the Sun, eight planets or Andromeda. The stars icon opens the two constellation drawings |
+| Curtains | Draw the lined curtains across the animated bay or open them |
+| Illustrated history | Read the object description and fun fact, then scroll through three pencil drawings with a source link. In Berke OS and the telescope choose History |
 | Radio or record player | Draft a song request with a title and optional artist in your own email app. The site does not send email or play the song |
 | Click an object, its dot or its entry under Objects | Interact with it, including while the markers are switched off |
 | Open computer | Zoom into the CRT to launch Berke OS with seven apps, the WIB clock, avatar switcher and window controls |
@@ -114,7 +115,9 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 
 Story uses Lenis, ScrollTrigger and a measured camera path. The room has no page scroll. A GSAP Observer handles wheel input, pointer capture handles touch and mouse gestures, and GSAP animates the lens between poses. MotionPath animates the hearts, MorphSVG changes the marker switch and Anime.js animates the object index. The camera interpolates independently of animated props. The worker uses 12 exposures per second and WebGL uses up to 30 for the props. Static geometry is grouped into spatial cells so the camera can skip geometry outside its frustum. The windows respond to the viewpoint. WebGL scales the drawing buffer down during sustained slow movement and restores detail at rest. Both modes respect reduced motion.
 
-[Documentation](https://jaisyporto.vercel.app/#documentation) shares its sky chart, scroll-driven photo tunnel and final mosaic with the telescope. The sky is an illustration, not a live astronomical chart. Edit the targets in `data/sky.js` and notebook drawings in `data/notes.js`. Edit the image paths, titles, labels and alt text in `data/documentation.js`. The sample images are concept artwork and a studio render. Select a frame to see the whole image. Swipe horizontally, use the arrow keys or tap the controls to change frames. Stars animate briefly on entering the telescope, then update on scroll.
+[Documentation](https://jaisyporto.vercel.app/#documentation) opens on a contact sheet of 20 studio renders and illustrations. Select any image, then scroll, swipe or choose another thumbnail. Change the sources, titles, labels and alt text in `data/documentation.js`. The photo wall and the telescope’s Photos control link to the same gallery.
+
+The orbital viewer uses perspective, compressed distances and illustrative speeds. Its texture files only load inside the telescope. Edit the bodies in `components/world/astronomy.mjs` and constellations in `data/sky.js`. Pencil stories and sources live in `data/objectStories.mjs`, with original paths in `components/world/ink.mjs`. Use `node scripts/studio/prints.mjs` to regenerate the 16 room close-ups and `node scripts/studio/planets.mjs` for the nine spherical texture files. These generated WebPs are checked in.
 
 ## Studio assets
 

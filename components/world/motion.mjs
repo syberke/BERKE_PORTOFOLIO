@@ -79,9 +79,11 @@ export function movements(
   const action = hit("projects", 1.12);
 
   const flutter = reduce ? 0 : Math.sin(time * 1.63);
-  const shift =
-    Number(!!flags.drapes) * 0.58 +
-    (flags.drapes ? -0.58 : 0.58) * (1 - smooth(age("drapes") / 0.93));
+  const fold = smooth(age("drapes") / 1.24);
+  const gather = flags.drapes ? fold : 1 - fold;
+  // Keep the outside hems pinned. The pleats expand from both ends
+  // and overlap at x=-.25, including when motion is reduced.
+  const spread = 1 + 2.05 * gather;
   const launch = hit("rocket", 2.5);
   const matrices = {
     scope: tilt(
@@ -93,14 +95,16 @@ export function movements(
       ],
     ),
     drapeL: tilt(
-      [-5.12, 6.596, 9.553],
+      [-6.05, 6.596, 9.553],
       [0.008 * flutter, 0, 0.007 * flutter],
-      [shift, 0, 0],
+      [0, 0, 0],
+      [spread, 1, 1],
     ),
     drapeR: tilt(
-      [4.58, 6.596, 9.553],
+      [5.57, 6.596, 9.553],
       [-0.008 * flutter, 0, 0.007 * flutter],
-      [-shift, 0, 0],
+      [0, 0, 0],
+      [spread, 1, 1],
     ),
     rocket: tilt(
       [7.52, 1.6, 6.87],

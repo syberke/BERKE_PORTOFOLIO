@@ -170,7 +170,8 @@ export function paintStudio(
     points: p,
     part,
   } of parts) {
-    if (cutaway && (atlas === "vista" || atlas === "sky")) continue;
+    if (cutaway && (atlas === "vista" || atlas === "sky" || atlas === "lining"))
+      continue;
     const m =
       part && movement[part]
         ? new Matrix4().multiplyMatrices(clip, movement[part]).elements
@@ -200,6 +201,13 @@ export function paintStudio(
         c = index[k + 2] * 5;
 
       if (p[a + 2] > 0 && p[b + 2] > 0 && p[c + 2] > 0) {
+        if (
+          (p[a] < 0 && p[b] < 0 && p[c] < 0) ||
+          (p[a] > w && p[b] > w && p[c] > w) ||
+          (p[a + 1] < 0 && p[b + 1] < 0 && p[c + 1] < 0) ||
+          (p[a + 1] > h && p[b + 1] > h && p[c + 1] > h)
+        )
+          continue;
         raster(p, a, b, c);
         continue;
       }
@@ -257,8 +265,24 @@ export function paintStudio(
       for (let j = top; j < bottom; j++) {
         let A = (left + 0.5 - u) * da + ((u - X) * (j + 0.5 - v)) / det;
         let B = (left + 0.5 - u) * db + ((x - u) * (j + 0.5 - v)) / det;
-        let l = j * w + left;
-        for (let i = left; i < right; i++, l++, A += da, B += db) {
+        // Large faces passing the near clip plane can cover a tiny wedge
+        // of a very wide bounding box. Limit scanlines to that wedge.
+        let lo = 0,
+          hi = right - left;
+        if (hi > 32) {
+          const dc = -da - db,
+            C = 1 - A - B;
+          if (da > 0) lo = Math.max(lo, Math.floor(-A / da));
+          else if (da < 0) hi = Math.min(hi, Math.ceil(-A / da) + 1);
+          if (db > 0) lo = Math.max(lo, Math.floor(-B / db));
+          else if (db < 0) hi = Math.min(hi, Math.ceil(-B / db) + 1);
+          if (dc > 0) lo = Math.max(lo, Math.floor(-C / dc));
+          else if (dc < 0) hi = Math.min(hi, Math.ceil(-C / dc) + 1);
+          A += da * lo;
+          B += db * lo;
+        }
+        let l = j * w + left + lo;
+        for (let i = lo; i < hi; i++, l++, A += da, B += db) {
           const C = 1 - A - B;
           if (A < 0 || B < 0 || C < 0) continue;
           const d = A * p[a + 2] + B * p[b + 2] + C * p[c + 2];

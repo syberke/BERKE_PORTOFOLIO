@@ -149,7 +149,6 @@
     animation: none;
   }
 }
-/* A single camera roll connects the rooftop, project artwork and sunrise. */
 body:has(.narrative) {
   --heat: #ff8a57;
   --paper: #fff2dc;
@@ -181,750 +180,351 @@ body:has(.narrative) {
   background: #ffb279;
   color: #211c30;
 }
-/* A viewport-sized instrument lives either inside Story or the telescope. */
-.observatory {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  overflow: hidden;
-  background: #0e1025;
-  color: #fff3db;
+@media (min-width: 960px) and (max-width: 1260px) {
+  .hero header nav {
+    gap: 20px;
+    left: 55%;
+  }
 }
-.observatory::backdrop {
-  background: transparent;
-}
-.scope-scroll {
-  height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  outline: none;
+@media (min-width: 760px) and (max-width: 959px) {
+  .hero header > nav {
+    display: none;
+  }
+  .hero header .menu-toggle {
+    display: flex;
+  }
+  .hero header .brand-tools {
+    margin-right: auto;
+  }
+  .hero header .talk {
+    margin-right: 14px;
+  }
 }
 #documentation {
   position: relative;
-  background: #111123;
-  color: #fff2dd;
-  --lift: 0;
-  --orbit: 0;
-  --edge: clamp(14px, 4vw, 80px);
-  --heat: #ffaf75;
-}
-.flight-pin {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-}
-[data-room="true"] .flight-pin {
-  height: 100dvh;
-}
-.flight,
-.open-shot {
-  touch-action: pan-y pinch-zoom;
-}
-.flight {
-  height: 100%;
-  position: relative;
+  z-index: 2;
+  padding: clamp(52px, 7vw, 124px) var(--gutter) 10vw;
+  background: linear-gradient(172deg, #141425, #25213b 47%, #151428);
   isolation: isolate;
   overflow: clip;
-  overflow-anchor: none;
+  color: #fff1d7;
 }
-.deep-sky,
-.deep-sky canvas,
-.sky-chart,
-.frames,
-.flight:before,
-.flight:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.deep-sky {
-  z-index: -2;
-  background:
-    radial-gradient(ellipse at 23% 28%, #3b699147, transparent 47%),
-    radial-gradient(ellipse at 82% 100%, #913f686b, transparent 48%),
-    radial-gradient(ellipse at 52% 42%, #483663, #151633 59%, #0d1024);
-}
-.deep-sky:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(/media/grain.svg);
-  opacity: 0.1;
-  mix-blend-mode: screen;
-}
-.flight:before {
-  content: "";
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at center, transparent 40%, #09091ea3),
-    linear-gradient(0deg, #0d0d24 0%, transparent 24% 80%, #0b0b21b8);
-}
-.flight:after {
-  content: "";
-  inset: auto auto -41vmin -15vw;
-  width: 130vw;
-  height: 46vmin;
-  border-radius: 50%;
-  background: linear-gradient(#944d71, #302347 10%, #141425 20%);
-  box-shadow:
-    0 -2px 2px #ffdbac,
-    0 -8px 25px #fa925e,
-    0 -33px 98px #b66db9;
-  transform: rotate(calc(-6deg + var(--orbit) * 10deg));
-  z-index: -1;
-}
-.flight-head,
-.flight-foot,
-.scope-tools,
-.flight-head :is(a, button),
-.flight-foot :is(button, a),
-.shot-steps,
-.shot-steps button,
-.sky-text a {
+.print-heading,
+.print-heading > div > span,
+.print-id,
+.print-caption,
+.print-strip {
   display: flex;
   align-items: center;
   gap: 10px;
-  justify-content: center;
 }
-.flight-head,
-.flight-foot {
-  position: absolute;
-  z-index: 4;
-  left: var(--edge);
-  right: var(--edge);
-  font-size: 14px;
-  font-weight: 650;
-}
-.flight-head {
-  top: max(env(safe-area-inset-top), 3svh);
+.print-heading {
+  align-items: end;
   justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 2.4vw;
+  margin-bottom: 2vw;
+  border-bottom: 1px solid #f8dfa947;
 }
-.flight-foot {
-  bottom: max(calc(env(safe-area-inset-bottom) + 14px), 5svh);
-  gap: clamp(12px, 3vw, 62px);
+.print-heading > div > span,
+.print-heading p,
+.print-caption > span {
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 600;
 }
-.flight-head :is(button, a),
-.flight-foot > :is(button, a),
-.shot-steps button {
-  min-width: 44px;
-  min-height: 44px;
-  background: #17172ee0;
-  border: 1px solid #ffe3cd66;
-  border-radius: 999px;
-  transition:
-    color 0.25s,
-    background 0.25s;
+.print-heading h2 {
+  font-size: clamp(48px, 7.2vw, 136px);
+  margin-top: 14px;
+  line-height: 0.98;
 }
-.flight-head :is(button, a) {
-  padding: 0 15px;
+.print-heading h2 span,
+.print-heading svg,
+.print-caption > span,
+.print-heading p span {
+  color: #ffad76;
 }
-.flight-head svg,
-.flight-foot svg {
-  width: 18px;
-  height: 18px;
+.print-heading p span {
+  padding-inline: 0.5em;
 }
-.flight-head :is(button, a):hover,
-.flight-foot > :is(button, a):hover,
-.shot-steps button:hover {
-  background: #fff3db;
-  color: #21182b;
-}
-.flight-foot .launch {
-  background: #ffb37c;
-  color: #18142c;
-  border: none;
-  padding: 0 23px;
-  min-height: 50px;
-  box-shadow: 0 8px 38px #190c27aa;
-}
-.shot-label {
+.print-wall {
   display: grid;
-  text-align: center;
-  justify-items: center;
-  gap: 2px;
-  width: clamp(175px, 22vw, 400px);
-  text-shadow: 0 1px 4px #0d0b26;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(13px, 1.7vw, 35px);
+  row-gap: 3vw;
+
+  position: relative;
 }
-.shot-label small,
-.sky-center .mono,
-.sky-text .mono {
-  color: var(--heat);
+.print-slot {
+  min-width: 0;
+  transform-origin: 50% 4%;
 }
-.shot-label button,
-.shot-label strong {
-  font-size: clamp(17px, 2vw, 36px);
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-  font-weight: 660;
+.print-slot:nth-child(4n + 2),
+.print-slot:nth-child(4n + 4) {
+  position: relative;
+  top: 2.3vw;
 }
-.sky-chart {
-  opacity: calc(1 - var(--lift));
-  transform: scale(calc(1 + var(--lift) * 1.5));
-  transform-origin: center;
-}
-.sky-center,
-.reticle,
-.reticle i,
-.reticle:before,
-.reticle:after,
-.sky-target,
-.flight-card,
-.satellite {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-}
-.sky-center {
-  text-align: center;
-  top: 49.5%;
-  width: 60%;
-  text-shadow: 0 4px 16px #17122d;
-}
-.sky-center h2 {
-  font-size: clamp(34px, 8.5vmin, 145px);
-  line-height: 1.18;
-  margin: 0.09em auto 0.15em;
-}
-.sky-center p:last-child {
-  font-size: clamp(12px, 1.5vmin, 20px);
-  color: #efdaec;
-}
-.reticle {
-  width: min(48vw, 67svh);
-  aspect-ratio: 1;
-  border: 1px solid #fee9c830;
-  border-radius: 100%;
-}
-.reticle:before,
-.reticle:after,
-.reticle i {
-  content: "";
+.contact-print {
+  display: block;
   width: 100%;
-  height: 100%;
-  border-radius: 50%;
 }
-.reticle:before {
-  background: repeating-conic-gradient(
-    #ffdec486 0 0.28deg,
-    transparent 0.28deg 5deg
-  );
-  mask-image: radial-gradient(circle, transparent 66%, black 66%);
-  animation: drift-ring 160s linear infinite;
-}
-.reticle:after {
-  width: 85%;
-  height: 85%;
-  border: 1px dashed #fee9c844;
-}
-.reticle i {
-  width: 111%;
-  height: 111%;
-  border: 1px solid #fee9c817;
-}
-.reticle i:nth-child(2) {
-  width: 223%;
-  height: 85%;
-  rotate: -17deg;
-}
-.reticle i:nth-child(3) {
-  width: 255%;
-  height: 99%;
-  rotate: 20deg;
-}
-@keyframes drift-ring {
-  to {
-    rotate: 360deg;
-  }
-}
-.sky-target {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  pointer-events: auto;
-  transition: scale 0.4s var(--ease);
-  min-width: 50px;
-  min-height: 50px;
-}
-.sky-target:hover,
-.sky-target:focus-visible {
-  scale: 1.13;
-  color: var(--heat);
-}
-.sky-target .mono {
-  font-size: clamp(11px, 1.45vmin, 16px);
-  text-shadow: 0 1px 6px #0d0d24;
-}
-.sky-target[data-object="Saturn"] {
-  left: 21%;
-  top: 31%;
-}
-.sky-target[data-object="Mars"] {
-  left: 46%;
-  top: 19%;
-}
-.sky-target[data-object="Orion"] {
-  left: 76%;
-  top: 29%;
-}
-.sky-target[data-object="Jupiter"] {
-  left: 80%;
-  top: 67%;
-}
-.sky-target[data-object="Cassiopeia"] {
-  left: 22%;
-  top: 69%;
-}
-.sky-target[data-object="Neptune"] {
-  left: 54%;
-  top: 75%;
-}
-.sky-figure {
-  width: 16vmin;
-  overflow: visible;
-  color: #a7dbf3;
-  filter: drop-shadow(0 0 6px #a3d6ff);
-}
-.sky-figure g {
-  animation: starlight 2.8s ease-in-out infinite alternate;
-}
-.sky-figure g:nth-child(odd) {
-  animation-delay: -1.6s;
-}
-@keyframes starlight {
-  from {
-    opacity: 0.54;
-  }
-}
-.globe {
-  position: relative;
-  display: block;
-  width: 13vmin;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  rotate: -18deg;
-  background: linear-gradient(
-    #d3845d,
-    #fee3ac 25%,
-    #bd774c 29%,
-    #f3b87b 34%,
-    #fada99 44%,
-    #d6925c 50%,
-    #ffe4a6 59%,
-    #9f5044 77%,
-    #7d3652
-  );
-  box-shadow: 0 0 6vmin #f590603d;
-}
-.globe:before,
-.globe:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-.globe:before {
-  background-image: url(/media/grain.svg);
-  opacity: 0.42;
-  mix-blend-mode: soft-light;
-}
-.globe:after {
-  background: radial-gradient(
-    circle at 24% 28%,
-    #fff5d350,
-    transparent 39%,
-    #36163d69 56%,
-    #0b0c28f5 80%
-  );
-  box-shadow: inset 2px 1px 3px #fff4ce87;
-}
-.Saturn i,
-.Saturn i:before {
-  position: absolute;
-  content: "";
-  inset: 32% -45%;
-  border-radius: 50%;
-  border: 0.77vmin solid #ffe7b7;
-  box-shadow:
-    0 0 0 0.32vmin #c38c78,
-    inset 0 0 0 0.24vmin #ffc796;
-  z-index: 1;
-  mask-image:
-    linear-gradient(#0000 50%, black 50%),
-    linear-gradient(90deg, black 24%, transparent 24% 76%, black 76%);
-}
-.Saturn i:before {
-  inset: -24% -7%;
-  border-width: 1px;
-  box-shadow: none;
-}
-.Mars {
-  width: 6.5vmin;
-  rotate: 15deg;
-  background:
-    radial-gradient(ellipse at 32% 26%, #bd5a3a 10%, transparent 17%),
-    radial-gradient(ellipse at 55% 65%, #9c3c31 18%, transparent 19%),
-    linear-gradient(#ffdda8, #eb7446 38%, #bc3837);
-  box-shadow: 0 0 5vmin #fb704650;
-}
-.Jupiter {
-  width: 14vmin;
-  rotate: 14deg;
-  background: linear-gradient(
-    #977579,
-    #ffe7cd 19%,
-    #ad6254 22%,
-    #fff1cd 28%,
-    #f2dbc3 39%,
-    #c48663 40%,
-    #9b524c 46%,
-    #ffd398 48%,
-    #f9d8aa 53%,
-    #c58359 56%,
-    #dc9d74 63%,
-    #ffddb2 65%,
-    #dca980 72%,
-    #995354 77%,
-    #f7ddbc
-  );
-}
-.Jupiter i {
-  position: absolute;
-  top: 56%;
-  left: 29%;
-  width: 24%;
-  height: 12%;
-  border-radius: 50%;
-  background: #a74133;
-  box-shadow: 0 0 0 2px #f5be98;
-}
-.Neptune {
-  width: 7vmin;
-  rotate: 21deg;
-  background: linear-gradient(
-    #7ce3ff,
-    #5d93ec 34%,
-    #a1dcff 38%,
-    #4a8bea 41%,
-    #335bb8 70%,
-    #7aa9ec
-  );
-  box-shadow: 0 0 4vmin #71c0ff66;
-}
-.frames {
-  perspective: 960px;
-  perspective-origin: 50% 47%;
-  overflow: clip;
-}
-.flight-card,
-.satellite {
-  width: min(49vw, 88svh);
-  top: 47%;
-  visibility: hidden;
-  backface-visibility: hidden;
-}
-.flight-card {
-  padding: clamp(5px, 0.85vw, 16px);
-  background: #fff0d7;
-  color: #22192e;
-  border-radius: 4px;
-  box-shadow: 0 12px 50px #07041c80;
-}
-.flight-card:not([inert]) {
-  pointer-events: auto;
-}
-.flight-card > span,
-.satellite {
-  display: block;
-  aspect-ratio: 1.6;
-  overflow: hidden;
-  background: #322849;
-}
-.flight-card > span {
-  position: relative;
-}
-.flight-card img,
-.satellite img {
-  object-fit: cover;
-}
-.flight-card b {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.4svh 2px 0.3svh;
-}
-.satellite {
-  width: 17vw;
-  border: 3px solid #f3ddb8;
-}
-.flight[data-sheet="true"] .flight-card {
-  transition: scale 0.35s var(--ease);
-}
-.flight[data-sheet="true"] .flight-card:hover {
-  scale: 1.06;
-}
-.flight[data-rest] .sky-figure g,
-.flight[data-rest] .reticle:before,
-.flight[data-rest] .launch svg,
-.flight[data-map="false"] .sky-figure g,
-.flight[data-map="false"] .reticle:before {
-  animation-play-state: paused;
-}
-.flight[data-map="false"] .sky-chart {
+.paper-face {
   pointer-events: none;
+  display: block;
+  width: 100%;
+  padding: clamp(6px, 0.7vw, 14px);
+  padding-bottom: 0;
+  background: #faead1;
+  color: #2c2234;
+  box-shadow: 0 8px 16px #0a082440;
+  transition:
+    transform 0.45s var(--ease),
+    background 0.25s;
+  border-radius: 2px;
 }
-.dialog.sky-details {
-  width: min(92vw, 760px);
-  background: radial-gradient(ellipse at 18% 50%, #433763, #16152f 66%);
-  border: 1px solid #e6ccc84a;
-  border-radius: 28px;
+.print-image {
+  display: block;
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #70627d;
 }
-.sky-details .dialog-body {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  align-items: center;
-  padding: 64px 5% 54px;
-  gap: 4%;
+.print-image img,
+.print-strip img {
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
 }
-.sky-specimen {
-  display: grid;
-  place-items: center;
+.print-id {
+  font-weight: 650;
+  line-height: 1.12;
+  min-height: clamp(35px, 3.3vw, 61px);
+  font-size: clamp(12px, 1.04vw, 19px);
+  gap: 0.8em;
 }
-.sky-specimen .globe {
-  width: min(14vw, 145px);
+.print-id b {
+  font: 500 0.8em/1 monospace;
+  opacity: 0.6;
 }
-.sky-specimen svg {
-  width: min(20vw, 210px);
+.print-image svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+  color: #fff2df;
+  background: #231932dc;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: 0.3s;
 }
-.sky-text h2 {
-  font-size: clamp(34px, 5vw, 57px);
-  margin: 0.15em 0 0.4em;
+.contact-print:is(:focus-visible, :hover) {
+  transform: translateY(-5px) rotate(-1deg);
+  background: #fff4e0;
 }
-.sky-text a {
-  margin-top: 20px;
-  justify-content: flex-start;
-  color: #ffb77e;
+.contact-print:is(:focus-visible, :hover) .print-image img {
+  transform: scale(1.06);
 }
-.shot-steps {
-  gap: 18px;
+.contact-print:is(:focus-visible, :hover) svg {
+  opacity: 1;
+  transform: none;
 }
-.dialog.full-shot {
-  margin: auto;
+.dialog.print-view {
   width: 100%;
   height: 100dvh;
-  background: #0f0d20f7;
+  background: #16152a;
+  overflow: hidden;
 }
-.full-shot .dialog-body {
+.print-stage {
   display: grid;
-  grid-template-rows: 1fr auto;
-  padding: 28px 0 20px;
-  gap: 16px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 2.5dvh;
+  padding: max(20px, env(safe-area-inset-top)) 4vw
+    max(18px, env(safe-area-inset-bottom));
+  height: 100%;
 }
-.open-shot {
+.print-caption {
+  padding-right: 65px;
+  gap: 2vw;
+}
+.print-caption h3 {
+  font-size: clamp(23px, 2.4vw, 54px);
+  letter-spacing: -0.055em;
+}
+.print-caption p {
+  font-size: 13px;
+  color: #decfbf;
+  margin-top: 4px;
+}
+.print-caption > span {
+  white-space: nowrap;
+}
+.print-large {
   position: relative;
-  min-height: 0;
 }
-.open-shot img {
+.print-flight img {
   object-fit: contain;
 }
-@media (max-aspect-ratio: 1/1) {
-  .flight-card {
-    width: 84vw;
-  }
-  .satellite {
-    width: 29vw;
-  }
-  .sky-target[data-object="Saturn"] {
-    top: 26%;
-  }
-  .sky-target[data-object="Mars"] {
-    left: 48%;
-    top: 17%;
-  }
-  .sky-target[data-object="Orion"] {
-    top: 27%;
-    left: 80%;
-  }
-  .sky-target[data-object="Neptune"] {
-    top: 79%;
-  }
-  .sky-target[data-object="Jupiter"] {
-    top: 69%;
-  }
-  .reticle {
-    width: 76vw;
-  }
-  .sky-center {
-    width: 70%;
-  }
-  .sky-center h2 {
-    font-size: 12vw;
-  }
-  .sky-figure {
-    width: 22vmin;
-  }
-  .globe.Saturn,
-  .globe.Jupiter {
-    width: 17vmin;
-  }
-  .globe.Mars,
-  .globe.Neptune {
-    width: 10vmin;
+.print-strip {
+  position: relative;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+  justify-self: center;
+  scrollbar-width: thin;
+  padding: 6px 3px 10px;
+  gap: 7px;
+}
+.print-strip button {
+  flex: none;
+  position: relative;
+  width: clamp(50px, 4.5vw, 84px);
+  aspect-ratio: 1.25;
+  opacity: 0.55;
+}
+.print-strip button:is([aria-pressed="true"], :hover) {
+  opacity: 1;
+  outline: 2px solid #ffb678;
+  outline-offset: 2px;
+}
+@media (max-width: 970px) {
+  .print-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 650px) {
-  .flight-head,
-  .scope-tools {
-    gap: 5px;
-    font-size: 12px;
+  .print-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  .flight-head :is(button, a) {
-    padding: 0 10px;
-    gap: 4px;
-  }
-  .scope-tools span {
-    display: none;
-  }
-  .sky-details .dialog-body {
-    display: flex;
+  .print-heading {
+    align-items: start;
     flex-direction: column;
-    padding: 65px 26px 32px;
-    gap: 25px;
+    padding-bottom: 17px;
+    margin-bottom: 19px;
   }
-  .sky-specimen .globe {
-    width: 28vw;
+  .print-heading h2 {
+    font-size: 13.7vw;
   }
-  .sky-specimen svg {
-    width: 34vw;
+  .print-caption {
+    gap: 14px;
   }
-  .flight-foot {
-    bottom: max(20px, 3svh);
-  }
-  .flight-card b {
-    font-size: 10px;
-    padding: 6px 2px 0;
-  }
-  .full-shot .shot-steps {
-    font-size: 13px;
-    gap: 10px;
-  }
-}
-@media (max-width: 360px) {
-  .flight-head .sky-icon {
-    display: none;
-  }
-  .flight-head :is(button, a) {
-    padding-inline: 7px;
-    min-width: 40px;
-  }
-  .flight-head,
-  .scope-tools {
-    gap: 4px;
-  }
-  .flight-foot {
+  .print-id {
+    font-size: clamp(10px, 2.9vw, 14px);
     gap: 6px;
-  }
-  .flight-foot .shot-label {
-    width: 166px;
-  }
-}
-@media (max-height: 520px) {
-  .flight-head {
-    top: 6px;
-  }
-  .flight-foot {
-    bottom: 9px;
-  }
-  .flight-head :is(button, a),
-  .flight-foot > :is(button, a),
-  .flight-foot .launch {
-    min-height: 35px;
-    font-size: 12px;
-  }
-  .flight-card {
-    width: min(72svh, 76vw);
-  }
-  .sky-center h2 {
-    font-size: 8.5svh;
-  }
-  .sky-center p:last-child {
-    font-size: 11px;
-  }
-  .sky-target[data-object="Mars"] {
-    top: 16%;
-  }
-  .sky-target[data-object="Neptune"] {
-    top: 74%;
-  }
-  .flight-card b {
-    padding: 3px;
-  }
-  .sky-target {
-    gap: 1px;
-  }
-  .sky-details .dialog-body {
-    padding-block: 34px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .observatory[open] {
-    animation: through-lens 0.75s cubic-bezier(0.18, 0.68, 0.28, 1) both;
-  }
-  .observatory[open] .sky-chart {
-    animation: lock-on 0.82s 0.2s var(--ease) backwards;
-  }
-  .open-shot img {
-    animation: photo-in 0.35s var(--ease);
-  }
-  @keyframes photo-in {
-    from {
-      opacity: 0.25;
-      transform: translateX(3%) scale(0.96);
-    }
-  }
-  .flight .launch svg {
-    animation: cue 1.8s ease-in-out infinite;
-  }
-  @keyframes cue {
-    50% {
-      translate: 0 4px;
-    }
-  }
-  @keyframes through-lens {
-    from {
-      clip-path: circle(0% at 50% 50%);
-    }
-    to {
-      clip-path: circle(74% at 50% 50%);
-    }
-  }
-  @keyframes lock-on {
-    from {
-      scale: 0.32;
-      opacity: 0;
-    }
-    to {
-      scale: 1;
-      filter: brightness(1);
-    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sky-chart,
-  .flight:after {
+  .contact-print,
+  .contact-print img,
+  .contact-print svg {
+    transition: none;
+  }
+  .print-flight img {
+    animation: none;
+  }
+  .contact-print:is(:hover, :focus-visible),
+  .contact-print:is(:hover, :focus-visible) img {
     transform: none;
   }
-  .sky-figure g,
-  .reticle:before {
-    animation: none;
+}
+
+.print-stage:fullscreen {
+  background: #151429;
+  position: relative;
+}
+.print-stage:fullscreen .print-full {
+  right: 4vw;
+}
+.print-full {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: 94px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: #ffdfc8;
+  border-radius: 50%;
+  border: 1px solid #ffe4c547;
+  z-index: 3;
+}
+.print-full:hover {
+  background: #493e61;
+}
+.print-caption {
+  padding-right: 137px;
+}
+.print-large {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-y pinch-zoom;
+}
+.print-flight {
+  position: relative;
+  overflow: clip;
+  perspective: 950px;
+  margin-bottom: 0;
+  pointer-events: none;
+}
+.exposure {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+.print-stop {
+  height: 100%;
+  scroll-snap-align: start;
+  pointer-events: none;
+  scroll-snap-stop: normal;
+}
+.print-flight,
+.print-large {
+  grid-area: 2/1;
+  min-width: 0;
+  min-height: 0;
+  overflow-anchor: none;
+}
+.print-large {
+  position: relative;
+  z-index: 1;
+}
+.print-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.print-strip {
+  grid-area: 3/1;
+}
+.print-view .close {
+  top: max(15px, env(safe-area-inset-top));
+}
+@media (max-width: 650px) {
+  .print-view .close {
+    right: 13px;
+    width: 39px;
+    height: 39px;
+  }
+  .print-full {
+    top: max(15px, env(safe-area-inset-top));
+  }
+}
+@media (max-width: 650px) {
+  .print-full {
+    top: 15px;
+    right: 67px;
+    width: 37px;
+    height: 37px;
+  }
+  .print-caption {
+    padding-right: 96px;
+    gap: 8px;
+  }
+  .print-caption h3 {
+    font-size: 20px;
+  }
+  .print-caption > span {
+    font-size: 11px;
   }
 }

@@ -1,6 +1,12 @@
+import { tileRoom, visibleTiles } from "./tiles.mjs";
 import { paintStudio } from "./projection.mjs";
 let fixed, actors, depth, baseDepth, basePixels, key;
 self.onmessage = ({ data }) => {
+  if (data.sky) {
+    for (const part of actors)
+      if (part.atlas === "sky" || part.atlas === "bay") part.tex = data.sky;
+    return;
+  }
   if (data.relight) {
     for (const p of [...fixed, ...actors])
       if (data.relight[p.atlas]) p.tex = data.relight[p.atlas];
@@ -8,8 +14,10 @@ self.onmessage = ({ data }) => {
     return;
   }
   if (data.parts) {
-    fixed = data.parts.filter((p) => !p.part);
-    actors = data.parts.filter((p) => p.part);
+    const groups = tileRoom(data.parts);
+    const animate = (p) => !!p.part || p.atlas === "sky" || p.atlas === "bay";
+    fixed = groups.filter((p) => !animate(p));
+    actors = groups.filter(animate);
     return;
   }
   const { camera, width, height, movement, cutaway } = data;
@@ -31,7 +39,7 @@ self.onmessage = ({ data }) => {
     }
     paintStudio(
       camera,
-      fixed,
+      visibleTiles(camera, fixed),
       width,
       height,
       basePixels,
@@ -47,7 +55,7 @@ self.onmessage = ({ data }) => {
   pixels.set(basePixels);
   paintStudio(
     camera,
-    actors,
+    visibleTiles(camera, actors, movement),
     width,
     height,
     pixels,
@@ -55,6 +63,7 @@ self.onmessage = ({ data }) => {
     movement,
     true,
     cutaway,
+    data.windows,
   );
   self.postMessage(
     { buffer: pixels.buffer, width, height },
