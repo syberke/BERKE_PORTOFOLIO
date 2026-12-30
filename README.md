@@ -26,12 +26,13 @@ npm start
 | --- | --- |
 | `app/` | App Router layout, metadata, local Manrope font, section composition and responsive CSS |
 | `components/3d/` | Meshopt loader, WebGL scene, GLSL, effects, render fallbacks and shader lab |
-| `components/world/` | Studio camera, scene, 21 objects, Berke OS, Bits and software renderer |
+| `components/world/` | Studio camera, scene, 27 objects, Berke OS, Arcade and software renderer |
 | `components/motion/` | Intro, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
 | `components/sections/` | Hero, media slots, reel, gallery, profile, credentials, lab and contact |
 | `data/portfolio.js` | Verified profile, skills, project details, training, awards and certificate IDs |
+| `data/documentation.js` | Replaceable rooftop and gallery frames, captions and alt text |
 | `data/media.js` | Replaceable hero, project cards, case studies, video, Rive and model URLs |
-| `public/media/` | Story gamepad and lab sculpture GLBs, their posters, 36-view strips and grain |
+| `public/media/` | Story camera and lab sculpture GLBs, their posters, 36-view strips and grain |
 | `public/portfolio/` | Existing image sources and muted KajianQu preview |
 | `scripts/` | Geometry generator and regression tests |
 | `types/` | Browser declarations used by `tsconfig.check.json` |
@@ -87,27 +88,35 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 
 ## Two portfolio modes
 
-[Story](https://jaisyporto.vercel.app/) moves a retro gamepad from the cover through the cards and the remaining chapters. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. The desk camera follows the introduction and fades into a solid ground for the project index. Hover or focus a row for a file preview. On small screens each row carries a thumbnail. The Playground opens with a working arcade and includes five motion experiments. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
+[Story](https://jaisyporto.vercel.app/) moves a vintage film camera from the cover through the cards and the remaining chapters. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. The desk camera follows the introduction and fades into a solid ground for the project index. Hover or focus a row for a file preview. On small screens each row carries a thumbnail. The Playground opens with a working arcade and includes five motion experiments. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
 
 [Berke’s studio](https://jaisyporto.vercel.app/world) is an original single-room scene. The desk and wall objects open the same verified portfolio content as Story. Aki, Mio and Ren are available as desktop avatars.
 
 | Control | Action |
 | --- | --- |
-| Drag horizontally, scroll or use the arrows | Pan across the room or tour the camera angles |
+| Drag the scene, use the wheel, or press the arrow keys | Turn 360° and look up or down from an eye-level viewpoint |
+| Desk, Sofa, Rooftop, Cat, Stereo | Travel to a landmark without hunting for a precise hit area. The cube toggles a cutaway view |
+| Day / Night | Swap the baked lighting on the room, props and window views. Day textures load on demand |
+| Select a photo, the rocket, planets or telescope, then Gallery | Travel to the rooftop and scroll through the image collection |
 | Click an object, its dot or its entry under Objects | Interact with it, including while the markers are switched off |
 | Open computer | Zoom into the CRT to launch Berke OS with seven apps, the WIB clock, avatar switcher and window controls |
 | Pet the cat | Zoom in to watch the cat raise its paw, blink and groom. The sound button mutes the meow |
 | Click the chair, fan, stereo, cushions, coffee, plants, window or lamps | Spin, switch or move the object. The record player animation is silent |
-| Play Bits or select the console | Collect blue bits for 30 seconds and avoid red bugs. A streak boosts your score |
+| Games or game console | Launch the arcade. It is also available inside Berke OS and Story’s Playground |
+| Pairs | Match six pairs of illustrated tiles |
+| Lights | Light the nine stars in five puzzles. Each click switches the star and its horizontal and vertical neighbours |
+| Bits | Collect blue bits for 30 seconds and avoid red bugs. A streak boosts your score |
 | A/D, arrows, drag or touch controls | Move the ship |
 | P or Pause | Pause a game. Minimizing the game or leaving the tab also pauses it |
 | Escape | Dismiss the menu or app, then return to the room |
 
-Story uses Lenis, and the room uses ScrollSmoother with ScrollTrigger and ScrollToPlugin. The controllers have separate lifecycles. The room uses useGSAP for cleanup. CustomEase drives the camera, Observer watches gestures, Draggable and InertiaPlugin handle panning and window motion. MorphSVG changes the eye icon, MotionPath moves the cat’s hearts, SplitText reveals the title, ScrambleText displays feedback and Anime.js animates icons, menus and points.
+Story uses Lenis, ScrollTrigger and a measured camera path. The room has no page scroll. A GSAP Observer handles wheel input, pointer capture handles touch and mouse gestures, and GSAP animates the lens between poses. MotionPath animates the hearts, MorphSVG changes the marker switch and Anime.js animates the object index. The camera interpolates independently of the 12 fps stop-motion rig. Both modes respect reduced motion.
+
+[Documentation](https://jaisyporto.vercel.app/#documentation) starts at the same rooftop as the studio windows. Edit the image paths, titles, labels and alt text in `data/documentation.js`. The sample images are concept artwork and a studio render. The first is the full-bleed cover. Select a frame to see the whole image. The star field updates only while the gallery is visible and its scroll position changes.
 
 ## Studio assets
 
-The checked-in `public/studio/studio.glb` contains 3 static meshes and 31 moving meshes. The Meshopt GLB and the three WebP lighting atlases load separately. Motion pivots live in `components/world/motion.mjs`. A worker caches depth and color for stationary geometry between frames. `components/world/renderer.js` maps the files by mesh name. Static posters remain in place while loading. A worker renders the same geometry on CPU when WebGL 2 is unavailable. The object list and computer shortcuts work even without the renderer.
+The checked-in `public/studio/studio.glb` contains 3 static meshes and 31 moving meshes. The base model has three WebP lighting atlases. Room mode adds `vista.glb`, `vista.webp`, two sky planes and four optional `sun-*.webp` textures. The reverse wall and ceiling are hidden in the cutaway view. Motion pivots live in `components/world/motion.mjs`. A worker caches depth and color for stationary geometry between frames. `components/world/renderer.js` maps the files by mesh name. Static posters remain in place while loading. A worker renders the same geometry on CPU when WebGL 2 is unavailable. The object list and computer shortcuts work even without the renderer.
 
 To rebuild the assets from source with Blender 4.3, run these commands after npm ci. This is optional for deployment. Blender uses the default font when the local Bebas Neue and DM Mono fonts are absent. The scene references the existing coast art and stylized profile under public.
 
@@ -117,9 +126,16 @@ RES=1792 RAYS=29 blender -b -t 6 -P scripts/studio/room.py -- bake
 blender -b -t 5 -P scripts/studio/room.py -- posters
 node scripts/studio/pack.mjs
 node scripts/studio/check.mjs
-blender -b -t 6 -P scripts/studio/pad.py
-node scripts/studio/pad.mjs
+RES=1536 RAYS=16 blender -b -t 6 -P scripts/studio/room.py -- bake vista
+VISTA=1 node scripts/studio/pack.mjs
+mkdir -p ../sunroom ../camera ../vista
+STUDIO_BUILD=../sunroom RES=1536 RAYS=16 blender -b -t 6 -P scripts/studio/room.py -- bake day
+STUDIO_BUILD=../sunroom RES=1536 RAYS=16 blender -b -t 6 -P scripts/studio/room.py -- bake vista day
+STUDIO_BUILD=../sunroom node scripts/studio/sun.mjs
+STUDIO_BUILD=../camera blender -b -t 6 -P scripts/studio/camera.py
+STUDIO_BUILD=../camera CAMERA=1 node scripts/studio/pad.mjs
+STUDIO_BUILD=../vista node scripts/studio/tour.mjs
 npm run check
 ```
 
-Edit the object positions in `components/world/objects.mjs` alongside any geometric changes in Blender. Keep the three UV atlases, GLB and two posters together. The build scratch directory contains intermediate PNG and binary files and five sample renders. Commit the packaged files in `public/studio` and `public/media/pad*`. The original meow effect is stored in `public/studio/meow.mp3`. It only plays after a user gesture.
+Update positions and viewpoints in `components/world/objects.mjs` and `components/world/look.mjs` when the meshes move. Commit the packaged files in `public/studio/`, `public/media/camera*`, `public/media/coast.webp` and `public/media/rooftop.webp`. The meow effect in `public/studio/meow.mp3` only plays after user interaction.

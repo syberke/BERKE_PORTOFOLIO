@@ -1,4 +1,28 @@
-# Berke’s studio · 30 Desember 2026
+# Studio 360° dan galeri orbit · 30 Desember 2026
+
+Cabang `feat/stargazer-studio` dibuat dari [main 2804aae](https://github.com/syberke/BERKE_PORTOFOLIO/commit/2804aaeea9b5242bfadc70c2c2709237a2d85c55). Versi interaktif pertama sudah masuk GitHub di [bad889c](https://github.com/syberke/BERKE_PORTOFOLIO/commit/bad889c1773086ae46c6bcd7738e7b5ca5bb441e) dan [berhasil dibangun Vercel](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/9BDwjU9A3enmapvCSwMk9TVGKdmN). Revisi berikutnya memperbaiki UV saat siang, panel game, sudut kucing dan tujuan tautan, lalu menambah galeri dan tes. Status merge, SHA terakhir, dan verifikasi produksi ada di [PR cabang ini](https://github.com/syberke/BERKE_PORTOFOLIO/pulls?q=is%3Apr+head%3Afeat%2Fstargazer-studio). Gunakan SHA di PR sebagai acuan sebelum melanjutkan.
+
+## Cara mencoba
+
+- [3D Room](https://jaisyporto.vercel.app/world) dimulai dari dalam ruangan. Geser, gunakan roda mouse, atau tekan panah untuk menoleh. Lima lokasi bisa dipilih langsung. Ikon kubus menampilkan miniatur. Klik Day atau Night untuk berganti pencahayaan. Mode malam membuka sesi baru.
+- Pilih salah satu dari 27 benda melalui layar atau Objects. Kamera mendekati benda, lalu gerakan diputar. Tombol Back mengembalikan pandangan. Hanya komputer yang membuka Berke OS. Profil, proyek, sertifikat, kontak dan riwayat punya tampilan baca sendiri. Pilihan Cat memutar efek meong bila suara aktif.
+- Games, konsol meja, Arcade di Berke OS dan [Playground](https://jaisyporto.vercel.app/#lab) berbagi Bits, Pairs, serta lima level Lights.
+- [Rooftop](https://jaisyporto.vercel.app/world#sky) menampilkan teleskop dan akses Gallery. [Documentation](https://jaisyporto.vercel.app/#documentation) menghubungkan atap dengan lima ilustrasi dan render studio. Klik Open image untuk memperbesar. Ganti contoh di `data/documentation.js` saat foto pribadi sudah tersedia.
+
+## Berkas dan pemeriksaan
+
+- `components/world/Stage.jsx`, `look.mjs`, `World.jsx` dan `app/world/immersive.css` mengelola sudut pandang, interaksi dan kendali. `motion.mjs` mengatur gerak objek 12 pose per detik, terpisah dari gerak kamera.
+- `interior.mjs`, `renderer.js`, `projection.mjs` dan `paint.worker.js` memuat `/studio/studio.glb` dan `/studio/vista.glb`, menukar atlas cahaya serta menyediakan tampilan CPU. Tekstur siang `/studio/sun-*.webp` dimuat sesuai kebutuhan. `scripts/studio/` dan README memuat sumber serta perintah Blender. Gunakan poster `/studio/interior.webp` selama pemuatan.
+- `components/world/Arcade.jsx`, `games.mjs` dan `Bits.jsx` dipakai bersama oleh kedua mode. Kamera film di `/media/camera.glb` memakai poster dan 36 sudut cadangan. `components/sections/Documentation.jsx`, `components/motion/` dan `app/observatory.css` mengatur galeri, bidang bintang, serta navigasi.
+- Jalankan `npm ci` jika dependensi belum ada, kemudian `npm run check`. Tes mencakup peralihan atlas dengan resolusi berbeda, cakupan ruangan, arah kamera, pose benda, game, aset dan sumber data. Tampilan ponsel diperiksa di viewport browser 320×568 dan 390×844. FPS, suara dan respons sentuhan pada perangkat fisik masih perlu diukur. Data profil tidak diubah.
+
+## Resume prompt
+
+> Lanjutkan dari HANDOFF.md dan HEAD PR feat/stargazer-studio di syberke/BERKE_PORTOFOLIO. Cek status main dan Vercel dahulu. Jika sudah rilis, jangan deploy ulang tanpa perubahan. Pertahankan 27 interaksi lokal, kamera 360°, 3 game dan galeri atap. Gunakan hanya foto serta fakta yang saya berikan. Jalankan npm run check sebelum merge.
+
+---
+
+## Riwayat sebelum revisi 360°
 
 [PR #12](https://github.com/syberke/BERKE_PORTOFOLIO/pull/12) menghubungkan `feat/living-room` ke `main` dari [65b7d93](https://github.com/syberke/BERKE_PORTOFOLIO/commit/65b7d93ae9764c23bb39007b50fd5f88141cb908). Status merge, SHA produksi dan tautan deployment terakhir dicatat di PR agar bisa diperbarui setelah merge tanpa memicu rilis baru.
 
@@ -36,7 +60,3 @@ Pada branch `fix/studio-navigation`, `components/world/World.jsx` memilih tombol
 ## Transisi poster ke ruangan
 
 Di `app/stage.css`, latar dan gambar 3D kini muncul sebagai satu lapisan di atas poster. Ketika bingkai pertama tersedia, poster tetap menutupi layar selama transisi. Sebelumnya titik interaksi dan layar komputer sempat terlihat melayang di latar kosong. Bayangan lantai ikut memudar bersama ruangan. Posisi dan ukuran poster mengikuti lensa kamera. Uji visual berdampingan pada opasitas 8% dan 100% memperlihatkan monitor dan objek tetap di tempatnya. Perubahan berlaku di Story dan 3D Room. Status merge dan URL rilis terakhir ada di [PR transisi](https://github.com/syberke/BERKE_PORTOFOLIO/pulls?q=is%3Apr+head%3Afix%2Fstudio-crossfade).
-
-## Resume prompt
-
-Baca HANDOFF.md, cek git status dan PR fix/studio-crossfade. Lanjutkan dari main jika PR sudah digabung. Jika masih terbuka, cek branch kerja dan preview Vercel sebelum merge aman. Jalankan npm run check setelah perubahan. Cek tampilan awal / dan /world, perpindahan Story ↔ 3D Room, /studio/studio.glb dan /media/pad.glb di jaisyporto.vercel.app. Pertahankan sumber fakta dari CV dan chat.

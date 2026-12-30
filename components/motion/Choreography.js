@@ -16,6 +16,7 @@ const markers = {
   skills: ".skills",
   lab: "#lab",
   stage: ".lab-stage",
+  gallery: "#documentation",
   journey: "#journey",
   footer: "#contact",
   details: ".details",

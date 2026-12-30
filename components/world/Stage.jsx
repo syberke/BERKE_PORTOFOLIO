@@ -418,7 +418,7 @@ export default function Stage({
         function startSpin() {
           const cur = latest || baseLook;
           clean();
-          if (focusId || station === "room") open.current?.(null);
+          open.current?.(null);
           if (station === "room") {
             station = "desk";
             baseLook = view(station, w, h);
@@ -435,6 +435,7 @@ export default function Stage({
             y: e.clientY,
             at: e.timeStamp,
             id: e.pointerId,
+            marker: e.target.closest("[data-id]")?.dataset.id,
             dx: 0,
             dy: 0,
           };
@@ -472,6 +473,11 @@ export default function Stage({
           parent.classList.remove("handling");
           if (e.type !== "pointerup" || !ctl()) return;
           if (!dragged) {
+            // Capturing on the canvas lets a swipe start on a marker too.
+            if (g.marker) {
+              open.current?.(g.marker);
+              return;
+            }
             if (!engine || travel?.isActive()) return;
             const hit = engine.pick(e.clientX, e.clientY);
             const id = selected(hit) || identify(hit);
@@ -522,8 +528,11 @@ export default function Stage({
         })) {
           parent.addEventListener(n, fn, { signal: abort.signal });
         }
+        pins.current?.addEventListener("pointerdown", begin, {
+          signal: abort.signal,
+        });
         const look = Observer.create({
-          target: parent,
+          target: parent.closest(".room"),
           type: "wheel",
           onChange: (_, dx, dy) =>
             rotate(

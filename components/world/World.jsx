@@ -148,7 +148,7 @@ function ObjectSheet({ id, close }) {
       }}
     >
       <article>
-        <header>
+        <div className="sheet-heading">
           <h2 id="sheet-title">
             {game
               ? "Berke Arcade"
@@ -157,7 +157,7 @@ function ObjectSheet({ id, close }) {
           <button onClick={close} aria-label="Close">
             <X size={20} />
           </button>
-        </header>
+        </div>
         <div className="file-content" data-lenis-prevent>
           {game ? <Arcade /> : <File />}
         </div>
@@ -295,7 +295,12 @@ export default function World() {
     inspect("");
     busy(false);
     setPanel("");
-    controller.current?.focus(id);
+    if (id === "cat") meow();
+    controller.current?.focus(
+      id,
+      false,
+      id === "cat" ? () => act("cat") : null,
+    );
   }
   const leave = useCallback(() => {
     inspect("");
@@ -313,15 +318,16 @@ export default function World() {
   function act(id) {
     controller.current?.act(id);
     if (id in effects) change((prev) => ({ ...prev, [id]: !prev[id] }));
-    if (id === "cat") {
-      hearts();
-      if (!muted.current && sound.current) {
-        sound.current.currentTime = 0;
-        sound.current.play().catch(() => {});
-      }
+    if (id === "cat") hearts();
+  }
+  function meow() {
+    if (!muted.current && sound.current) {
+      sound.current.currentTime = 0;
+      sound.current.play().catch(() => {});
     }
   }
   function choose(id) {
+    if (id === "cat") meow();
     setPanel("");
     if (!id) {
       inspect("");
@@ -380,7 +386,9 @@ export default function World() {
             data-id={o.id}
             aria-label={o.label}
             aria-pressed={toggles[o.id]}
-            onClick={() => choose(o.id)}
+            onClick={(event) => {
+              if (event.detail === 0) choose(o.id);
+            }}
           >
             <i style={{ animationDelay: -i * 0.37 + "s" }} />
             <span>{o.label}</span>
@@ -469,7 +477,13 @@ export default function World() {
               Back
             </button>
             <strong>{item.label}</strong>
-            <button onClick={() => act(inspection)} disabled={!arrived}>
+            <button
+              onClick={() => {
+                if (inspection === "cat") meow();
+                act(inspection);
+              }}
+              disabled={!arrived}
+            >
               {inspection === "cat" ? <Heart /> : <RotateCcw />}
               {replay}
             </button>

@@ -394,3 +394,142 @@ test("The Story camera uses a compact GLB and a 36-view fallback", async () => {
   assert.equal(hero.turns.length, 6);
   disposeModel(scene);
 });
+import { flip, puzzle, shuffle, solved } from "../components/world/games.mjs";
+import {
+  angles,
+  turn,
+  items,
+  stations,
+  approach,
+  view,
+  shortest,
+  compass,
+} from "../components/world/look.mjs";
+import { mountGlass } from "../components/world/interior.mjs";
+
+test("The Pairs deck and all five Lights rounds can be completed", () => {
+  const deck = shuffle();
+  assert.equal(deck.length, 12);
+  for (let i = 0; i < 6; i++)
+    assert.equal(deck.filter((n) => n === i).length, 2);
+  const seen = new Set([solved]);
+  for (let i = 0; i < 5; i++) {
+    const board = puzzle(i);
+    assert.ok(!seen.has(board));
+    seen.add(board);
+    assert.ok(
+      Array.from({ length: 512 }, (_, mask) => mask).some((mask) => {
+        let value = board;
+        for (let k = 0; k < 9; k++) if (mask & (1 << k)) value = flip(value, k);
+        return value === solved;
+      }),
+    );
+  }
+  assert.equal(flip(0, 2), 0b100110);
+});
+test("All 27 interactions can be framed, with full turns and a short path past north", () => {
+  assert.equal(new Set(items.map((o) => o.id)).size, 27);
+  assert.equal(stations.length, 5);
+  for (const [w, h] of [
+    [320, 568],
+    [390, 844],
+    [1440, 900],
+    [844, 390],
+  ]) {
+    const desk = view("desk", w, h),
+      [yaw, pitch] = angles(desk);
+    const round = turn(desk, yaw + Math.PI * 2, pitch);
+    assert.ok(round.every((v, i) => Math.abs(v - desk[i]) < 1e-6));
+    const a = turn(desk, Math.PI - 0.05, 0),
+      b = turn(desk, -Math.PI + 0.05, 0);
+    assert.equal(compass(angles(approach(a, b, 0.5))[0]), 180);
+    assert.ok(Math.abs(shortest(angles(a)[0] - angles(b)[0])) < 0.11);
+    for (const { id, at } of items) {
+      const dest = view(id === "computer" ? "inside" : id, w, h, true);
+      assert.ok(approach(desk, dest, 0.4).every(Number.isFinite));
+      assert.deepEqual(approach(desk, dest, 1), dest);
+      const camera = studioCamera();
+      position(camera, dest, w, h);
+      const [x, y, z] = project(camera, at, w, h);
+      assert.ok(
+        x > 0 && x < w && y > 0 && y < h && z >= 0 && z <= 1,
+        id + " " + [w, h, x, y, z],
+      );
+    }
+  }
+});
+test("Stop motion holds one exposure at 12 fps for the cat and other props", () => {
+  const date = new Date(0),
+    flags = { fan: true, rain: true, deck: true, drapes: true };
+  const events = Object.fromEntries(items.map(({ id }) => [id, 0.3]));
+  const snapshot = (t) => movements(t, events, flags, false, date);
+  assert.deepEqual(snapshot(1.001), snapshot(1.06));
+  assert.notDeepEqual(snapshot(1.001).head, snapshot(1.1).head);
+  for (const { id } of items) {
+    if (id === "computer") continue;
+    assert.notDeepEqual(
+      movements(0.45, { [id]: 0 }, flags, false, date),
+      movements(0.45, {}, flags, false, date),
+      id,
+    );
+  }
+});
+test("Switching atlases in the worker matches a fresh load and the room covers a 360 degree turn", async () => {
+  async function read(name) {
+    const file = readFileSync("public/studio/" + name + ".glb");
+    return (await loader().parseAsync(new Uint8Array(file).buffer, "")).scene;
+  }
+  const scene = await read("studio");
+  scene.add(await read("vista"));
+  mountGlass(scene);
+  async function maps(day) {
+    const tex = {};
+    for (const name of ["shell", "objects", "loft", "vista", "sky", "bay"]) {
+      const path = ["sky", "bay"].includes(name)
+        ? "public/media/" + (day ? "coast" : "rooftop") + ".webp"
+        : "public/studio/" + (day ? "sun-" : "") + name + ".webp";
+      const { data, info } = await sharp(path)
+        .resize(day ? 477 : 363)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      tex[name] = {
+        width: info.width,
+        height: info.height,
+        pixels: new Uint32Array(data.buffer, data.byteOffset, data.length / 4),
+      };
+    }
+    return tex;
+  }
+  const night = await maps(false),
+    day = await maps(true);
+  const parts = surfaceData(scene, night),
+    fresh = surfaceData(scene, day);
+  const camera = studioCamera(),
+    w = 170,
+    h = 112;
+  function raster(parts, pose) {
+    position(camera, pose, w, h);
+    const result = new Uint32Array(w * h);
+    paintStudio(camera, parts, w, h, result, new Float32Array(w * h));
+    return result;
+  }
+  const pose = view("desk", w, h);
+  for (let i = 0; i < 8; i++) {
+    const pixels = raster(parts, turn(pose, (i * Math.PI) / 4, 0));
+    const filled =
+      pixels.reduce((n, c) => n + Number(c !== 0), 0) / pixels.length;
+    assert.ok(filled > 0.992, "yaw " + i + " coverage " + filled);
+  }
+  for (const p of parts) p.tex = day[p.atlas];
+  for (const key of ["sofa", "sky", "desk"]) {
+    const point = view(key, w, h);
+    const a = raster(parts, point),
+      b = raster(fresh, point);
+    assert.ok(
+      a.every((c, i) => c === b[i]),
+      key + " texture alignment",
+    );
+  }
+  disposeModel(scene);
+});

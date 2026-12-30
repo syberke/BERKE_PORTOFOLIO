@@ -68,7 +68,7 @@ export default function Atlas() {
           <Link className="fragment" href="/world" prefetch={false}>
             <div className="print">
               <div className="tile">
-                <Image fill unoptimized src="/studio/studio.webp" alt="" />
+                <Image fill unoptimized src="/studio/interior.webp" alt="" />
                 <Gamepad2 />
               </div>
               <strong>

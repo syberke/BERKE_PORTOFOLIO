@@ -22,6 +22,47 @@ export function lockPage(lock) {
   else scroller?.start();
 }
 
+// The project rail, font metrics and arcade settle after hydration. Keep
+// a direct gallery link aligned until the reader takes over.
+function landOnGallery() {
+  const target = document.getElementById("documentation");
+  if (location.hash !== "#documentation" || !target) return () => {};
+  let frame = 0;
+  const abort = new AbortController();
+  function align() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (location.hash !== "#documentation") return;
+      const top = target.getBoundingClientRect().top;
+      if (Math.abs(top) > 1) {
+        scroller?.resize();
+        moveTo(window.scrollY + top, true);
+      }
+    });
+  }
+  const observer = new ResizeObserver(align);
+  observer.observe(document.body);
+  const timeout = setTimeout(clean, 4200);
+  function clean() {
+    abort.abort();
+    clearTimeout(timeout);
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+  }
+  for (const type of [
+    "keydown",
+    "wheel",
+    "touchstart",
+    "pointerdown",
+    "hashchange",
+  ])
+    window.addEventListener(type, clean, {
+      passive: true,
+      signal: abort.signal,
+    });
+  align();
+  return clean;
+}
 export default function Director() {
   const curtain = useRef(null);
   useLayoutEffect(() => {
@@ -177,7 +218,9 @@ export default function Director() {
         };
       });
     });
+    const releaseAnchor = landOnGallery();
     return () => {
+      releaseAnchor();
       mm.revert();
       context.revert();
     };

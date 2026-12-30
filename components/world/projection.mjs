@@ -115,10 +115,12 @@ export function surfaceData(root, textures) {
       v.fromBufferAttribute(p, i)
         .applyMatrix4(node.matrixWorld)
         .toArray(xyz, i * 3);
-      st[i * 2] = uv.getX(i) * (tex.width - 1);
-      st[i * 2 + 1] =
-        (["sky", "bay"].includes(node.name) ? 1 - uv.getY(i) : uv.getY(i)) *
-        (tex.height - 1);
+      // Keep normalized coordinates. Daylight and evening maps have
+      // different pixel dimensions, and the worker reuses this geometry.
+      st[i * 2] = uv.getX(i);
+      st[i * 2 + 1] = ["sky", "bay"].includes(node.name)
+        ? 1 - uv.getY(i)
+        : uv.getY(i);
     }
     parts.push({
       atlas: node.name.split("__")[0],
@@ -169,8 +171,8 @@ export function paintStudio(
       p[i] = (1 + (m[0] * x + m[4] * y + m[8] * z + m[12]) * d) * w * 0.5;
       p[i + 1] = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) * d) * h * 0.5;
       p[i + 2] = wClip >= 0.04 ? d : -1000 + wClip;
-      p[i + 3] = st[t] * d;
-      p[i + 4] = st[t + 1] * d;
+      p[i + 3] = st[t] * (tw - 1) * d;
+      p[i + 4] = st[t + 1] * (tex.height - 1) * d;
     }
     for (let k = 0; k < index.length; k += 3) {
       const a = index[k] * 5,

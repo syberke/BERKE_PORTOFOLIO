@@ -109,6 +109,9 @@ html:has(.room) {
 .room-pins {
   z-index: 2;
 }
+.room-pins button {
+  touch-action: none;
+}
 .room .room-pins i {
   width: 10px;
   height: 10px;
@@ -319,13 +322,13 @@ html:has(.room) {
   overflow: hidden;
   animation: inspect 0.41s var(--ease);
 }
-.object-sheet header,
-.object-sheet header button {
+.object-sheet .sheet-heading,
+.object-sheet .sheet-heading button {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.object-sheet header {
+.object-sheet .sheet-heading {
   padding: 12px 18px 12px 26px;
   border-bottom: 1px solid #2d203031;
 }
@@ -333,7 +336,7 @@ html:has(.room) {
   font-size: clamp(23px, 3vw, 36px);
   letter-spacing: -0.055em;
 }
-.object-sheet header button {
+.object-sheet .sheet-heading button {
   justify-content: center;
   width: 42px;
   height: 42px;
@@ -512,10 +515,10 @@ html:has(.room) {
   .object-sheet article {
     max-height: 94dvh;
   }
-  .object-sheet header {
+  .object-sheet .sheet-heading {
     padding: 4px 12px;
   }
-  .object-sheet header button {
+  .object-sheet .sheet-heading button {
     height: 34px;
     width: 34px;
   }
