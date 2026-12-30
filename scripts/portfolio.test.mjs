@@ -554,7 +554,7 @@ import {
   motionQuality,
 } from "../components/world/visibility.mjs";
 import { vistaOffsets, vistaUV } from "../components/world/window.mjs";
-import { printPose } from "../components/motion/flight.mjs";
+import { printPose, tunnelPose } from "../components/motion/flight.mjs";
 import { documentation } from "../data/documentation.js";
 import { sky } from "../data/sky.js";
 import { notes } from "../data/notes.js";
@@ -872,4 +872,35 @@ test("Closed curtains hide the whole opening in both renderers, including the to
   ray.set(new Vector3(0, 4, 7), new Vector3(0, 0, 1));
   assert.equal(ray.intersectObjects(scene.children).length, 0);
   disposeModel(scene);
+});
+
+test("each photo passes the foreground in either direction without a visible wrap", () => {
+  const count = documentation.length;
+  for (const [w, h] of [
+    [390, 633],
+    [1366, 510],
+    [580, 240],
+  ]) {
+    const front = new Set();
+    for (let i = 0; i < count; i++) {
+      const pose = (travel) => tunnelPose(i, travel, count, w, h);
+      const forward = [];
+      let last = pose(0);
+      for (let n = 0; n <= count * 20; n++) {
+        const p = pose(n / 20);
+        forward.push(p);
+        assert.ok(p.opacity >= 0 && p.opacity <= 1);
+        assert.ok(p.z < p.perspective);
+        if (Math.abs(p.depth) < 0.16 && p.opacity === 1) front.add(i);
+        if (p.depth - last.depth > 1) {
+          assert.equal(last.opacity, 0);
+          assert.equal(p.opacity, 0);
+        }
+        last = p;
+      }
+      for (let n = count * 20; n >= 0; n--)
+        assert.deepEqual(pose(n / 20), forward[n]);
+    }
+    assert.equal(front.size, count);
+  }
 });
