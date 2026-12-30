@@ -166,3 +166,19 @@ export function approach(a, b, t) {
   direction[6] = a[6] * Math.pow(b[6] / a[6], t);
   return direction;
 }
+
+// The eyepiece has a clear radius of about 0.11 studio units. Reveal the
+// approaching sky through that opening, then expand to cover the corners.
+export function lensRadius(t, w, h) {
+  if (t <= 0.54) return 0;
+  const x = Math.min(1, (t - 0.54) / 0.46);
+  const u = x * x * (3 - 2 * x);
+  const distance = 1.48 + (0.155 - 1.48) * u;
+  const glass = (0.11 * h) / (0.88 * distance);
+  const start = Math.min(1, x * 5);
+  const exit = Math.max(0, (x - 0.46) / 0.54);
+  return (
+    glass * start * start * (3 - 2 * start) +
+    Math.hypot(w, h) * 0.51 * exit ** 3
+  );
+}

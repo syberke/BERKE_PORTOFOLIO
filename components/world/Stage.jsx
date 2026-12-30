@@ -13,6 +13,7 @@ import {
   view,
   approach,
   ocular,
+  lensRadius,
   compass,
   angles,
   selected,
@@ -45,6 +46,7 @@ export default function Stage({
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
       const roomRoot = parent.closest(".room");
+      const portal = roomRoot?.querySelector(".lens-port");
       const hero = story ? document.querySelector(".hero") : null;
       const events = {};
       const flags = { fan: true, deck: false, rain: false, drapes: false };
@@ -57,6 +59,7 @@ export default function Stage({
         lastAmbient = 0,
         settled = true;
       const state = { progress: 0, amount: 0, dx: 0, dy: 0, pan: 0 };
+      let returning = false;
       let station = "desk",
         focusId = "",
         saved = null,
@@ -97,6 +100,15 @@ export default function Stage({
       observer.observe(parent);
       measure();
       function present(pin, width, height, frame) {
+        // Sync the mask to the displayed frame, even when the software
+        // renderer finishes a frame later than the animation timeline.
+        if (portal && !frame.idle) {
+          const r = frame.radius;
+          if (r > 0) {
+            portal.hidden = false;
+            portal.style.clipPath = "circle(" + r + "px at 50% 50%)";
+          } else if (!portal.hidden) portal.hidden = true;
+        }
         if (frame.finish && frame.finish === finishId && endCamera) {
           const cb = endCamera;
           endCamera = null;
@@ -225,17 +237,21 @@ export default function Stage({
         base[3] += state.pan;
         base[1] += state.dy;
         let pose = base;
+        let radius = focusId === "ocular" ? Math.hypot(w, h) : 0;
         if (from) {
-          const t = state.amount;
-          if (focusId === "ocular") {
+          const t = returning ? 1 - state.amount : state.amount;
+          if (focusId === "ocular" || returning) {
+            radius = lensRadius(t, w, h);
+            const origin = returning ? base : from;
+            const glass = returning ? from : base;
             // Line up with the small eyepiece before moving along the barrel.
             const aligned = ocular(1.48, w, h);
             const ramp = t < 0.54 ? t / 0.54 : (t - 0.54) / 0.46;
             const mix = ramp * ramp * (3 - 2 * ramp);
             pose =
               t < 0.54
-                ? approach(from, aligned, mix)
-                : approach(aligned, base, mix);
+                ? approach(origin, aligned, mix)
+                : approach(aligned, glass, mix);
           } else pose = approach(from, stopPose || base, t);
         }
 
@@ -249,7 +265,17 @@ export default function Stage({
           new Date(),
           canvas.dataset.engine === "webgl" ? 30 : 12,
         );
-        engine.render({ pose, w, h, moving, movement, idle, finish, time });
+        engine.render({
+          pose,
+          w,
+          h,
+          moving,
+          movement,
+          idle,
+          finish,
+          time,
+          radius,
+        });
       }
       function render() {
         if (
@@ -415,6 +441,7 @@ export default function Stage({
         let gesture = null;
         const spin = { yaw: 0, pitch: 0 };
         function clean() {
+          returning = false;
           highlight(null);
           spinTween?.kill();
           travel?.kill();
@@ -554,7 +581,9 @@ export default function Stage({
         });
         function fly(id, close = false, done = null) {
           const start = latest || baseLook;
+          const reverse = id === "back" && focusId === "ocular" && !from;
           clean();
+          returning = reverse;
           if (close && !focusId) saved = start.slice();
           if (!close && id !== "back") station = id;
           focusId = close ? id : "";
@@ -574,18 +603,21 @@ export default function Stage({
             amount: 1,
             duration: reduce.matches
               ? 0
-              : id === "ocular"
-                ? 1.82
-                : id === "inside"
-                  ? 1.65
-                  : id === "room" || start[2] > 14
-                    ? 1.24
-                    : close
-                      ? 0.94
-                      : 1.05,
-            ease: id === "ocular" ? "none" : "power2.inOut",
+              : returning
+                ? 1.32
+                : id === "ocular"
+                  ? 1.82
+                  : id === "inside"
+                    ? 1.65
+                    : id === "room" || start[2] > 14
+                      ? 1.24
+                      : close
+                        ? 0.94
+                        : 1.05,
+            ease: id === "ocular" || returning ? "none" : "power2.inOut",
             onUpdate: invalidate,
             onComplete: () => {
+              returning = false;
               from = stopPose = null;
               clearTimeout(timeout);
               dirty = false;

@@ -547,7 +547,7 @@ test("Switching atlases in the worker matches a fresh load and the room covers a
 });
 
 import { Matrix4 } from "three";
-import { ocular } from "../components/world/look.mjs";
+import { ocular, lensRadius } from "../components/world/look.mjs";
 import {
   partitionRoom,
   inView,
@@ -714,4 +714,21 @@ test("Slow WebGL motion scales down gradually and always resolves at full qualit
   assert.equal(step(6000), lowest);
   for (let i = 0; i < 180; i++) step(16);
   assert.equal(step(16), 1);
+});
+
+test("The star field only opens on lens alignment and fills even ultrawide screens", () => {
+  for (const [w, h] of [
+    [320, 568],
+    [844, 390],
+    [2560, 1080],
+  ]) {
+    assert.equal(lensRadius(0.54, w, h), 0);
+    let last = 0;
+    for (let i = 0; i <= 100; i++) {
+      const radius = lensRadius(i / 100, w, h);
+      assert.ok(Number.isFinite(radius) && radius >= last);
+      last = radius;
+    }
+    assert.ok(last > Math.hypot(w, h) / 2);
+  }
 });

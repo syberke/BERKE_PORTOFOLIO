@@ -399,6 +399,7 @@ export default function World() {
       <audio ref={sound} preload="auto" src="/studio/meow.mp3" />
       <Stage onController={onController} pins={pins} open={open} />
       <div className="skyfade" aria-hidden="true" />
+      <div className="lens-port" aria-hidden="true" hidden />
       <div className="room-pins" data-show={markers && !inspection} ref={pins}>
         {items.map((o, i) => (
           <button
