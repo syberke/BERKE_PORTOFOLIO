@@ -1,4 +1,5 @@
 "use client";
+import useReducedMotion from "../motion/useReducedMotion";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -6,12 +7,12 @@ import {
   Gamepad2,
   LayoutGrid,
   Play,
-  Rotate3D,
+  ArrowDownRight,
   Pause,
 } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useReducedMotion } from "framer-motion";
+
 import { Wordmark, Star, Brand } from "./Identity";
 import Magnet from "../motion/Magnet";
 import { moveTo } from "../motion/Director";
@@ -23,11 +24,11 @@ import { hero } from "../../data/media";
 const Reel = dynamic(() => import("./Reel"), { ssr: false });
 const links = [
   ["work", "Work"],
-  ["index", "Project index"],
+  ["skills", "Skills"],
   ["about", "About"],
   ["lab", "Playground"],
   ["documentation", "Gallery"],
-  ["journey", "Journey"],
+  ["journey", "Experience"],
   ["contact", "Contact"],
 ];
 
@@ -52,13 +53,13 @@ function Clock() {
   );
 }
 
-function Header() {
-  const [menu, setMenu] = useState(false);
+function Header({ menu, setMenu }) {
   const items = links.map(([id, name]) => (
     <a
       key={id}
       href={"#" + id}
       onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
         e.preventDefault();
         setMenu(false);
         requestAnimationFrame(() => {
@@ -116,8 +117,8 @@ function Header() {
 }
 
 export default function Hero() {
+  const [menu, setMenu] = useState(false);
   const [reel, setReel] = useState(false);
-  const [status, setStatus] = useState("poster");
   const [pause, setPause] = useState(false);
   const reduce = useReducedMotion();
   return (
@@ -125,9 +126,9 @@ export default function Hero() {
       className="hero"
       id="home"
       aria-label="Introduction"
-      data-paused={pause}
+      data-paused={pause || menu || reel}
     >
-      <Header />
+      <Header menu={menu} setMenu={setMenu} />
       <h1 className="masthead inset">
         <span className="sr">{profile.name}</span>
         <Wordmark />
@@ -135,7 +136,7 @@ export default function Hero() {
       <div className="hero-art hero-origin" aria-hidden="true" />
       <div className="hero-art traveler">
         <div className="sculpture-stage">
-          <Frame hero media={hero} paused={pause || reel} onStatus={setStatus}>
+          <Frame hero media={hero} paused={pause || menu || reel}>
             <ViewerFallback />
           </Frame>
         </div>
@@ -143,14 +144,19 @@ export default function Hero() {
       <div className="occupation">
         <Star />
         <p>
-          <span>Full-stack</span>
-          <span>Developer</span>
+          <span>Full-stack Developer</span>
+          <small>Laravel APIs & React interfaces</small>
         </p>
       </div>
-      <Link className="enter-studio" href="/world" prefetch={false}>
-        <Gamepad2 size={21} />
-        Explore my room <ArrowUpRight size={18} />
-      </Link>
+      <div className="hero-actions">
+        <Link className="enter-studio" href="/world" prefetch={false}>
+          <Gamepad2 size={21} />
+          Explore my room <ArrowUpRight size={18} />
+        </Link>
+        <a href="#work" className="work-link">
+          Selected work <ArrowDownRight size={18} />
+        </a>
+      </div>
       <Magnet
         className="reel-trigger"
         onClick={() => setReel(true)}
@@ -174,32 +180,22 @@ export default function Hero() {
         </span>
       </Magnet>
       <div className="hero-info inset mono">
-        {(status === "turntable" || status === "ready" || hero.video) &&
-        !reduce ? (
-          <button
-            className="rotate"
-            onClick={() => setPause((p) => !p)}
-            title={pause ? "Resume motion" : "Pause motion"}
-            aria-label={pause ? "Resume motion" : "Pause motion"}
-          >
-            {pause ? <Play size={15} /> : <Pause size={15} />}{" "}
-            {pause
-              ? "Resume motion"
-              : hero.video
-                ? "Pause video"
-                : "Drag to rotate"}
-            {!hero.video && !pause && <Rotate3D size={17} />}
-          </button>
-        ) : (
-          <a
-            className="rotate"
-            href={profile.cv}
-            target="_blank"
-            rel="noreferrer"
-          >
+        <div className="hero-extras">
+          <a href={profile.cv} target="_blank" rel="noreferrer">
             View CV <ArrowUpRight size={15} />
           </a>
-        )}
+          {!reduce && (
+            <button
+              className="rotate"
+              onClick={() => setPause((p) => !p)}
+              aria-label={pause ? "Resume motion" : "Pause motion"}
+              title={pause ? "Resume motion" : "Pause motion"}
+            >
+              {pause ? <Play size={16} /> : <Pause size={16} />}
+              <span>{pause ? "Resume motion" : "Pause motion"}</span>
+            </button>
+          )}
+        </div>
         <Clock />
       </div>
       {reel && <Reel onClose={() => setReel(false)} />}

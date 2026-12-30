@@ -1,4 +1,4 @@
-import { frames, focusPose } from "./projection.mjs";
+import { frames, focusPose, heightFactor } from "./framing.mjs";
 import { objects } from "./objects.mjs";
 const tau = Math.PI * 2;
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -9,7 +9,7 @@ export const stations = [
   ["desk", "Desk", [0.58, 3.58, 7.21, 0, 2.82, 0.24, 65]],
   ["sofa", "Sofa", [-0.96, 3.04, 5.146, -6.75, 1.48, 5.96, 73]],
   ["sky", "Window", [-0.52, 3.28, 3.25, -0.3, 3.4, 9.77, 66]],
-  ["cat", "Cat", [1.39, 2.31, 9.43, 3.43, 1.61, 6.19, 55]],
+  ["cat", "Cat", [1.59, 2.24, 9.07, 3.43, 1.61, 6.19, 60]],
   ["records", "Stereo", [1.067, 3.813, 4.99, 6.93, 2.67, 2.37, 70]],
 ];
 export const vistaObjects = [
@@ -91,7 +91,6 @@ export function selected(point) {
     o.at.every((v, i) => Math.abs(point[i] - v) <= o.box[i]),
   )?.id;
 }
-const factor = (a) => clamp(1 / a, 0.5 / 1.58, 1.32 / 1.58);
 const distance = (p) => Math.hypot(p[3] - p[0], p[4] - p[1], p[5] - p[2]);
 export function angles(p) {
   return [
@@ -123,7 +122,7 @@ export function ocular(distance, w, h) {
     end[1] - distance * y,
     end[2] - distance * z,
     ...end,
-    Math.min(distance * 0.88, 1.45) / factor(w / h),
+    Math.min(distance * 0.88, 1.45) / heightFactor(w / h),
   ];
 }
 export function view(id, w, h, close = false) {
@@ -147,7 +146,7 @@ export function view(id, w, h, close = false) {
   );
   pose[6] =
     (2 * distance(pose) * Math.tan((vertical * Math.PI) / 360)) /
-    factor(aspect);
+    heightFactor(aspect);
   return pose;
 }
 export function approach(a, b, t) {
@@ -194,7 +193,7 @@ export function telescopePath(start, t, w, h) {
 }
 export function refit(pose, oldAspect, aspect) {
   const fitted = pose.slice();
-  fitted[6] *= factor(oldAspect) / factor(aspect);
+  fitted[6] *= heightFactor(oldAspect) / heightFactor(aspect);
   return fitted;
 }
 

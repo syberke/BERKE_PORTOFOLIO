@@ -227,7 +227,7 @@ export function connectStory() {
   });
   gsap.from(".catalog", {
     y: 52,
-    opacity: 0.15,
+    opacity: 0.9,
     ease: "none",
     scrollTrigger: {
       trigger: ".catalog",
@@ -288,21 +288,6 @@ export function connectStory() {
       0.5,
     );
   gsap.fromTo(
-    ".portrait img",
-    { scale: 1.18, yPercent: -6 },
-    {
-      scale: 1.05,
-      yPercent: 2,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".portrait",
-        start: "top bottom",
-        end: "bottom top",
-        scrub: true,
-      },
-    },
-  );
-  gsap.fromTo(
     ".type-room",
     { rotateX: 12, scale: 0.91 },
     {
@@ -319,7 +304,7 @@ export function connectStory() {
   );
   const splits = [];
   for (const heading of document.querySelectorAll(
-    ".section-head h2,.index-head h3>span,.portrait-grid h2,.skills h3,#lab h2",
+    ".section-head h2,.portrait-grid h2,.skills h3,#lab h2",
   )) {
     const split = SplitText.create(heading, {
       type: "words,chars",
@@ -329,7 +314,7 @@ export function connectStory() {
     });
     splits.push(split);
     gsap.from(split.chars, {
-      opacity: 0.4,
+      opacity: 0.84,
       yPercent: 72,
       rotateX: -64,
       stagger: 0.042,
@@ -350,7 +335,7 @@ export function connectStory() {
   });
   splits.push(phrase);
   gsap.from(phrase.words, {
-    opacity: 0.19,
+    opacity: 0.72,
     yPercent: 27,
     stagger: 0.12,
     ease: "sine.out",
@@ -365,8 +350,8 @@ export function connectStory() {
     ".skills dl>div,.details>div,.card-name",
   )) {
     gsap.from(el, {
-      x: -23,
-      opacity: 0,
+      x: -10,
+      opacity: 0.84,
       duration: 0.8,
       scrollTrigger: {
         trigger: el,

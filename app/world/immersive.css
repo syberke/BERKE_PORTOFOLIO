@@ -845,3 +845,24 @@ html:has(.room) {
     }
   }
 }
+
+.room .room-head,
+.room .roam-bar {
+  left: max(var(--space), env(safe-area-inset-left));
+  right: max(var(--space), env(safe-area-inset-right));
+}
+.room-pins[inert] button {
+  pointer-events: none;
+}
+.room .room-pins button:focus-visible i {
+  box-shadow:
+    0 0 0 3px #241c32,
+    0 0 0 6px var(--apricot);
+}
+.room .studio-stage.playable,
+.room .room-pins button {
+  touch-action: pinch-zoom;
+}
+.room-intro .sr {
+  font-size: 1rem;
+}

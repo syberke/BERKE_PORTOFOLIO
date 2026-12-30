@@ -203,107 +203,89 @@ body:has(.narrative) {
 #documentation {
   position: relative;
   z-index: 2;
-  padding: 0;
-  background: linear-gradient(172deg, #141425, #25213b 47%, #151428);
   isolation: isolate;
+  padding: 0;
+  background: linear-gradient(#141425, #111123);
   color: #fff1d7;
 }
-.print-strip {
-  display: flex;
-  align-items: center;
-}
-.print-strip img {
-  object-fit: cover;
-}
 .dialog.print-view {
+  --print-top: max(16px, env(safe-area-inset-top));
+  --print-right: max(4vw, env(safe-area-inset-right));
   width: 100%;
   height: 100dvh;
-  background: #16152a;
+  background: transparent;
   overflow: hidden;
+}
+.dialog.print-view::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.print-view .dialog-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #111020;
 }
 .print-stage {
   display: grid;
+  position: relative;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 2.5dvh;
-  padding: max(20px, env(safe-area-inset-top)) 4vw
-    max(18px, env(safe-area-inset-bottom));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2dvh;
+  padding: var(--print-top) var(--print-right)
+    max(14px, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
   height: 100%;
 }
+.print-stage:fullscreen {
+  background: #111020;
+}
+.print-caption {
+  padding-right: 112px;
+}
 .print-caption h3 {
-  font-size: clamp(23px, 2.4vw, 54px);
+  font-size: clamp(21px, 2.4vw, 50px);
   letter-spacing: -0.055em;
+  line-height: 1.15;
 }
 .print-caption p {
   font-size: 13px;
   color: #decfbf;
   margin-top: 4px;
 }
-.print-large {
-  position: relative;
-}
-.print-flight img {
-  object-fit: contain;
-}
-.print-strip {
-  position: relative;
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  max-width: 100%;
-  justify-self: center;
-  scrollbar-width: thin;
-  padding: 6px 3px 10px;
-  gap: 7px;
-}
-.print-strip button {
-  flex: none;
-  position: relative;
-  width: clamp(50px, 4.5vw, 84px);
-  aspect-ratio: 1.25;
-  opacity: 0.55;
-}
-.print-strip button:is([aria-pressed="true"], :hover) {
-  opacity: 1;
-  outline: 2px solid #ffb678;
-  outline-offset: 2px;
-}
-.print-stage:fullscreen {
-  background: #151429;
-  position: relative;
-}
-.print-stage:fullscreen .print-full {
-  right: 4vw;
-}
+.print-view .close,
 .print-full {
   position: absolute;
-  top: max(18px, env(safe-area-inset-top));
-  right: 94px;
-  width: 43px;
-  height: 43px;
+  z-index: 3;
+  top: var(--print-top);
+  right: var(--print-right);
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  color: #ffdfc8;
+  color: #ffefdb;
+  border: 1px solid #ffefdb54;
   border-radius: 50%;
-  border: 1px solid #ffe4c547;
-  z-index: 3;
+  background: transparent;
 }
-.print-full:hover {
+.print-stage:not(:fullscreen) .print-full {
+  right: calc(var(--print-right) + 52px);
+}
+.print-full:hover,
+.print-view .close:hover {
   background: #493e61;
+  color: #fff;
 }
-.print-caption {
-  padding-right: 137px;
-}
+.print-flight,
 .print-large {
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  scroll-snap-type: y mandatory;
-  touch-action: pan-y pinch-zoom;
+  position: relative;
+  grid-area: 2/1;
+  min-width: 0;
+  min-height: 0;
+  overflow-anchor: none;
 }
 .print-flight {
-  position: relative;
   overflow: clip;
   perspective: 950px;
-  margin-bottom: 0;
   pointer-events: none;
 }
 .exposure {
@@ -311,54 +293,103 @@ body:has(.narrative) {
   inset: 0;
   transform-origin: center;
 }
+.print-flight img,
+.print-strip img {
+  object-fit: contain;
+}
+.print-original:not([data-ready]) {
+  opacity: 0;
+}
+.print-large {
+  z-index: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-y pinch-zoom;
+}
 .print-stop {
   height: 100%;
   scroll-snap-align: start;
   pointer-events: none;
-  scroll-snap-stop: normal;
-}
-.print-flight,
-.print-large {
-  grid-area: 2/1;
-  min-width: 0;
-  min-height: 0;
-  overflow-anchor: none;
-}
-.print-large {
-  position: relative;
-  z-index: 1;
-}
-.print-stage {
-  grid-template-columns: minmax(0, 1fr);
 }
 .print-strip {
+  display: flex;
+  align-items: center;
   grid-area: 3/1;
+  position: relative;
+  justify-self: center;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+  scrollbar-width: thin;
+  padding: 7px 6px 10px;
+  gap: 8px;
 }
-.print-view .close {
-  top: max(15px, env(safe-area-inset-top));
+.print-strip button {
+  flex: none;
+  position: relative;
+  width: clamp(58px, 4.5vw, 84px);
+  aspect-ratio: 1.31;
+  opacity: 0.58;
+  cursor: pointer;
 }
-@media (max-width: 650px) {
-  .print-view .close {
-    right: 13px;
-    width: 39px;
-    height: 39px;
+.print-strip button:is([aria-pressed="true"], :hover, :focus-visible) {
+  opacity: 1;
+}
+.print-strip button[aria-pressed="true"] {
+  outline: 2px solid #ffb678;
+  outline-offset: 2px;
+}
+.print-strip button:focus-visible {
+  outline-color: white;
+  outline-offset: 4px;
+}
+@media (max-height: 505px) and (min-aspect-ratio: 3/2) {
+  .dialog.print-view {
+    --print-top: max(8px, env(safe-area-inset-top));
   }
-  .print-full {
-    top: max(15px, env(safe-area-inset-top));
+  .print-stage {
+    grid-template-columns: minmax(0, 1fr) clamp(130px, 25vw, 214px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 3vw;
   }
-}
-@media (max-width: 650px) {
-  .print-full {
-    top: 15px;
-    right: 67px;
-    width: 37px;
-    height: 37px;
+  .print-large,
+  .print-flight {
+    grid-area: 1/1/3;
   }
   .print-caption {
-    padding-right: 96px;
+    grid-area: 1/2;
+    padding: 52px 0 0;
+    align-self: center;
   }
-  .print-caption h3 {
-    font-size: 20px;
+  .print-strip {
+    grid-area: 2/2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .print-original,
+  .print-strip button {
+    transition: opacity 180ms ease-out;
+  }
+  .print-view[open] :is(.print-caption, .print-strip, .close, .print-full),
+  .print-view[open] .dialog-body::before {
+    animation: print-fade 320ms ease-out both;
+  }
+  .print-view[data-leaving]
+    :is(.print-caption, .print-strip, .close, .print-full),
+  .print-view[data-leaving] .dialog-body::before {
+    animation: print-fade-out 300ms ease-in both;
+  }
+}
+@keyframes print-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes print-fade-out {
+  to {
+    opacity: 0;
   }
 }
 .tunnel-runway {
@@ -369,127 +400,89 @@ body:has(.narrative) {
   position: sticky;
   top: 0;
   height: 100svh;
+  height: 100dvh;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   overflow: clip;
   isolation: isolate;
-  background:
-    radial-gradient(
-      ellipse 42% 39% at 50% 49%,
-      #b86c5d87 0,
-      #6c426533 31%,
-      transparent 82%
-    ),
-    radial-gradient(ellipse at 50% 50%, #433964 0, #221d3c 54%, #141425 93%);
-}
-.tunnel-sticky::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: url(/media/grain.svg);
-  opacity: 0.12;
-  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    ellipse at center,
+    #46354a 0,
+    #2b2541 36%,
+    transparent 72%
+  );
 }
 .tunnel-field {
   position: relative;
   min-height: 0;
   perspective-origin: center;
   overflow: clip;
-  container-type: size;
-  mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  touch-action: pan-y pinch-zoom;
+  mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
 }
-.tunnel-depth,
-.tunnel-guide,
 .tunnel-card {
   position: absolute;
-}
-.tunnel-depth {
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, #ffbd8a40, transparent 27%);
-}
-.tunnel-guide {
-  border: 1.4px solid #ffcb96;
   top: 50%;
   left: 50%;
-  width: 130%;
-  height: 144%;
-  border-radius: 36%;
-  opacity: 0;
-}
-.tunnel-card {
-  top: 50%;
-  left: 50%;
-  width: min(25.5cqw, 47cqh);
-  color: #261f31;
+  width: min(26vw, 46svh);
   opacity: 0;
   backface-visibility: hidden;
   touch-action: pan-y pinch-zoom;
-  container-type: inline-size;
+  cursor: zoom-in;
 }
 .tunnel-card[hidden] {
   display: none;
 }
+.tunnel-card[data-projected] .tunnel-paper {
+  opacity: 0;
+}
 .tunnel-paper {
   display: block;
-  border-radius: 2px;
   background: #ffedcf;
-  padding: 2.6% 2.6% 0;
+  padding: 1.75%;
   box-shadow:
-    0 12px 45px #110a2373,
+    0 9px 30px #10091d70,
     0 1px 2px #110b2144;
-  transition:
-    background 0.32s,
-    transform 0.32s var(--ease);
   pointer-events: none;
 }
 .tunnel-picture {
   display: block;
   position: relative;
-  aspect-ratio: 1.43;
   overflow: hidden;
-  background: #755570;
+  background: #51455b;
 }
 .tunnel-picture img {
-  object-fit: cover;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 .tunnel-picture svg {
   position: absolute;
-  right: 6%;
-  bottom: 7%;
+  right: 5%;
+  bottom: 6%;
   color: white;
   opacity: 0;
-  background: #241632a6;
+  background: #241632bf;
   padding: 6px;
   width: 30px;
   height: 30px;
   border-radius: 50%;
 }
-.tunnel-name {
-  display: flex;
-  align-items: center;
-  font-size: clamp(10px, 4.6cqw, 21px);
-  height: 3em;
-  font-weight: 650;
-  padding: 0 0.25em;
-  white-space: nowrap;
+.tunnel-card:focus-visible svg {
+  opacity: 1;
 }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tunnel-paper {
+    transition:
+      background 240ms,
+      transform 300ms var(--ease);
+  }
   .tunnel-card:hover .tunnel-paper {
     transform: scale(1.045);
     background: #fff9ec;
   }
   .tunnel-card:hover svg {
     opacity: 1;
-  }
-}
-@container (aspect-ratio < 1) {
-  .tunnel-card {
-    width: min(41cqw, 37cqh);
-  }
-  .tunnel-name {
-    font-size: clamp(9px, 6.15cqw, 16px);
   }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
@@ -499,26 +492,18 @@ body:has(.narrative) {
     height: auto;
   }
   .tunnel-field {
-    container-type: normal;
     mask-image: none;
+    touch-action: auto;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(40%, 255px), 1fr));
+    align-items: center;
     padding: 8vw var(--gutter);
     gap: 3vw;
-  }
-  .tunnel-depth {
-    display: none;
   }
   .tunnel-card {
     position: relative;
     inset: auto;
     width: 100%;
     opacity: 1;
-  }
-  .tunnel-card .tunnel-paper {
-    transition: none;
-  }
-  .tunnel-card:hover .tunnel-paper {
-    transform: none;
   }
 }

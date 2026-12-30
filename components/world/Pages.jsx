@@ -3,8 +3,8 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import {
   profile,
   skills,
-  current,
-  archive,
+  projectIndex,
+  featured,
   experience,
   certificates,
   awards,
@@ -50,9 +50,9 @@ export function Projects() {
   return (
     <>
       <h3>Selected work</h3>
-      {[...current, ...archive].map((item, i) => (
+      {projectIndex.map((item, i) => (
         <div key={item.id}>
-          {i === current.length && <h3>Project archive</h3>}
+          {i === featured.length && <h3>Project archive</h3>}
           {item.story ? (
             <details open={i === 0}>
               <summary>{item.name}</summary>
@@ -72,7 +72,7 @@ export function Projects() {
         </div>
       ))}
       <Link href="/#work" prefetch={false}>
-        Open Story gallery <ArrowUpRight size={17} />
+        View project previews <ArrowUpRight size={17} />
       </Link>
     </>
   );

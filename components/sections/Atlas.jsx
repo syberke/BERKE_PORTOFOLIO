@@ -77,7 +77,13 @@ export default function Atlas() {
           <a className="fragment" href="#about">
             <div className="print">
               <div className="tile">
-                <Image fill unoptimized src={profilePhoto} alt="" />
+                <Image
+                  fill
+                  sizes="(max-width: 760px) 40vw, 22vw"
+                  fetchPriority="low"
+                  src={profilePhoto}
+                  alt=""
+                />
               </div>
               <strong>
                 About me <ArrowUpRight />
@@ -87,7 +93,13 @@ export default function Atlas() {
           <a className="fragment" href="#work">
             <div className="print">
               <div className="tile">
-                <Image fill unoptimized src={getMedia("kajian").image} alt="" />
+                <Image
+                  fill
+                  sizes="(max-width: 760px) 40vw, 22vw"
+                  fetchPriority="low"
+                  src={getMedia("kajian").image}
+                  alt=""
+                />
                 <b>KajianQu</b>
               </div>
               <strong>

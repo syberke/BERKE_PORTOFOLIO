@@ -1,4 +1,5 @@
 import { Matrix4, Quaternion, Euler, Vector3 } from "three";
+import { curtainMotion } from "./window.mjs";
 
 const tau = Math.PI * 2;
 const clamp = (t) => Math.max(0, Math.min(1, t));
@@ -79,11 +80,31 @@ export function movements(
   const action = hit("projects", 1.12);
 
   const flutter = reduce ? 0 : Math.sin(time * 1.63);
-  const fold = smooth(age("drapes") / 1.24);
-  const gather = flags.drapes ? fold : 1 - fold;
-  // Keep the outside hems pinned. The pleats expand from both ends
-  // and overlap at x=-.25, including when motion is reduced.
-  const spread = 1 + 2.05 * gather;
+  const { position, velocity } = curtainMotion(
+    age("drapes"),
+    flags.drapes,
+    flags.pull,
+  );
+  // Shear relative to the rail instead of rotating the entire panel. The
+  // rings stay on the rod, the bottom trails the pull and folds flatten
+  // slightly as the fabric stretches. The lining follows the same matrix.
+  function curtain(side) {
+    const anchor = side < 0 ? -6.05 : 5.57;
+    const rail = 6.605;
+    const spread = 1 + 1.97 * position;
+    const wave = reduce ? 0 : Math.sin(time * 1.27 + side * 0.7);
+    const lean = -side * 0.016 * velocity + 0.005 * wave;
+    const billow = 0.006 * velocity ** 2 + 0.005 * flutter * side;
+    const depth = 1 - position * (side < 0 ? 0.21 : 0.14);
+    const matrix = new Matrix4().makeScale(spread, 1, depth);
+    matrix.elements[4] = lean;
+    matrix.elements[6] = billow;
+    return matrix.setPosition(
+      anchor * (1 - spread) - rail * lean,
+      0,
+      9.64 * (1 - depth) - rail * billow,
+    );
+  }
   const launch = hit("rocket", 2.5);
   const matrices = {
     scope: tilt(
@@ -94,18 +115,8 @@ export function movements(
         -0.24 * hit("scope", 1.84),
       ],
     ),
-    drapeL: tilt(
-      [-6.05, 6.596, 9.553],
-      [0.008 * flutter, 0, 0.007 * flutter],
-      [0, 0, 0],
-      [spread, 1, 1],
-    ),
-    drapeR: tilt(
-      [5.57, 6.596, 9.553],
-      [-0.008 * flutter, 0, 0.007 * flutter],
-      [0, 0, 0],
-      [spread, 1, 1],
-    ),
+    drapeL: curtain(-1),
+    drapeR: curtain(1),
     rocket: tilt(
       [7.52, 1.6, 6.87],
       [0.15 * sway("rocket", 2.5), launch * 5, 0],

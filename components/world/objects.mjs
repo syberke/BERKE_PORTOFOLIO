@@ -1,4 +1,4 @@
-import { blendFrame, frames } from "./projection.mjs";
+import { blendFrame, frames } from "./framing.mjs";
 
 // World positions are in the same coordinates as studio.glb. The bounds also
 // let clicks on the actual mesh open a stop, even if its marker is hidden.

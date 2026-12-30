@@ -103,8 +103,7 @@ h2 em {
 .section {
   padding-block: clamp(78px, 9.5vw, 212px);
 }
-.mono,
-.curtain div {
+.mono {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: clamp(11px, 0.86vw, 15px);
   font-weight: 400;
@@ -197,36 +196,6 @@ h2 em {
 .text-link:hover {
   color: var(--heat);
 }
-.curtain {
-  position: fixed;
-  z-index: 100;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #101011;
-  visibility: hidden;
-  pointer-events: none;
-}
-.curtain .brand {
-  width: clamp(100px, 12vw, 210px);
-  stroke: currentColor;
-  stroke-width: 0.8px;
-  fill: none;
-  overflow: visible;
-}
-.curtain div {
-  position: absolute;
-  bottom: 7%;
-  left: var(--gutter);
-  right: var(--gutter);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 20px;
-}
-.curtain output {
-  color: var(--heat);
-}
 .hero {
   position: relative;
   isolation: isolate;
@@ -303,6 +272,7 @@ header nav a:hover:after {
   display: none;
 }
 .masthead {
+  font-size: 1rem;
   position: absolute;
   inset: 17% 0 auto;
   height: clamp(205px, 22.6vw, 36.8%);
@@ -450,7 +420,8 @@ header nav a:hover:after {
   margin-right: 1px;
 }
 .clock {
-  color: #aaa;
+  color: var(--paper);
+  min-width: 9ch;
   margin-left: 4px;
 }
 .dialog {
@@ -641,17 +612,6 @@ input {
     font-size: 10px;
     gap: 6px;
   }
-  .hero-info .rotate {
-    position: absolute;
-    bottom: 305%;
-    left: 50%;
-    translate: -50% 0;
-    white-space: nowrap;
-    min-height: 24px;
-  }
-  .hero-info .rotate:not(button) {
-    display: none;
-  }
   .hero-info button.rotate {
     position: static;
     translate: none;
@@ -700,9 +660,6 @@ input {
 @media (max-width: 360px) {
   .location svg {
     display: none;
-  }
-  .hero-info {
-    font-size: 9px;
   }
 }
 @media (max-height: 575px) and (orientation: landscape) {
@@ -767,4 +724,55 @@ input {
       }
     }
   }
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(16px, 2vw, 30px);
+  align-items: center;
+}
+.profile-links a {
+  min-height: 44px;
+}
+.missing-page {
+  min-height: 100svh;
+  padding: max(5vw, 32px) var(--gutter);
+  color: #fff2dc;
+  background:
+    linear-gradient(90deg, #151124ef, #151124aa 50%, #15112444),
+    url(/studio/entrance.webp) center / cover;
+}
+.missing-page > a {
+  display: block;
+  width: fit-content;
+}
+.missing-page > div {
+  margin-top: 20svh;
+}
+.missing-page .mono {
+  font-size: 18px;
+  color: #ff9154;
+}
+.missing-page h1 {
+  font-size: clamp(52px, 10vw, 154px);
+  line-height: 1.1;
+  letter-spacing: -0.08em;
+  margin: 8px 0 20px;
+}
+.missing-page nav,
+.missing-page nav a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.missing-page nav {
+  margin-top: 28px;
+  gap: 26px;
+  font-weight: 700;
+}
+.missing-page nav a {
+  border-bottom: 1px solid currentColor;
 }

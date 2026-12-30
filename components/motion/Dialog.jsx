@@ -1,6 +1,7 @@
 "use client";
+import useReducedMotion from "./useReducedMotion";
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { lockPage } from "./Director";
 
@@ -39,7 +40,9 @@ export default function Dialog({ title, children, onClose, variant = "" }) {
     >
       <motion.div
         className="dialog-body"
-        initial={reduce ? false : { opacity: 0, y: 24 }}
+        initial={
+          reduce || variant === "print-view" ? false : { opacity: 0, y: 24 }
+        }
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
       >

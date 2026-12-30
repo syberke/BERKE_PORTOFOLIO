@@ -1,8 +1,9 @@
 "use client";
+import useReducedMotion from "../motion/useReducedMotion";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { useReducedMotion } from "framer-motion";
+
 import { ArrowRight, Pause, Play } from "lucide-react";
 import Viewer from "../3d/Viewer";
 import { art } from "../../data/media";
@@ -31,6 +32,7 @@ export default function Lab() {
   const [index, setIndex] = useState(5);
   const [warp, setWarp] = useState(1);
   const [tint, setTint] = useState(0);
+  const [visited, setVisited] = useState(false);
   const [inView, setInView] = useState(false);
   const [paused, setPaused] = useState(false);
   const [supported, setSupported] = useState(true);
@@ -42,6 +44,7 @@ export default function Lab() {
     const refresh = () => setInView(showing && !document.hidden);
     const io = new IntersectionObserver(([e]) => {
       showing = e.isIntersecting;
+      if (showing) setVisited(true);
       refresh();
     });
     io.observe(stage.current);
@@ -128,7 +131,7 @@ export default function Lab() {
             {index === 5 && (
               <div className="arcade">
                 <div className="arcade-screen">
-                  <Arcade suspended={!inView} />
+                  {visited && <Arcade suspended={!inView} />}
                 </div>
                 <div className="arcade-trim mono" aria-hidden="true">
                   <i />

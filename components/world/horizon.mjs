@@ -123,13 +123,13 @@ function town(day) {
   }
   return el;
 }
-export function panorama(source, day, low) {
+export function panorama(source, day, low, software = false) {
   const w = low ? 512 : 1024,
     h = Math.round(w * 0.6),
     out = layer(w, h);
   const c = out.getContext("2d", {
     alpha: false,
-    willReadFrequently: Boolean(low),
+    willReadFrequently: software,
   });
   const back = hills(day, false),
     front = hills(day, true),
@@ -147,7 +147,7 @@ export function panorama(source, day, low) {
     const sign = side ? -1 : 1;
     const x = limit((pose[0] + (side ? 3.61 : 0.25)) / 5) * sign,
       y = limit((pose[1] - 3.3) / 4);
-    const tick = Math.floor(time * (low ? 8 : 15));
+    const tick = Math.floor(time * (software ? 8 : 15));
     if (
       last === tick &&
       Math.abs(x - lastX) < 0.017 &&
@@ -230,6 +230,18 @@ export function panorama(source, day, low) {
       c.fillRect(tx, bridge - 5, 66, 3);
       c.fillStyle = day ? "#497898" : "#ffeb9a";
       for (let u = 4; u < 64; u += 10) c.fillRect(tx + u, bridge - 13, 7, 6);
+      // The train and its interrupted reflection share the near parallax
+      // layer. Keep the ripples behind the rooftops and under the bridge.
+      c.fillStyle = day ? "#fff7d84d" : "#ffd5928c";
+      for (let j = 0; j < 7; j++) {
+        const phase = j * 1.61 + time * 2.4 + i;
+        c.fillRect(
+          tx + j * 9 + Math.sin(phase) * 3,
+          bridge + 11 + (j % 3) * 3,
+          6 + 4 * Math.cos(phase),
+          1.4,
+        );
+      }
     }
     c.drawImage(houses, -240 + x * 165, bridge + 12 - y * 24);
     for (let i = 0; i < 5; i++) {

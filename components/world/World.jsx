@@ -189,6 +189,8 @@ function Note({ id, read }) {
   return (
     <aside
       className="artifact-note"
+      tabIndex={0}
+      data-lenis-prevent
       aria-label="Object information"
       aria-live="polite"
     >
@@ -211,10 +213,10 @@ export default function World() {
     sound = useRef(null),
     indicator = useRef(null),
     message = useRef(null),
-    muted = useRef(false),
+    muted = useRef(true),
     loading = useRef(false);
   const [markers, show] = useState(true),
-    [audible, setAudible] = useState(true),
+    [audible, setAudible] = useState(false),
     [reading, read] = useState(""),
     [panel, setPanel] = useState(""),
     [station, locate] = useState("desk"),
@@ -231,6 +233,24 @@ export default function World() {
       rain: false,
       drapes: false,
     });
+  const backButton = useRef(null);
+  const objectsButton = useRef(null);
+  const inspecting = useRef(false);
+  useEffect(() => {
+    if (!inspection && !inspecting.current) return;
+    inspecting.current = !!inspection;
+    // The initiating hotspot or dialog disappears during an inspection.
+    const frame = requestAnimationFrame(() => {
+      if (document.querySelector("dialog[open]")) return;
+      if (inspection) backButton.current?.focus({ preventScroll: true });
+      else if (
+        !document.activeElement?.getClientRects().length ||
+        document.activeElement === document.body
+      )
+        objectsButton.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [inspection]);
   const onController = useCallback((api) => {
     controller.current = api;
   }, []);
@@ -259,6 +279,7 @@ export default function World() {
     { scope: root },
   );
   const tell = (text) =>
+    message.current &&
     contextSafe((text) => {
       message.current.textContent = text;
       gsap.fromTo(
@@ -416,11 +437,16 @@ export default function World() {
       data-rain={toggles.rain}
       data-inspect={inspection}
     >
-      <audio ref={sound} preload="auto" src="/studio/meow.mp3" />
+      <audio ref={sound} preload="none" src="/studio/meow.mp3" />
       <Stage onController={onController} pins={pins} open={open} />
       <div className="lens-port" aria-hidden="true" hidden />
       <div className="skyfade" aria-hidden="true" />
-      <div className="room-pins" data-show={markers && !inspection} ref={pins}>
+      <div
+        className="room-pins"
+        inert={!markers || !!inspection || !!panel || zoom}
+        data-show={markers && !inspection}
+        ref={pins}
+      >
         {items.map((o, i) => (
           <button
             key={o.id}
@@ -438,10 +464,11 @@ export default function World() {
       {Array.from({ length: 5 }, (_, i) => (
         <Heart key={i} className="cat-heart" size={21} fill="currentColor" />
       ))}
-      <div className="room-head">
+      <div className="room-head" role="group" aria-label="Studio controls">
         <div className="room-intro">
           <Brand />
-          <strong>Berke’s studio</strong>
+          <h1 className="sr">Berke’s studio</h1>
+          <strong aria-hidden="true">Berke’s studio</strong>
         </div>
         <div className="room-tools">
           <button
@@ -502,7 +529,7 @@ export default function World() {
       </div>
       {item && arrived && <Note id={item.id} key={item.id} read={read} />}
       <div className="roam-bar">
-        <div className="look-hint">
+        <div className="look-hint" aria-hidden="true">
           <span>
             <Compass />
             <b className="bearing">000°</b>
@@ -513,7 +540,7 @@ export default function World() {
         </div>
         {item ? (
           <div className="inspect-bar">
-            <button onClick={leave} aria-label="Leave close-up">
+            <button ref={backButton} onClick={leave} aria-label="Back to room">
               <ArrowLeft />
               Back
             </button>
@@ -585,7 +612,7 @@ export default function World() {
             })}
           </nav>
         )}
-        <div className="quick-actions">
+        <div className="quick-actions" role="group" aria-label="Quick actions">
           {station === "sky" && !item ? (
             <button
               className="space-link"
@@ -609,7 +636,7 @@ export default function World() {
             <Gamepad2 />
             Games
           </button>
-          <button onClick={() => setPanel("index")}>
+          <button ref={objectsButton} onClick={() => setPanel("index")}>
             <List />
             Objects
           </button>

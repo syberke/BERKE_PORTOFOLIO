@@ -76,6 +76,7 @@ export function glazing(name, x, y, z, width, height) {
   const rear = name === "sky";
   geometry.rotateY(rear ? Math.PI : 0);
   geometry.translate(x, y, z);
+  geometry.computeBoundingBox();
   const pane = new Mesh(geometry, new MeshBasicMaterial());
   pane.name = name;
   pane.userData.glass = geometry.attributes.uv.array.slice();
@@ -102,14 +103,22 @@ export function mountGlass(scene) {
   scene.add(glazing("bay", -3.61, 3.8, -1.367, 3.78, 4.26));
 }
 export function attachMaps(scene, maps) {
+  const materials = new Map();
+  const replaced = new Set();
   scene.traverse((node) => {
     if (!node.isMesh) return;
-    node.material.dispose();
-    node.material = new MeshBasicMaterial({
-      map: maps[node.name.split("__")[0]],
-      side: DoubleSide,
-    });
+    const map = maps[node.name.split("__")[0]];
+    if (node.material.isMeshBasicMaterial && node.material.map) {
+      // A daylight switch keeps the same shader, UVs and material slots.
+      node.material.map = map;
+      return;
+    }
+    replaced.add(node.material);
+    if (!materials.has(map))
+      materials.set(map, new MeshBasicMaterial({ map, side: DoubleSide }));
+    node.material = materials.get(map);
   });
+  for (const material of replaced) material.dispose();
 }
 export async function loadRoom(signal, full) {
   const scene = new Scene();
@@ -128,7 +137,7 @@ export async function loadRoom(signal, full) {
   ) {
     disposeModel(scene);
     if (light.status === "fulfilled")
-      for (const t of Object.values(light.value)) t.dispose();
+      for (const t of new Set(Object.values(light.value))) t.dispose();
     throw Error("Unable to open the studio");
   }
   if (full) {

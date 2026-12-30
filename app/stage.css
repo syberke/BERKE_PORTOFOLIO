@@ -4,12 +4,12 @@
   overflow: hidden;
   isolation: isolate;
   background: #131021 url(/studio/studio.webp) center/cover no-repeat;
-  --amber-x: 25%;
-  --amber-y: 48%;
-  --display-x: 50%;
-  --display-y: 50%;
-  --cloud-x: 19%;
-  --cloud-y: 30%;
+  --amber-x: 25vw;
+  --amber-y: 48svh;
+  --display-x: 50vw;
+  --display-y: 50svh;
+  --cloud-x: 19vw;
+  --cloud-y: 30svh;
 }
 .studio-stage.narrative {
   position: fixed;
@@ -65,34 +65,30 @@
 .rain-glass {
   position: absolute;
   pointer-events: none;
-  translate: -50% -50%;
+  inset: 0 auto auto 0;
   mix-blend-mode: screen;
 }
 .lamp-light {
-  left: var(--amber-x);
-  top: var(--amber-y);
+  translate: calc(var(--amber-x) - 50%) calc(var(--amber-y) - 50%);
   width: max(38vw, 430px);
   aspect-ratio: 1;
   background: radial-gradient(#ff93556b, #fb5f2621 30%, transparent 65%);
 }
 .screen-light {
-  left: var(--display-x);
-  top: var(--display-y);
+  translate: calc(var(--display-x) - 50%) calc(var(--display-y) - 50%);
   width: max(39vw, 470px);
   aspect-ratio: 1.25;
   background: radial-gradient(#56eaff39, transparent 62%);
   animation: phosphor 4s ease-in-out infinite alternate;
 }
 .window-light {
-  left: var(--cloud-x);
-  top: var(--cloud-y);
+  translate: calc(var(--cloud-x) - 50%) calc(var(--cloud-y) - 50%);
   width: max(46vw, 545px);
   aspect-ratio: 1;
   background: radial-gradient(#ffd7c044, transparent 65%);
 }
 .rain-glass {
-  left: var(--cloud-x);
-  top: var(--cloud-y);
+  translate: calc(var(--cloud-x) - 50%) calc(var(--cloud-y) - 50%);
   width: min(36vw, 60vh);
   height: 56%;
   display: none;
@@ -191,15 +187,15 @@ body:has(.hero[data-paused="true"]) .narrative * {
 .hero {
   background:
     radial-gradient(
-      ellipse 82% 74% at 0 26%,
+      ellipse 79% 71% at 0 26%,
       #110c23ed,
-      #110c2399 45%,
+      #110c23a8 52%,
       transparent 95%
     ),
     linear-gradient(
       #0e0b21a6,
       transparent 28%,
-      transparent 60%,
+      #0d0b1938 60%,
       var(--studio-join) 98%
     );
 }
@@ -208,8 +204,8 @@ body:has(.hero[data-paused="true"]) .narrative * {
   mask-image: linear-gradient(black 64%, transparent 98%);
 }
 .masthead {
-  width: min(49vw, 93svh);
-  height: min(12.4vw, 23svh);
+  width: min(48vw, 93svh);
+  height: min(11.6vw, 22svh);
   inset: 26% auto auto var(--gutter);
   margin: 0;
 }
@@ -227,16 +223,67 @@ body:has(.hero[data-paused="true"]) .narrative * {
   font-size: clamp(28px, min(3.8vw, 6.3svh), 87px);
   line-height: 1.02;
 }
+.occupation small {
+  display: block;
+  font-size: clamp(15px, 0.45em, 30px);
+  font-weight: 550;
+  letter-spacing: -0.028em;
+  color: #ffe2ce;
+  margin-top: 0.55em;
+  line-height: 1.2;
+}
 .occupation .asterisk {
   margin: 0.15em 0 0;
 }
-.enter-studio {
+.hero-actions {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
   position: absolute;
   left: var(--gutter);
   top: calc(26% + min(12.4vw, 23svh) + min(8vw, 13svh) + 7.8svh);
+  gap: clamp(20px, 2.2vw, 42px);
+}
+.enter-studio,
+.work-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  font-size: clamp(15px, 1.18vw, 20px);
+  letter-spacing: -0.03em;
+  font-weight: 750;
+}
+.work-link {
+  position: relative;
+  color: var(--paper);
+}
+.work-link::after {
+  content: "";
+  height: 1px;
+  background: currentColor;
+  position: absolute;
+  inset: auto 0 13%;
+  opacity: 0.65;
+}
+.work-link svg {
+  color: var(--heat);
+  transition: transform 0.28s var(--ease);
+}
+.work-link:hover svg {
+  transform: translate(2px, 2px);
+}
+.hero-extras {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+.hero-extras a,
+.hero-info button.rotate {
+  min-height: 44px;
+  color: var(--paper);
+}
+.enter-studio {
   background: var(--heat);
   color: #160e1b;
   border-radius: 40px;
@@ -281,9 +328,9 @@ body:has(.hero[data-paused="true"]) .narrative * {
   }
   .occupation {
     top: calc(26% + 16vw + 3.6svh);
-    font-size: 4.8vw;
+    font-size: 4vw;
   }
-  .enter-studio {
+  .hero-actions {
     top: calc(26% + 26vw + 8svh);
   }
   .hero-art {
@@ -292,20 +339,27 @@ body:has(.hero[data-paused="true"]) .narrative * {
     top: 75%;
   }
 }
+@media (min-width: 760px) and (orientation: portrait) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+}
 @media (max-width: 759px) and (orientation: portrait) {
   .hero {
     background: linear-gradient(
       #100b21dc,
       #100b2170 26%,
       transparent 42%,
-      #100d1faa 69%,
+      #100d1fd9 69%,
       var(--studio-join) 98%
     );
   }
   .masthead {
     width: calc(100% - 2 * var(--gutter));
     height: min(23vw, 16svh);
-    top: max(92px, 15%);
+    top: max(calc(94px + env(safe-area-inset-top)), 15%);
     left: var(--gutter);
   }
   .hero-art {
@@ -314,13 +368,22 @@ body:has(.hero[data-paused="true"]) .narrative * {
     left: 80%;
   }
   .occupation {
-    font-size: clamp(27px, min(8.5vw, 4.9svh), 46px);
+    font-size: clamp(20px, min(6.45vw, 4.1svh), 40px);
     top: auto;
-    bottom: calc(15% + 55px);
+    bottom: calc(max(13%, 62px + env(safe-area-inset-bottom)) + 113px);
+  }
+  .hero-actions {
+    top: auto;
+    bottom: max(13%, calc(62px + env(safe-area-inset-bottom)));
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .work-link {
+    font-size: 14px;
+    min-height: 44px;
   }
   .enter-studio {
-    top: auto;
-    bottom: 13%;
     padding: 12px 16px;
     gap: 8px;
     font-size: 13px;
@@ -339,13 +402,25 @@ body:has(.hero[data-paused="true"]) .narrative * {
     width: 44vw;
     height: 21%;
   }
+  .occupation small {
+    font-size: 13px;
+    margin-top: 0.35em;
+  }
   .occupation {
     font-size: clamp(18px, 6svh, 29px);
     top: 49%;
   }
+  .hero-actions {
+    top: 66%;
+    gap: 18px;
+  }
+  .enter-studio,
+  .work-link {
+    font-size: 13px;
+    min-height: 40px;
+  }
   .enter-studio {
-    top: 68%;
-    font-size: 12px;
+    font-size: 13px;
     padding: 8px 14px;
   }
   .hero-art {
@@ -473,7 +548,7 @@ body:has(.hero[data-paused="true"]) .narrative * {
 }
 @media (max-aspect-ratio: 1) {
   .studio-stage.narrative {
-    background-image: url(/studio/studio.webp);
+    background-image: url(/studio/interior.webp);
   }
 }
 /* Match the Blender poster's lens and optical center to frames.room.
@@ -514,11 +589,11 @@ body:has(.hero[data-paused="true"]) .narrative * {
   pointer-events: none;
 }
 .floor-glow {
-  top: var(--light-y);
-  left: var(--light-x);
+  inset: 0 auto auto 0;
   width: calc(475px * var(--unit));
   aspect-ratio: 1;
-  translate: -50% -50%;
+  translate: calc(var(--light-x, -9999px) - 50%)
+    calc(var(--light-y, -9999px) - 50%);
   background: radial-gradient(#ffb24d8c, #ff73262b 31%, transparent 66%);
   mix-blend-mode: screen;
 }
@@ -530,8 +605,8 @@ body:has(.hero[data-paused="true"]) .narrative * {
   box-shadow: inset 8vw 0 16vw #0b092459;
 }
 .steam {
-  top: var(--steam-y);
-  left: var(--steam-x);
+  inset: 0 auto auto 0;
+  translate: var(--steam-x, -9999px) var(--steam-y, -9999px);
   scale: var(--unit);
 }
 .steam i {
@@ -571,13 +646,66 @@ body:has(.hero[data-paused="true"]) .narrative * {
 .crt-boot {
   position: absolute;
   inset: 0;
+  opacity: var(--boot, 0);
+}
+.crt-screen[data-boot] .crt-boot {
   background:
     linear-gradient(0deg, #251c3750, transparent),
     url(/media/coast.webp) center/cover;
-  opacity: var(--boot, 0);
 }
 @media (prefers-reduced-motion: reduce) {
   .steam {
+    display: none;
+  }
+}
+
+.hero header {
+  top: env(safe-area-inset-top);
+}
+.hero-info {
+  bottom: env(safe-area-inset-bottom);
+  font-size: clamp(11px, 0.94vw, 15px);
+}
+.hero-info .rotate {
+  color: var(--paper);
+}
+.hero-info,
+.work-link {
+  text-shadow:
+    0 1px 3px #100c21,
+    0 0 9px #080612;
+}
+.hero-info a:hover,
+.hero-info button:hover {
+  color: #fff;
+}
+@media (orientation: landscape) {
+  body:has(.narrative) {
+    --gutter: max(4.4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (max-width: 759px) {
+  .hero-info .rotate span {
+    display: none;
+  }
+  .hero-extras {
+    gap: 12px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .hero header {
+    height: 64px;
+  }
+  .hero-info {
+    height: 46px;
+    font-size: 11px;
+  }
+  .hero .occupation {
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-info button.rotate {
     display: none;
   }
 }

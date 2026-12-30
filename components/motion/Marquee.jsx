@@ -1,16 +1,16 @@
 "use client";
+import useReducedMotion from "./useReducedMotion";
 import { useEffect, useRef } from "react";
 import {
   motion,
   useScroll,
+  wrap,
   useVelocity,
   useTransform,
   useSpring,
   useMotionValue,
   useAnimationFrame,
-  useReducedMotion,
 } from "framer-motion";
-import { wrap } from "motion";
 import gsap from "gsap";
 import { Observer } from "gsap/Observer";
 import { Star } from "../sections/Identity";

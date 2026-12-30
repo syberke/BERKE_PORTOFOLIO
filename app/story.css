@@ -173,6 +173,12 @@
   height: 100%;
   object-fit: cover;
 }
+/* Reserve scroll distance before hydration for links below the fold. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  #atlas {
+    min-height: 195svh;
+  }
+}
 .story-live #atlas {
   height: 195svh;
 }

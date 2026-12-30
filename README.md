@@ -27,7 +27,7 @@ npm start
 | `app/` | App Router layout, metadata, local Manrope font, section composition and responsive CSS |
 | `components/3d/` | Meshopt loader, WebGL scene, GLSL, effects, render fallbacks and shader lab |
 | `components/world/` | Studio camera, scene, 27 objects, Berke OS, Arcade and software renderer |
-| `components/motion/` | Intro, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
+| `components/motion/` | Chapter links, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
 | `components/sections/` | Hero, media slots, reel, gallery, profile, credentials, lab and contact |
 | `data/portfolio.js` | Verified profile, skills, project details, training, awards and certificate IDs |
 | `data/documentation.js` | Replaceable studio prints, captions and alt text |
@@ -73,7 +73,7 @@ The release uses the web-specific React Spring package and the maintained React 
 
 [GSAP installation](https://gsap.com/docs/v3/Installation/) and [GSAP Standard License](https://gsap.com/community/standard-license/) cover the npm distribution and commercial portfolio use. Version 3.15 includes the former premium plugins. Keep the license terms in view when repackaging for other products.
 
-The intro uses DrawSVG, CustomEase and SplitText. ScrollTrigger, Observer, Flip, Draggable and InertiaPlugin handle navigation and filtering. The Orbit experiment uses MorphSVG, MotionPath, CustomWiggle, CustomBounce and SlowMo from EasePack. React effects revert GSAP contexts and dispose scene resources.
+The hero is visible on the initial render. ScrollTrigger, Observer, Draggable and InertiaPlugin handle chapter navigation and dragging. Story activates the room renderer on intent. The standalone room starts it as soon as it opens. The Orbit experiment uses MorphSVG, MotionPath, CustomWiggle, CustomBounce and SlowMo from EasePack. React effects revert GSAP contexts and dispose scene resources.
 
 ## Asset workflow references
 
@@ -115,9 +115,15 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 
 Story uses Lenis, ScrollTrigger and a measured camera path. The room has no page scroll. A GSAP Observer handles wheel input, pointer capture handles touch and mouse gestures, and GSAP animates the lens between poses. MotionPath animates the hearts, MorphSVG changes the marker switch and Anime.js animates the object index. The camera interpolates independently of animated props. The worker uses 12 exposures per second and WebGL uses up to 30 for the props. Static geometry is grouped into spatial cells so the camera can skip geometry outside its frustum. The windows respond to the viewpoint. WebGL scales the drawing buffer down during sustained slow movement and restores detail at rest. Both modes respect reduced motion.
 
-[Documentation](https://jaisyporto.vercel.app/#documentation) opens on a scroll-driven 3D tunnel of 20 studio renders and illustrations. Select a flying print to open the viewer, then swipe, scroll, or choose a thumbnail. With reduced motion the same prints appear in a static grid. Change the sources, titles, labels and alt text in `data/documentation.js`. The photo wall and the telescope’s Photos control link to the same gallery.
+[Documentation](https://jaisyporto.vercel.app/#documentation) opens on a scroll-driven 3D tunnel of 20 studio renders and illustrations. Select a flying print to open the viewer, then swipe, scroll, or choose a thumbnail. With reduced motion the same prints appear in a static grid. To move between layers indefinitely, swipe horizontally. Left, Right, Home and End change the focused print. Escape returns to its source without changing the vertical position. Change the sources, pixel dimensions, titles and alt text in `data/documentation.js`. The photo wall and the telescope’s Photos control link to the same gallery.
 
 The orbital viewer uses perspective, compressed distances and illustrative speeds. Its texture files only load inside the telescope. Edit the bodies in `components/world/astronomy.mjs` and constellations in `data/sky.js`. Pencil stories and sources live in `data/objectStories.mjs`, with original paths in `components/world/ink.mjs`. Use `node scripts/studio/prints.mjs` to regenerate the 16 room close-ups and `node scripts/studio/planets.mjs` for the nine spherical texture files. These generated WebPs are checked in.
+
+## Publishing and verification
+
+The featured order is in `data/portfolio.js`. Add screen regions to `data/media.js` only when an original project screen is present. Supply verified roles separately from screen descriptions. Regenerate the social card with `node scripts/share.mjs` after changing the room or wordmark. Check the canonical domain in `data/site.js` before changing hosts. The preview build requests no indexing.
+
+Test direct links to `/#work` and `/#documentation` on a fresh load. Check OS focus after opening, minimizing and closing a window. Try reversing a curtain while it moves, toggling reduced motion with a gallery print open and reloading without WebGL. The regression suite checks image dimensions, role and project data, gallery layout, scene geometry and sharing metadata.
 
 ## Studio assets
 

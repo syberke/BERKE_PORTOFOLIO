@@ -17,38 +17,44 @@ export const current = [
     role: "Backend developer",
     year: "2025",
     intro:
-      "Students submit Qur’an recitations from memory and revisit earlier passages during revision.",
+      "Students need to practice new Qur’an passages without losing track of earlier ones.",
     story:
-      "I built the backend for memorization submissions, tracked revision (murojaah) and handled updates to Islamic learning content for this group project.",
+      "On our team, I built the backend for recitation submissions and revision tracking (murojaah). I also handled updates to the learning material.",
     tools: [],
     link: "",
   },
   {
     id: "mizan",
     name: "Mizan",
-    field: "",
+    field: "Mobile wallet interface",
     role: "",
     year: "",
-    intro: "",
-    story: "",
+    // Only the screen is documented. No role or implementation is implied.
+    intro:
+      "A wallet home screen for sending money and reviewing monthly spending.",
+    story:
+      "Frequent recipients sit directly below the transfer button. Further down, the monthly summary pairs money in with money out.",
     tools: [],
     link: "",
   },
   {
     id: "ptc",
     name: "PTC Engage",
-    field: "",
+    field: "Event dashboard",
     role: "",
     year: "",
-    intro: "",
-    story: "",
-    tools: [],
+    // The public README describes the demo and stack, not individual credits.
+    intro: "How many people registered, and how many checked in?",
+    story:
+      "The dashboard puts registration trends, attendance and seat use side by side. It uses demo data stored in the browser with IndexedDB.",
+    tools: ["React", "JavaScript", "IndexedDB"],
+    source: "https://github.com/syberke/html-engage",
     link: "",
   },
   {
     id: "umkm",
     name: "UMKM",
-    field: "",
+    field: "Project artwork",
     role: "",
     year: "",
     intro: "",
@@ -64,10 +70,9 @@ export const archive = [
     field: "Sanbercode × Paradaya",
     year: "2025",
     role: "Full-stack developer",
-    intro:
-      "For my bootcamp capstone, I built an online store from sign-in to payment.",
+    intro: "My bootcamp capstone takes a shopper from sign-in to payment.",
     story:
-      "I implemented authentication and product management, connected Vue.js to Laravel and integrated Midtrans for checkout.",
+      "I connected a Vue.js storefront to Laravel, built authentication and product management, and integrated Midtrans at checkout.",
     tools: ["Laravel", "Vue.js", "Midtrans"],
   },
   {
@@ -80,6 +85,7 @@ export const archive = [
     story:
       "I organized the project showcase, built the pages with Next.js and Tailwind CSS, and deployed the site on Vercel.",
     tools: ["Next.js", "Tailwind CSS", "Vercel"],
+    source: "https://github.com/syberke/BERKE_PORTOFOLIO",
   },
   {
     id: "sesama",
@@ -151,6 +157,21 @@ export const archive = [
       "I built the responsive frontend and laid out the input and output views.",
     tools: [],
   },
+];
+
+// Curate independently of the Current filter. Keep title-only work in the index.
+const projects = [...current, ...archive];
+const selection = ["kajian", "ptc", "store", "mizan"];
+export const featured = selection.map((id) => {
+  const project = projects.find((p) => p.id === id);
+  return {
+    ...project,
+    shortName: id === "store" ? "E-commerce" : project.name,
+  };
+});
+export const projectIndex = [
+  ...featured,
+  ...projects.filter((p) => !selection.includes(p.id)),
 ];
 
 export const skills = [

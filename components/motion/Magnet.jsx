@@ -1,5 +1,6 @@
 "use client";
-import { motion, useSpring, useReducedMotion } from "framer-motion";
+import useReducedMotion from "./useReducedMotion";
+import { motion, useSpring } from "framer-motion";
 
 export default function Magnet({ href = undefined, children, ...props }) {
   const x = useSpring(0, { stiffness: 210, damping: 17 });

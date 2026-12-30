@@ -63,3 +63,9 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
+.art[tabindex="0"] {
+  cursor: grab;
+}
+.art[tabindex="0"]:active {
+  cursor: grabbing;
+}

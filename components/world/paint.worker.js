@@ -21,7 +21,7 @@ self.onmessage = ({ data }) => {
     return;
   }
   const { camera, width, height, movement, cutaway } = data;
-  const pixels = new Uint32Array(width * height);
+  const pixels = new Uint32Array(data.buffer ?? width * height);
   const pose = [
     width,
     height,

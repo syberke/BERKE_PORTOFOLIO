@@ -1,3 +1,21 @@
+// A critically damped draw cord. Carry both position and velocity through
+// a second pull, even if the previous gesture hasn't finished yet.
+export function curtainMotion(age, closed, start = null) {
+  const target = Number(!!closed);
+  if (!Number.isFinite(age) || age >= 1.8)
+    return { position: target, velocity: 0 };
+  const t = Math.max(0, age);
+  const delta = (start?.position ?? 1 - target) - target;
+  const speed = start?.velocity ?? 0;
+  const rate = 6.25;
+  const k = speed + rate * delta;
+  const decay = Math.exp(-rate * t);
+  return {
+    position: target + (delta + k * t) * decay,
+    velocity: (speed - rate * k * t) * decay,
+  };
+}
+
 // Move the nearer shoreline faster than the hills. Leave a small overscan
 // margin at the edges of the animated panorama.
 export function vistaOffsets(pose, rear, time) {
