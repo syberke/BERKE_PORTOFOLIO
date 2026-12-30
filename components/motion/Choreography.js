@@ -204,16 +204,17 @@ export function connectStory() {
       scrub: 0.5,
     },
   });
-  gsap.to(".hero .occupation", {
-    xPercent: -32,
-    opacity: 0,
-    scrollTrigger: {
-      trigger: "#home",
-      start: "top top",
-      end: "45% top",
-      scrub: true,
-    },
-  });
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: "#home",
+        start: "top top",
+        end: "45% top",
+        scrub: true,
+      },
+    })
+    .to(".hero .occupation", { xPercent: -32, opacity: 0 }, 0)
+    .to(".hero-info .location", { autoAlpha: 0 }, 0);
   gsap.to(".reel-trigger span", {
     scale: 0.4,
     opacity: 0,

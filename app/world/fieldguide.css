@@ -146,7 +146,6 @@
 .notebook-head,
 .notebook-foot,
 .notebook-head span,
-.notebook-foot span,
 .notebook-foot div {
   display: flex;
   align-items: center;
@@ -171,9 +170,7 @@
   border: 1px solid #48394a66;
 }
 .notebook-foot div {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  flex-shrink: 0;
 }
 .notebook-foot button[aria-pressed="true"],
 .notebook-head button:hover,
@@ -212,11 +209,6 @@
   align-self: end;
   height: clamp(110px, 16dvh, 190px);
   margin-inline: auto;
-}
-.ink-script span {
-  color: #913a22;
-  letter-spacing: 0.1em;
-  font: 600 13px/1 monospace;
 }
 .ink-script p {
   margin: 8px auto 0;
@@ -305,7 +297,7 @@
     font-size: 11px;
     padding: 0 7px;
   }
-  .notebook-foot svg,
+  .notebook-foot a svg,
   .os-top time {
     display: none;
   }
@@ -367,9 +359,6 @@
     font-size: 16px;
     max-width: 65ch;
     margin-top: 3px;
-  }
-  .ink-script span {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

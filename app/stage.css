@@ -183,25 +183,29 @@ body:has(.narrative) {
 body:has(.hero[data-paused="true"]) .narrative * {
   animation-play-state: paused;
 }
+/* Both edges share the same tint over the fixed studio, even without motion. */
+.hero,
+.atlas-screen {
+  --studio-join: #1414259c;
+}
 .hero {
   background:
-    linear-gradient(
-      90deg,
-      #0d0a1cee 0%,
-      #110b20a8 33%,
-      #0c091654 55%,
-      transparent 76%
+    radial-gradient(
+      ellipse 82% 74% at 0 26%,
+      #110c23ed,
+      #110c2399 45%,
+      transparent 95%
     ),
     linear-gradient(
-      180deg,
-      #0b091ace,
-      transparent 23%,
-      transparent 62%,
-      #0d0a1bec 100%
+      #0e0b21a6,
+      transparent 28%,
+      transparent 60%,
+      var(--studio-join) 98%
     );
 }
-.hero:after {
-  display: none;
+.hero:before {
+  opacity: 0.075;
+  mask-image: linear-gradient(black 64%, transparent 98%);
 }
 .masthead {
   width: min(49vw, 93svh);
@@ -257,11 +261,8 @@ body:has(.hero[data-paused="true"]) .narrative * {
 .enter-studio:hover svg:last-child {
   transform: translate(2px, -2px);
 }
-#atlas {
-  background: transparent;
-}
 .atlas-screen {
-  background: radial-gradient(ellipse at 50% 52%, #1b18347a, #100f1ee3 80%);
+  background: linear-gradient(var(--studio-join) 2%, #211f3bdd 49%, var(--ink));
 }
 #work {
   background: linear-gradient(#110e1ecd, #100f1cf2 63%, #11101bee);
@@ -295,11 +296,10 @@ body:has(.hero[data-paused="true"]) .narrative * {
   .hero {
     background: linear-gradient(
       #100b21dc,
-      #100b2178 26%,
-      transparent 40%,
-      transparent 53%,
-      #100d1fa6 67%,
-      #0f0a18ec 100%
+      #100b2170 26%,
+      transparent 42%,
+      #100d1faa 69%,
+      var(--studio-join) 98%
     );
   }
   .masthead {

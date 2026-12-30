@@ -117,9 +117,8 @@ function Index({ choose, close }) {
           </button>
         </div>
         <div className="desk-list">
-          {items.map((obj, i) => (
+          {items.map((obj) => (
             <button key={obj.id} onClick={() => choose(obj.id)}>
-              <small>{String(i + 1).padStart(2, "0")}</small>
               {stories[obj.id].title}
               {stories[obj.id].title !== obj.label &&
               [

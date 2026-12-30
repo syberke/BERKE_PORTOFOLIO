@@ -17,17 +17,6 @@ body:has(.narrative) {
 .hero .hero-art {
   filter: drop-shadow(0 16px 19px #110b2270);
 }
-.atlas-screen {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(19, 19, 34, 0.32),
-      #16152ac9 20%,
-      #221e3bdd 58%,
-      var(--ink)
-    ),
-    radial-gradient(ellipse at center, #74476069, transparent 64%);
-}
 .atlas-screen:before,
 .lab-stage[data-scene="Arcade"]:before {
   content: "";
@@ -39,7 +28,7 @@ body:has(.narrative) {
     linear-gradient(#b1afec16 1px, transparent 1px),
     linear-gradient(90deg, #b1afec16 1px, transparent 1px);
   background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 69%);
 }
 .atlas-rings > div {
   border-color: #e2c3ed30;
@@ -128,9 +117,6 @@ body:has(.narrative) {
 #work .card-name {
   padding: 18px 3px 4px;
 }
-#work .card-name .mono {
-  color: var(--heat);
-}
 #work .card-name > svg {
   transition:
     transform 0.4s var(--ease),
@@ -217,14 +203,14 @@ body:has(.narrative) {
   align-items: start;
 }
 .catalog .row {
-  grid-template-columns: 8% minmax(0, 1fr) 18% 13% 6%;
+  grid-template-columns: minmax(0, 1fr) 18% 13% 6%;
   padding: clamp(19px, 1.78vw, 40px) 0;
   text-align: left;
   transition:
     background-color 0.35s,
     color 0.25s;
 }
-.row strong {
+.row > strong {
   font-size: clamp(19px, 1.68vw, 39px);
   font-weight: 580;
   transition: translate 0.42s var(--ease);
@@ -242,14 +228,11 @@ body:has(.narrative) {
 .row[data-selected="true"] {
   color: var(--heat);
 }
-.row[data-selected="true"] strong {
+.row[data-selected="true"] > strong {
   translate: 6px 0;
 }
 .row[data-selected="true"] > svg {
   rotate: -45deg;
-}
-.row[data-selected="true"] > .mono {
-  color: inherit;
 }
 .row-thumb {
   display: none;
@@ -259,24 +242,15 @@ body:has(.narrative) {
   top: 13svh;
   text-align: left;
   width: 100%;
-  padding: 0 clamp(12px, 1.35vw, 24px);
+  padding: clamp(12px, 1.35vw, 24px) clamp(12px, 1.35vw, 24px) 0;
   border-radius: calc(var(--radius) + 4px);
   background: #25243b;
   border: 1px solid #fff2;
   box-shadow: 0 20px 50px -30px #090819;
 }
-.sleeve-top,
 .sleeve-bottom {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 1.2em 0.2em;
-}
-.sleeve-top {
-  color: #f4d7ba;
-}
-.sleeve-bottom {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
@@ -453,9 +427,6 @@ body:has(.narrative) {
     gap: 12px;
     padding: 14px 0;
   }
-  .row .mono {
-    display: none;
-  }
   .row .row-thumb {
     display: block;
     grid-area: 1/1;
@@ -469,12 +440,13 @@ body:has(.narrative) {
     font-size: 1.8vw;
   }
   .row-thumb .artwork strong {
-    font-size: 12cqw;
+    font-size: 10cqw;
+    text-wrap: balance;
   }
   .row[data-selected="true"] {
     color: var(--paper);
   }
-  .row[data-selected="true"] strong {
+  .row[data-selected="true"] > strong {
     translate: 0;
   }
   .row > svg {
@@ -546,9 +518,6 @@ body:has(.narrative) {
   .lab-controls [role="group"] button[aria-pressed="true"] {
     font-size: clamp(14px, 3.65vw, 17px);
   }
-  .lab-controls [role="group"] .mono {
-    display: none;
-  }
   #lab h2 {
     font-size: clamp(37px, 12.6vw, 92px);
   }
@@ -586,7 +555,7 @@ body:has(.narrative) {
   .catalog .row .row-meta {
     display: none;
   }
-  .row strong {
+  .row > strong {
     max-width: none;
     font-size: clamp(15px, 4.2vw, 23px);
   }
@@ -703,17 +672,5 @@ body:has(.narrative) {
   .card .artwork svg {
     translate: var(--parallax, 0) 0;
     scale: 1.09;
-  }
-}
-@media (max-width: 760px) {
-  .hero {
-    background: linear-gradient(
-      #110c22da,
-      #16122a88 24%,
-      transparent 40%,
-      transparent 53%,
-      #100d1fc2 74%,
-      #100c1bec 100%
-    );
   }
 }

@@ -353,11 +353,6 @@ html:has(.room.frozen) {
     color 0.2s,
     padding 0.3s var(--ease);
 }
-.desk-list button small {
-  color: #beb3c5;
-  font: 12px monospace;
-  margin-right: 7px;
-}
 .desk-list button svg {
   margin-left: auto;
 }

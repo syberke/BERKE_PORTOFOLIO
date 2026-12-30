@@ -106,9 +106,7 @@ export default function Notebook({ id, close }) {
             </svg>
           </div>
           <div className="note-copy">
-            <p className="mono">
-              Fun fact / {String(page + 1).padStart(2, "0")}
-            </p>
+            <p className="mono">Fun fact</p>
             <h2>{title}</h2>
             <p>{copy}</p>
             {["deck", "radio"].includes(item.id) && <Request />}
@@ -121,9 +119,7 @@ export default function Notebook({ id, close }) {
           >
             <ArrowLeft size={19} />
           </button>
-          <span className="mono">
-            Studio notes &nbsp; {page + 1} / {items.length}
-          </span>
+          <span className="mono">Studio notes</span>
           <button
             aria-label="Next note"
             onClick={() => turn((page + 1) % items.length)}
