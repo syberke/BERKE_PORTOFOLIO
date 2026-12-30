@@ -391,6 +391,18 @@ test("The Story camera uses a compact GLB and a 36-view fallback", async () => {
     .setFromObject(normalize(scene), true)
     .getSize(new Vector3());
   assert.ok(size.x > size.y && size.x > size.z);
+  const vertex = new Vector3();
+  scene.traverse((node) => {
+    if (!node.isMesh) return;
+    const { position } = node.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      vertex.fromBufferAttribute(position, i).applyMatrix4(node.matrixWorld);
+      assert.ok(
+        vertex.length() <= 0.941,
+        "Rotation must never clip a corner of the camera",
+      );
+    }
+  });
   assert.equal(hero.turns.length, 6);
   disposeModel(scene);
 });
@@ -532,4 +544,174 @@ test("Switching atlases in the worker matches a fresh load and the room covers a
     );
   }
   disposeModel(scene);
+});
+
+import { Matrix4 } from "three";
+import { ocular } from "../components/world/look.mjs";
+import {
+  partitionRoom,
+  inView,
+  motionQuality,
+} from "../components/world/visibility.mjs";
+import { vistaOffsets, vistaUV } from "../components/world/window.mjs";
+import { printPose } from "../components/motion/flight.mjs";
+import { documentation } from "../data/documentation.js";
+import { sky } from "../data/sky.js";
+import { notes } from "../data/notes.js";
+
+test("Every room object has an illustrated note and the chart has selectable targets", () => {
+  assert.deepEqual(Object.keys(notes).sort(), items.map((o) => o.id).sort());
+  for (const [title, description, outline, ink] of Object.values(notes)) {
+    assert.ok(
+      title && description && outline.startsWith("M") && ink.startsWith("M"),
+    );
+  }
+  assert.ok(sky.filter((item) => item.stars).length >= 2);
+  for (const body of sky)
+    assert.ok(body.fact && body.source.startsWith("https://"));
+});
+
+test("The telescope axis intersects the eyepiece in the GLB on portrait and wide screens", async () => {
+  const data = readFileSync("public/studio/vista.glb");
+  const { scene } = await loader().parseAsync(new Uint8Array(data).buffer, "");
+  // Use the same double-sided baked surfaces as the studio renderer.
+  scene.traverse((node) => {
+    if (node.isMesh) node.material.side = DoubleSide;
+  });
+  scene.updateMatrixWorld(true);
+  const camera = studioCamera(),
+    ray = new Raycaster();
+  for (const [w, h] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1920, 1080],
+  ]) {
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const pose = approach(ocular(1.48, w, h), ocular(0.155, w, h), t);
+      position(camera, pose, w, h);
+      ray.setFromCamera(new Vector2(0, 0), camera);
+      const hit = ray.intersectObject(scene, true)[0];
+      assert.equal(hit.object.name, "vista__scope");
+      assert.ok(hit.distance > camera.near);
+      // The interpolation uses a virtual look-at distance. The actual glass
+      // stays at the fixed end of the axis for the entire camera move.
+      const glass = new Vector3().fromArray(ocular(0.155, w, h), 3);
+      assert.ok(hit.point.distanceTo(glass) < 0.002);
+      assert.ok(Math.abs(hit.distance - (1.48 * (1 - t) + 0.155 * t)) < 0.002);
+    }
+  }
+  disposeModel(scene);
+});
+
+test("Culling skips geometry without changing visible pixels around the room", async () => {
+  const data = async (name) =>
+    (
+      await loader().parseAsync(
+        new Uint8Array(readFileSync("public/studio/" + name + ".glb")).buffer,
+        "",
+      )
+    ).scene;
+  const scene = await data("studio");
+  scene.add(await data("vista"));
+  mountGlass(scene);
+  const tex = Object.fromEntries(
+    ["objects", "shell", "loft", "vista", "sky", "bay"].map((name, i) => [
+      name,
+      {
+        width: 2,
+        height: 2,
+        pixels: Uint32Array.from([1, 2, 3, 4], (x) => x + 4 * i),
+      },
+    ]),
+  );
+  const original = surfaceData(scene, tex);
+  partitionRoom(scene);
+  const parts = surfaceData(scene, tex);
+  const triangles = (parts) =>
+    parts.reduce((sum, p) => sum + p.index.length / 3, 0);
+  assert.equal(triangles(parts), triangles(original));
+  const w = 140,
+    h = 94,
+    camera = studioCamera();
+  function paint(nodes) {
+    const pixels = new Uint32Array(w * h);
+    paintStudio(camera, nodes, w, h, pixels, new Float32Array(w * h));
+    return pixels;
+  }
+  for (let i = 0; i < 12; i++) {
+    position(camera, turn(view("sky", w, h), (i * Math.PI) / 6, 0.07), w, h);
+    const clip = new Matrix4().multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    );
+    const visible = parts.filter((p) => inView(clip.elements, p.bounds));
+    assert.ok(triangles(visible) < triangles(parts));
+    const a = paint(parts);
+    const b = paint(parts.map((p) => ({ ...p, bounds: null })));
+    assert.deepEqual(a, b);
+    const ref = paint(original);
+    assert.ok(
+      a.reduce((diff, v, j) => diff + Number(v !== ref[j]), 0) < w * h * 0.005,
+    );
+  }
+  disposeModel(scene);
+});
+
+test("Both panes stay inside their texture throughout the tour", () => {
+  for (const name of items
+    .map((o) => o.id)
+    .concat(["ocular", "inside", "room"])) {
+    for (const rear of [true, false]) {
+      const offset = vistaOffsets(view(name, 390, 844, true), rear, 33);
+      const uv = [];
+      vistaUV([0, 0, 1, 0, 1, 1, 0, 1], uv, offset);
+      assert.ok(uv.every((x) => x > 0 && x < 1));
+    }
+  }
+});
+
+test("Photo tunnel supports reverse travel, reduced motion and a complete contact sheet", () => {
+  const count = documentation.length;
+  for (const portrait of [true, false])
+    for (const reduced of [true, false]) {
+      const places = new Set();
+      for (let i = 0; i < count; i++) {
+        const pose = (t) => printPose(i, t, count, portrait, reduced);
+        const center = pose(i + 1);
+        assert.equal(center.opacity, 1);
+        assert.ok(
+          Math.abs(center.x) + Math.abs(center.y) + Math.abs(center.z) < 0.01,
+        );
+        const sheet = pose(count + 1);
+        assert.equal(sheet.opacity, 1);
+        places.add([sheet.x, sheet.y].join());
+        for (let s = 0; s <= (count + 1) * 10; s++) {
+          const frame = pose(s / 10);
+          assert.ok(Object.values(frame).every(Number.isFinite));
+          if (reduced) assert.ok(frame.z === 0 && frame.yaw === 0);
+        }
+        assert.deepEqual(center, pose(i + 1));
+      }
+      assert.equal(places.size, count);
+    }
+});
+
+test("Slow WebGL motion scales down gradually and always resolves at full quality", () => {
+  const quality = motionQuality();
+  let t = 0;
+  const step = (ms) => quality((t += ms), true);
+  assert.equal(step(16), 1);
+  assert.equal(step(155), 1);
+  assert.equal(step(16), 1);
+  for (let i = 0; i < 4; i++) assert.equal(step(35), 1);
+  const lower = step(35);
+  assert.ok(lower < 1);
+  for (let i = 0; i < 5; i++) step(36);
+  const lowest = step(36);
+  assert.ok(lowest > 0 && lowest < lower);
+  assert.equal(quality(t, false), 1);
+  assert.equal(step(6000), lowest);
+  for (let i = 0; i < 180; i++) step(16);
+  assert.equal(step(16), 1);
 });

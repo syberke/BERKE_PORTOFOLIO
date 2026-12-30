@@ -12,6 +12,7 @@ import {
   items as objects,
   view,
   approach,
+  ocular,
   compass,
   angles,
   selected,
@@ -19,26 +20,8 @@ import {
 } from "./look.mjs";
 import { identify, tourFrame, pinVisible } from "./objects.mjs";
 
-const chapters = [
-  "#home",
-  "#atlas",
-  "#work",
-  ".index",
-  "#about",
-  "#lab",
-  "#journey",
-  "#contact",
-];
-const storyAngles = [
-  "entrance",
-  "desk",
-  "terminal",
-  "table",
-  "portrait",
-  "console",
-  "shelves",
-  "phone",
-];
+const chapters = ["#home", "#atlas", "#work"];
+const storyAngles = ["entrance", "desk", "terminal"];
 const clamp = (n, m) => Math.min(m, Math.max(-m, n));
 export default function Stage({
   story = false,
@@ -61,6 +44,8 @@ export default function Stage({
         canvas = host.current;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
+      const roomRoot = parent.closest(".room");
+      const hero = story ? document.querySelector(".hero") : null;
       const events = {};
       const flags = { fan: true, deck: false, rain: false, drapes: false };
       let latest = null,
@@ -104,7 +89,7 @@ export default function Stage({
               ? turn(p, ...angles(baseLook))
               : p;
           if (stopPose) stopPose = baseLook;
-          saved = null;
+          if (saved) saved = turn(view(station, w, h), ...angles(saved));
         }
         invalidate();
       };
@@ -144,9 +129,11 @@ export default function Stage({
         };
         anchored("roof", [-0.25, 3.84, 9.9]);
         anchored("orb", [-2.94, 5.96, 7.62]);
-        parent.dataset.map = String(wide);
-        parent.dataset.wide = String(wide);
-        if (pins?.current) pins.current.dataset.wide = String(wide);
+        if (parent.dataset.wide !== String(wide)) {
+          parent.dataset.map = String(wide);
+          parent.dataset.wide = String(wide);
+          if (pins?.current) pins.current.dataset.wide = String(wide);
+        }
 
         for (const [name, point] of [
           ["amber", [-2.59, 2.9, -0.193]],
@@ -196,7 +183,7 @@ export default function Stage({
           if (!label) continue;
           const projection = pin(o.marker ?? o.at);
           const [x, y] = projection;
-          label.hidden =
+          const hidden =
             !pinVisible(projection, width, height) ||
             (wide && index >= 21) ||
             (!wide &&
@@ -205,7 +192,8 @@ export default function Stage({
             seen.some(
               ([a, b]) => Math.abs(x - a) < gap && Math.abs(y - b) < gap,
             );
-          if (label.hidden) continue;
+          if (label.hidden !== hidden) label.hidden = hidden;
+          if (hidden) continue;
           seen.push([x, y]);
           label.style.transform =
             "translate3d(" +
@@ -213,8 +201,8 @@ export default function Stage({
             "px," +
             Math.round(y) +
             "px,0) translate(-50%,-50%)";
-          label.dataset.edge =
-            x < 119 ? "left" : x > width - 119 ? "right" : "middle";
+          const edge = x < 119 ? "left" : x > width - 119 ? "right" : "middle";
+          if (label.dataset.edge !== edge) label.dataset.edge = edge;
         }
       }
       function compose(moving, idle = false, finish = 0) {
@@ -222,7 +210,7 @@ export default function Stage({
         const base = story
           ? tourFrame(state.progress, storyAngles)
           : (baseLook ?? view("desk", w, h)).slice();
-        if (story && w < h && state.progress < 1 / 7) {
+        if (story && w < h && state.progress < 0.5) {
           const mobile = blendFrame(frames.desk, frames.entrance, 0.136);
           mobile[1] = 4.55;
           mobile[4] = 3.22;
@@ -230,48 +218,63 @@ export default function Stage({
           base.splice(
             0,
             7,
-            ...blendFrame(mobile, frames.desk, state.progress * 7),
+            ...blendFrame(mobile, frames.desk, state.progress * 2),
           );
         }
         base[0] += state.dx + state.pan * 0.71;
         base[3] += state.pan;
         base[1] += state.dy;
-        const pose = from
-          ? approach(from, stopPose || base, state.amount)
-          : base;
+        let pose = base;
+        if (from) {
+          const t = state.amount;
+          if (focusId === "ocular") {
+            // Line up with the small eyepiece before moving along the barrel.
+            const aligned = ocular(1.48, w, h);
+            const ramp = t < 0.54 ? t / 0.54 : (t - 0.54) / 0.46;
+            const mix = ramp * ramp * (3 - 2 * ramp);
+            pose =
+              t < 0.54
+                ? approach(from, aligned, mix)
+                : approach(aligned, base, mix);
+          } else pose = approach(from, stopPose || base, t);
+        }
 
         latest = pose;
+        const time = reduce.matches ? 0 : performance.now() / 1000;
         const movement = movements(
-          performance.now() / 1000,
+          time,
           events,
           flags,
           reduce.matches,
+          new Date(),
+          canvas.dataset.engine === "webgl" ? 30 : 12,
         );
-        engine.render({ pose, w, h, moving, movement, idle, finish });
+        engine.render({ pose, w, h, moving, movement, idle, finish, time });
       }
       function render() {
-        if (!engine || document.hidden) return;
+        if (
+          !engine ||
+          document.hidden ||
+          (story && parent.hasAttribute("data-asleep"))
+        )
+          return;
         const now = performance.now();
         if (!dirty) {
-          if (
-            reduce.matches ||
-            !settled ||
-            parent.closest(".room")?.dataset.open === "true"
-          )
+          if (reduce.matches || !settled || roomRoot?.dataset.open === "true")
             return;
           if (
             story &&
-            (state.progress > 0.25 ||
-              document.querySelector(".hero[data-paused=true]"))
+            (state.progress >= 1 ||
+              hero?.getAttribute("data-paused") === "true")
           )
             return;
-          if (now - lastAmbient < 81) return;
+          const cpu = canvas.dataset.engine === "cpu";
+          if (now - lastAmbient < (cpu ? 82 : 32)) return;
           lastAmbient = now;
           compose(false, true);
           return;
         }
-        if (!story && canvas.dataset.engine === "cpu" && now - lastAmbient < 29)
-          return;
+        if (canvas.dataset.engine === "cpu" && now - lastAmbient < 29) return;
         lastAmbient = now;
         dirty = false;
         settled = false;
@@ -322,7 +325,14 @@ export default function Stage({
       }
       function detect() {
         hoverJob = 0;
-        if (!live || !engine || travel?.isActive() || drag?.isDragging) return;
+        if (
+          !live ||
+          !engine ||
+          travel?.isActive() ||
+          drag?.isDragging ||
+          roomRoot?.dataset.open === "true"
+        )
+          return;
         const pt = engine.pick(pointerX, pointerY);
         highlight(selected(pt) || identify(pt));
       }
@@ -342,9 +352,9 @@ export default function Stage({
           story &&
           canvas.dataset.engine === "webgl" &&
           !stopPose &&
-          parent.closest(".room")?.dataset.open !== "true" &&
-          (!story || state.progress < 2 / 7) &&
-          !document.querySelector(".hero[data-paused=true]")
+          roomRoot?.dataset.open !== "true" &&
+          (!story || state.progress < 1) &&
+          hero?.getAttribute("data-paused") !== "true"
         )
           pointer(e);
       }
@@ -369,6 +379,8 @@ export default function Stage({
           const t = reduce.matches
             ? 0
             : Math.min(2, i + portion) / (y.length - 1);
+          if (parent.hasAttribute("data-asleep") !== top >= y[2])
+            parent.toggleAttribute("data-asleep", top >= y[2]);
           if (t !== state.progress) {
             state.progress = t;
             invalidate();
@@ -399,7 +411,7 @@ export default function Stage({
       } else {
         // A hand gesture rotates the lens around the viewer's head. Yaw is
         // continuous across north, so a swipe can pass through any number of turns.
-        const ctl = () => parent.closest(".room")?.dataset.open !== "true";
+        const ctl = () => roomRoot?.dataset.open !== "true";
         let gesture = null;
         const spin = { yaw: 0, pitch: 0 };
         function clean() {
@@ -419,7 +431,7 @@ export default function Stage({
           const cur = latest || baseLook;
           clean();
           open.current?.(null);
-          if (station === "room") {
+          if (station === "room" && !focusId) {
             station = "desk";
             baseLook = view(station, w, h);
           } else baseLook = cur.slice();
@@ -543,15 +555,15 @@ export default function Stage({
         function fly(id, close = false, done = null) {
           const start = latest || baseLook;
           clean();
-          if (close && !focusId) saved = baseLook.slice();
-          if (!close) station = id;
+          if (close && !focusId) saved = start.slice();
+          if (!close && id !== "back") station = id;
           focusId = close ? id : "";
           baseLook =
             id === "back" && saved
               ? saved.slice()
               : view(id === "back" ? "desk" : id, w, h, close);
           if (!close) saved = null;
-          if (id === "back") station = "desk";
+
           const target = baseLook;
           stopPose = target;
           from = start;
@@ -562,14 +574,16 @@ export default function Stage({
             amount: 1,
             duration: reduce.matches
               ? 0
-              : id === "inside"
-                ? 1.65
-                : id === "room" || start[2] > 14
-                  ? 1.24
-                  : close
-                    ? 0.94
-                    : 1.05,
-            ease: "power2.inOut",
+              : id === "ocular"
+                ? 1.82
+                : id === "inside"
+                  ? 1.65
+                  : id === "room" || start[2] > 14
+                    ? 1.24
+                    : close
+                      ? 0.94
+                      : 1.05,
+            ease: id === "ocular" ? "none" : "power2.inOut",
             onUpdate: invalidate,
             onComplete: () => {
               from = stopPose = null;

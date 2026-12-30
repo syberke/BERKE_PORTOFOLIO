@@ -7,6 +7,7 @@ import "./stage.css";
 import "./world/computer.css";
 import "./studio-story.css";
 import "./observatory.css";
+import "./transitions.css";
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",

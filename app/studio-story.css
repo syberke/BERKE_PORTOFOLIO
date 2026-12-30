@@ -105,9 +105,7 @@ body:has(.narrative) {
 .story-live .fragment:nth-child(4) {
   right: 12%;
 }
-.story-live .atlas-meter {
-  color: var(--paper);
-}
+
 #work,
 #index,
 #journey {

@@ -13,7 +13,7 @@ import Cover from "./Media";
 const all = [...current, ...archive];
 const pad = (i) => String(i + 1).padStart(2, "0");
 
-function CaseStudy({ project, items, close, open }) {
+export function CaseStudy({ project, items, close, open }) {
   const reduce = useReducedMotion();
   const next = items[(items.indexOf(project) + 1) % items.length];
   const [playing, setPlaying] = useState(true);
@@ -93,10 +93,6 @@ function Showcase({ open }) {
       <div className="stage">
         <div className="section-head inset">
           <div>
-            <span className="mono overline">
-              <i />
-              01 / Current projects
-            </span>
             <h2>
               Selected work<em>.</em>
             </h2>
@@ -140,9 +136,6 @@ function Showcase({ open }) {
               </div>
             </article>
           ))}
-        </div>
-        <div className="line inset">
-          <i />
         </div>
       </div>
     </section>
@@ -228,7 +221,7 @@ export default function Projects() {
                 onFocus={() => setHighlight(p)}
                 onClick={() => open(p, filtered)}
               >
-                <span className="mono">{pad(all.indexOf(p))}</span>
+                <span className="mono file-code">{pad(all.indexOf(p))}</span>
                 <strong>{p.name}</strong>
                 <span className="row-meta">
                   {p.role.replace(" developer", "") || "Current"}
@@ -248,6 +241,7 @@ export default function Projects() {
               aria-label={"View " + preview.name + " details"}
               onClick={() => open(preview, filtered)}
             >
+              <span className="tab-cut mono">Preview</span>
               <div className="sleeve-top mono">
                 <span>
                   File {pad(all.indexOf(preview))} / {all.length}
@@ -269,6 +263,7 @@ export default function Projects() {
               </motion.div>
               <div className="sleeve-bottom">
                 <strong>{preview.name}</strong>
+                {preview.intro && <span>{preview.intro}</span>}
                 <span>
                   {preview.tools.join(" · ") ||
                     preview.field ||

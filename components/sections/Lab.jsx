@@ -68,10 +68,6 @@ export default function Lab() {
   return (
     <section id="lab" className="section">
       <div className="inset">
-        <span className="mono overline">
-          <i />
-          03 / Interactive experiments
-        </span>
         <h2>
           Playground<em>.</em>
         </h2>

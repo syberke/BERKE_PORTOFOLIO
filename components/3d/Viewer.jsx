@@ -25,8 +25,8 @@ function canRender() {
   return hasGPU;
 }
 
-// These 36 views are rasterized from the same GLB. Load only after a scroll or rotation
-// gesture on a device without WebGL. Keep the full poster until a strip decodes.
+// On non-WebGL devices, prepare the primary camera strips before the first
+// scroll and keep the poster while they decode. Secondary models load on demand.
 function Turntable({ frame, strips }) {
   const [loaded, setLoaded] = useState([]);
   const row = Math.floor(frame / 6);
@@ -50,7 +50,7 @@ function Turntable({ frame, strips }) {
       cancelled = true;
     };
   }, [strips]);
-  if (!frame || !loaded.includes(row)) return null;
+  if (frame === null || !loaded.includes(row)) return null;
   return (
     <div
       className="turntable"
@@ -109,7 +109,8 @@ export default function Viewer({
     function rotate(event) {
       if (!flat) api.set({ spin: event.detail });
       else {
-        const angle = Math.round((event.detail * 18) / Math.PI) % 36;
+        const angle =
+          ((Math.round((event.detail * 18) / Math.PI) % 36) + 36) % 36;
         if (angle !== prev) setFrame(angle);
         prev = angle;
       }
@@ -202,7 +203,7 @@ export default function Viewer({
           e.currentTarget.hidden = true;
         }}
       />
-      {flat && frame !== null && (
+      {flat && (priority || frame !== null) && (
         <Turntable frame={frame} strips={media.turns} />
       )}
       {enabled && (

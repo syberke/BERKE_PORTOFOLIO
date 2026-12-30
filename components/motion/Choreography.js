@@ -8,18 +8,6 @@ const markers = {
   atlas: "#atlas",
   screen: ".atlas-screen",
   work: "#work",
-  pin: "#work .stage",
-  heading: ".section-head",
-  index: ".index",
-  about: "#about",
-  portrait: ".portrait",
-  skills: ".skills",
-  lab: "#lab",
-  stage: ".lab-stage",
-  gallery: "#documentation",
-  journey: "#journey",
-  footer: "#contact",
-  details: ".details",
 };
 /** @returns {HTMLElement} */
 const select = (selector) => document.querySelector(selector);
@@ -62,6 +50,13 @@ export function connectStory() {
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(rebuild);
   };
+  // Refresh downstream bounds after a filter or accordion settles.
+  let pending;
+  const pageSize = new ResizeObserver(() => {
+    clearTimeout(pending);
+    pending = setTimeout(() => ScrollTrigger.refresh(), 150);
+  });
+  pageSize.observe(document.body);
   const observer = new ResizeObserver(schedule);
   for (const selector of Object.values(markers))
     observer.observe(select(selector));
@@ -73,13 +68,20 @@ export function connectStory() {
     spin = -1;
   function tick(_time, dt) {
     const y = window.scrollY;
-    const slower = 1 - Math.exp(-Math.min(60, dt) / 87);
+    // A long anchor jump must not fly the camera across unrelated chapters.
+    if (y >= stops[4].at && current >= stops[4].at && floater.dataset.measured)
+      return;
+    const slower =
+      Math.abs(y - current) > innerHeight * 0.68
+        ? 1
+        : 1 - Math.exp(-Math.min(60, dt) / 52);
     current += (y - current) * slower;
     if (Math.abs(current - y) < 0.18) current = y;
     if (last === current && floater.dataset.measured) return;
     last = current;
     floater.dataset.measured = "true";
     const pose = sample(stops, current);
+    floater.style.visibility = pose.size < 1 ? "hidden" : "visible";
     floater.style.transform =
       "translate3d(" +
       (pose.x - width / 2) +
@@ -101,7 +103,7 @@ export function connectStory() {
     );
     floater.style.opacity = String(alpha);
     if (!alpha) floater.style.transform = "translate3d(-150%,0,0)";
-    const interactive = current < rectLimit();
+    const interactive = current < rectLimit() && alpha > 0.5;
     if (floater.inert === interactive) floater.inert = !interactive;
     if (Math.abs(spin - pose.spin) > 0.003 || current === 0) {
       spin = pose.spin;
@@ -130,7 +132,7 @@ export function connectStory() {
       trigger: "#atlas",
       start: "top 88%",
       end: "bottom 8%",
-      scrub: 0.38,
+      scrub: 0.14,
     },
   });
   const fragments = document.querySelectorAll(".fragment");
@@ -191,13 +193,7 @@ export function connectStory() {
   });
   track
     .from(".atlas-title", { opacity: 0, yPercent: 65, duration: 1 }, 0.16)
-    .to(".atlas-title", { opacity: 0, yPercent: -60, duration: 0.62 }, 2.54)
-    .fromTo(
-      ".atlas-meter i",
-      { scaleX: 0.03 },
-      { scaleX: 1, ease: "none", duration: 2.3 },
-      0.52,
-    );
+    .to(".atlas-title", { opacity: 0, yPercent: -60, duration: 0.62 }, 2.54);
   gsap.to(".atlas-rings", {
     rotation: 72,
     scale: 1.18,
@@ -252,9 +248,77 @@ export function connectStory() {
       scrub: 0.45,
     },
   });
+  // The center label stays registered while the four prints cross in pairs.
+  // Tie both directions to the actual scroll position, without snapping.
+  const cross = gsap.timeline({
+    scrollTrigger: {
+      trigger: ".crossing",
+      start: "top bottom",
+      end: "bottom top",
+      scrub: true,
+    },
+  });
+  document.querySelectorAll(".cross-print").forEach((node, i) => {
+    const dir = i % 2 ? 1 : -1;
+    const side = i < 2 ? -1 : 1;
+    cross.fromTo(
+      node,
+      { yPercent: dir * 170, xPercent: side * 34, rotation: side * 18 },
+      {
+        yPercent: -dir * 170,
+        xPercent: -side * 34,
+        rotation: -side * 16,
+        duration: 1,
+        ease: "none",
+      },
+      0,
+    );
+  });
+  cross
+    .fromTo(
+      ".cross-core",
+      { scale: 0.76, rotate: -6 },
+      { scale: 1.08, rotate: 0, duration: 0.5, ease: "sine.out" },
+      0,
+    )
+    .to(
+      ".cross-core",
+      { scale: 0.9, yPercent: -20, duration: 0.5, ease: "sine.in" },
+      0.5,
+    );
+  gsap.fromTo(
+    ".portrait img",
+    { scale: 1.18, yPercent: -6 },
+    {
+      scale: 1.05,
+      yPercent: 2,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".portrait",
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+      },
+    },
+  );
+  gsap.fromTo(
+    ".type-room",
+    { rotateX: 12, scale: 0.91 },
+    {
+      rotateX: 0,
+      scale: 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#contact",
+        start: "top bottom",
+        end: "center 58%",
+        scrub: true,
+      },
+    },
+  );
   const splits = [];
   for (const heading of document.querySelectorAll(
-    ".section-head h2,.index-head h3>span,.portrait-grid h2,.skills h3,#lab h2,#journey h2,#contact h2 a span",
+    ".section-head h2,.index-head h3>span,.portrait-grid h2,.skills h3,#lab h2",
   )) {
     const split = SplitText.create(heading, {
       type: "words,chars",
@@ -264,7 +328,7 @@ export function connectStory() {
     });
     splits.push(split);
     gsap.from(split.chars, {
-      autoAlpha: 0.12,
+      opacity: 0.4,
       yPercent: 72,
       rotateX: -64,
       stagger: 0.042,
@@ -297,7 +361,7 @@ export function connectStory() {
     },
   });
   for (const el of document.querySelectorAll(
-    ".skills dl>div,.group,.details>div,.card-name",
+    ".skills dl>div,.details>div,.card-name",
   )) {
     gsap.from(el, {
       x: -23,
@@ -306,12 +370,14 @@ export function connectStory() {
       scrollTrigger: {
         trigger: el,
         start: "top 98%",
-        toggleActions: "play none none reverse",
+        once: true,
       },
     });
   }
   return () => {
     window.removeEventListener("resize", schedule);
+    pageSize.disconnect();
+    clearTimeout(pending);
     observer.disconnect();
     cancelAnimationFrame(frame);
     ScrollTrigger.removeEventListener("refresh", schedule);
@@ -319,6 +385,7 @@ export function connectStory() {
     splits.forEach((s) => s.revert());
     floater.style.removeProperty("transform");
     floater.style.removeProperty("width");
+    floater.style.removeProperty("visibility");
     floater.style.removeProperty("opacity");
     floater.inert = false;
     root.classList.remove("story-live");

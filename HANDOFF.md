@@ -1,3 +1,21 @@
+# Teleskop, galeri foto dan Studio Files · 30 Desember 2026
+
+Cabang `feat/studio-observatory` berawal dari [main 1ee7af9](https://github.com/syberke/BERKE_PORTOFOLIO/commit/1ee7af9f327e45b79b052bf404c185816be68bcc). Untuk mencoba revisi ini, buka preview cabang tersebut. Tautan produksi pada catatan lama mengikuti versi yang sudah dirilis.
+
+## Coba kedua jalur
+
+- Di `/world#sky`, pilih Telescope. Buka planet atau rasi bintang, tutup detailnya, lalu scroll atau geser ke samping untuk menjelajah galeri. All photos langsung menuju mosaik. Pilih satu foto untuk memperbesarnya. Tombol layar penuh mengikuti dukungan browser.
+- Di Objects, pilih Experience lalu Open book. Fun fact membuka catatan bergambar. Radio dan pemutar piringan hitam bisa menyiapkan permintaan lagu di aplikasi email pengunjung. Pengunjung sendiri yang mengirim emailnya.
+- Di `/`, kamera berhenti setelah Studio Files. Buka folder About me lalu lanjutkan ke Playground dan galeri. Buka Certifications, scroll ke bawah, buka salah satu folder proyek di footer lalu kembali ke sertifikasi. Panel yang dipilih tetap terbuka.
+
+## Konten dan pengujian
+
+Ganti lima ilustrasi dan render contoh di `data/documentation.js` dengan foto dokumentasi bila tersedia. Peta langit ilustratif dan sumber bacaannya ada di `data/sky.js`. Sketsa untuk 27 benda ada di `data/notes.js`. Detail kerja Mizan, PTC Engage dan UMKM masih kosong di `data/portfolio.js`.
+
+Jalankan `npm run check`. Tes memeriksa antara lain sudut lensa terhadap geometri asli, visibilitas saat berputar, kualitas adaptif dan animasi galeri dua arah. Validasi tampilan di viewport ponsel tidak mengukur FPS pada HP fisik.
+
+---
+
 # Studio 360° dan galeri orbit · 30 Desember 2026
 
 Cabang `feat/stargazer-studio` dibuat dari [main 2804aae](https://github.com/syberke/BERKE_PORTOFOLIO/commit/2804aaeea9b5242bfadc70c2c2709237a2d85c55). Versi interaktif pertama sudah masuk GitHub di [bad889c](https://github.com/syberke/BERKE_PORTOFOLIO/commit/bad889c1773086ae46c6bcd7738e7b5ca5bb441e) dan [berhasil dibangun Vercel](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/9BDwjU9A3enmapvCSwMk9TVGKdmN). Revisi berikutnya memperbaiki UV saat siang, panel game, sudut kucing dan tujuan tautan, lalu menambah galeri dan tes. Status merge, SHA terakhir, dan verifikasi produksi ada di [PR cabang ini](https://github.com/syberke/BERKE_PORTOFOLIO/pulls?q=is%3Apr+head%3Afeat%2Fstargazer-studio). Gunakan SHA di PR sebagai acuan sebelum melanjutkan.

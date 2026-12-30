@@ -29,6 +29,7 @@ export default function Dialog({ title, children, onClose, variant = "" }) {
       aria-label={title}
       className={"dialog " + variant}
       onCancel={(e) => {
+        e.stopPropagation();
         e.preventDefault();
         onClose();
       }}

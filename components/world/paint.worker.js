@@ -39,6 +39,7 @@ self.onmessage = ({ data }) => {
       {},
       false,
       cutaway,
+      data.windows,
     );
     key = pose;
   }

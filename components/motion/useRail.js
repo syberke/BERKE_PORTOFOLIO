@@ -13,7 +13,7 @@ export default function useRail() {
     gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
     const host = root.current;
     const rail = host.querySelector(".rail");
-    const line = host.querySelector(".line i");
+
     const query = gsap.matchMedia();
     const ctx = gsap.context(() => {
       query.add(
@@ -56,8 +56,6 @@ export default function useRail() {
             onUpdate: (self) => {
               rail.scrollLeft = self.progress * extent();
               shift();
-              line.style.transform =
-                "scaleX(" + (0.1 + 0.9 * self.progress) + ")";
             },
           });
           driver.current = track;
@@ -96,7 +94,7 @@ export default function useRail() {
             driver.current = null;
             host.classList.remove("pinned");
             host.style.removeProperty("--distance");
-            line.style.removeProperty("transform");
+
             cards.forEach((card) => card.style.removeProperty("--parallax"));
           };
         },

@@ -1,5 +1,8 @@
 import { Matrix4, Vector3, PerspectiveCamera } from "three";
 
+import { boundsFor, inView } from "./visibility.mjs";
+import { vistaUV } from "./window.mjs";
+
 // The camera's field of view follows the desk width across different displays.
 export function studioCamera() {
   return new PerspectiveCamera(45, 1, 0.04, 60);
@@ -118,11 +121,12 @@ export function surfaceData(root, textures) {
       // Keep normalized coordinates. Daylight and evening maps have
       // different pixel dimensions, and the worker reuses this geometry.
       st[i * 2] = uv.getX(i);
-      st[i * 2 + 1] = ["sky", "bay"].includes(node.name)
-        ? 1 - uv.getY(i)
-        : uv.getY(i);
+      st[i * 2 + 1] = node.userData.glass ? 1 - uv.getY(i) : uv.getY(i);
     }
+    const glass = node.userData.glass;
     parts.push({
+      bounds: boundsFor(xyz),
+      glass,
       atlas: node.name.split("__")[0],
       part: node.name.split("__")[1],
       xyz,
@@ -144,6 +148,7 @@ export function paintStudio(
   movement = {},
   overlay = false,
   cutaway = false,
+  windows = null,
 ) {
   const clip = new Matrix4().multiplyMatrices(
     camera.projectionMatrix,
@@ -153,13 +158,28 @@ export function paintStudio(
     depth.fill(0);
     pixels.fill(0);
   }
-  for (const { atlas, xyz, st, tex, index, points: p, part } of parts) {
+  const scratch = new Float32Array(20);
+  for (const {
+    bounds,
+    glass,
+    atlas,
+    xyz,
+    st,
+    tex,
+    index,
+    points: p,
+    part,
+  } of parts) {
     if (cutaway && (atlas === "vista" || atlas === "sky")) continue;
     const m =
       part && movement[part]
         ? new Matrix4().multiplyMatrices(clip, movement[part]).elements
         : clip.elements;
-    const scratch = new Float32Array(20);
+    if (bounds && !inView(m, bounds)) continue;
+    if (glass && windows?.[atlas]) {
+      vistaUV(glass, st, windows[atlas]);
+      for (let i = 1; i < st.length; i += 2) st[i] = 1 - st[i];
+    }
     const map = tex.pixels,
       tw = tex.width;
     for (let k = 0, i = 0, t = 0; k < xyz.length; k += 3, i += 5, t += 2) {

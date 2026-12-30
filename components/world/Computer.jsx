@@ -132,7 +132,7 @@ function FileWindow({ id, close, minimize, hidden }) {
     </section>
   );
 }
-export default function Computer({ initial, onExit }) {
+export default function Computer({ initial, onExit, notebook }) {
   const panel = useRef(null);
   const [id, launch] = useState(initial === "computer" ? null : initial);
   const [mini, setMini] = useState(false),
@@ -192,6 +192,10 @@ export default function Computer({ initial, onExit }) {
             >
               <LayoutGrid size={16} />
               Berke OS
+            </button>
+            <button onClick={notebook} aria-label="Computer fun fact">
+              <BookOpen size={16} />
+              <span>Fun fact</span>
             </button>
             <Clock />
             <button onClick={onExit} aria-label="Power off and return to room">

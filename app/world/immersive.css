@@ -534,3 +534,273 @@ html:has(.room) {
     transition: none;
   }
 }
+.room:has(.inspect-bar) :is(.quick-actions, .look-hint) {
+  display: none;
+}
+.inspect-bar .read-note,
+.quick-actions .space-link:first-child {
+  background: #ffe1ad;
+  color: #251b36;
+}
+.room .tool,
+.roam-bar button,
+.room-pins button {
+  touch-action: manipulation;
+}
+.room .room-pins button {
+  touch-action: none;
+}
+.room-pins button[data-id="scope"] i {
+  background: #85ebff;
+  box-shadow:
+    0 0 0 5px #1113288f,
+    0 0 0 7px #a3faff;
+}
+.room-pins[data-show="true"] button[data-id="scope"]:not([hidden]) span {
+  opacity: 1;
+  visibility: visible;
+}
+.timeline-book article {
+  position: relative;
+  border-left: 10px solid #85472a;
+  box-shadow: inset 7px 0 12px -9px #573b31;
+}
+.timeline-book .sheet-heading {
+  background: repeating-linear-gradient(transparent 0 23px, #78456417 24px);
+}
+.notebook {
+  padding: 0;
+  position: fixed;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  max-height: 92dvh;
+  max-width: 94vw;
+  width: 780px;
+  color: #251e37;
+  background: #fff1d7;
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 60px #09042099;
+  user-select: text;
+}
+.notebook::backdrop {
+  background: #110d28a6;
+}
+.notebook article {
+  background: linear-gradient(
+    90deg,
+    transparent 43%,
+    #64351c18 49%,
+    #63361938 49.9%,
+    #fff9 50%,
+    transparent 54%
+  );
+}
+.notebook button,
+.paper-controls,
+.song button,
+.sketch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notebook button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #3824434d;
+  border-radius: 26px;
+}
+.notebook button:hover {
+  background: #241c34;
+  color: #ffeaca;
+}
+.note-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 335px;
+  transform-origin: center;
+}
+.sketch {
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  padding: 35px 12px;
+  background: repeating-linear-gradient(transparent 0 25px, #472d6318 26px);
+}
+.sketch svg {
+  width: 74%;
+  color: #37315c;
+  rotate: -6deg;
+}
+.sketch path:last-child {
+  color: #bb4e2d;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.note-copy {
+  padding: 64px 10% 24px;
+  align-self: center;
+  line-height: 1.52;
+}
+.note-copy h2 {
+  font-size: clamp(28px, 3.6vw, 48px);
+  letter-spacing: -0.06em;
+  margin: 12px 0 18px;
+}
+.note-copy .mono {
+  color: #a3452c;
+}
+.paper-controls {
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-top: 1px solid #5b3f4b26;
+}
+.paper-controls span {
+  background: #fff1d7;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+.song {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.song label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.song input {
+  display: block;
+  width: 100%;
+  cursor: text;
+  background: #fffaf0;
+  border: 1px solid #241c3470;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 16px;
+}
+.song button {
+  width: auto;
+  gap: 8px;
+  background: #251b36;
+  color: #ffefdb;
+}
+.song small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .notebook article {
+    background: none;
+  }
+  .spread {
+    display: block;
+  }
+  .sketch {
+    padding: 22px 0 4px;
+    gap: 4px;
+  }
+  .sketch svg {
+    height: 17svh;
+  }
+  .note-copy {
+    padding: 20px 25px 14px;
+    font-size: 15px;
+  }
+  .note-copy h2 {
+    margin: 5px 0 12px;
+  }
+  .paper-controls {
+    padding: 6px 12px;
+  }
+  .song {
+    grid-template-columns: 1fr 1fr;
+  }
+  .song label {
+    min-width: 0;
+  }
+  .song button,
+  .song small {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .timeline-book[open] article:after {
+    content: "Studio journal";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 4px double #ffd99c;
+    background: linear-gradient(90deg, #4d392e 0 3%, #244946 3%);
+    color: #ffd99c;
+    font:
+      italic 600 clamp(28px, 6vw, 60px)/1 Georgia,
+      serif;
+    pointer-events: none;
+    transform-origin: left;
+    animation: turn-cover 0.88s var(--ease) forwards;
+    backface-visibility: hidden;
+  }
+  @keyframes turn-cover {
+    0%,
+    18% {
+      transform: perspective(1000px) rotateY(0deg);
+    }
+    100% {
+      transform: perspective(1000px) rotateY(-117deg);
+      visibility: hidden;
+    }
+  }
+  .notebook[open],
+  .timeline-book[open] article {
+    animation: open-book 0.6s var(--ease) both;
+  }
+  .spread {
+    animation: turn-page 0.55s var(--ease);
+  }
+  .sketch path {
+    stroke-dasharray: 1;
+    animation: ink-sketch 1.15s ease both;
+  }
+  .sketch path:first-child {
+    stroke-dasharray: none;
+    animation: none;
+  }
+  .sketch path:last-child {
+    animation:
+      ink-sketch 0.78s ease 0.38s both,
+      pen-motion 2.4s ease-in-out 1s infinite alternate;
+  }
+  @keyframes pen-motion {
+    to {
+      translate: 0 -4px;
+      rotate: 8deg;
+    }
+  }
+  @keyframes ink-sketch {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes open-book {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateY(-58deg) scale(0.5);
+    }
+  }
+  @keyframes turn-page {
+    from {
+      opacity: 0.3;
+      transform: perspective(1100px) rotateY(40deg);
+    }
+  }
+}
