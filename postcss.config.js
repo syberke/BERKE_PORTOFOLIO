@@ -1,6 +1,1 @@
-module.exports = {
-  plugins: {
-    '@tailwindcss/postcss': {}, // Menggunakan paket baru di v4
-    autoprefixer: {},
-  },
-}
+module.exports = { plugins: { autoprefixer: {} } };

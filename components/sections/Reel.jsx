@@ -1,15 +1,16 @@
 "use client";
+import useReducedMotion from "../motion/useReducedMotion";
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { useReducedMotion } from "framer-motion";
+
 import {
   Pause as FiPause,
   Play as FiPlay,
   RotateCcw as FiRotateCcw,
 } from "lucide-react";
-import { current as featured } from "../../data/portfolio";
+import { featured } from "../../data/portfolio";
 import { reel, profilePhoto } from "../../data/media";
 const media = {
   duration: reel.duration,
@@ -98,6 +99,7 @@ function Sequence() {
       <div
         ref={stage}
         className="reel-stage"
+        role="group"
         aria-label="Berke portfolio showreel"
       >
         <div className="shot">

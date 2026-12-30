@@ -4,10 +4,8 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Observer } from "gsap/Observer";
-
-import { CustomEase } from "gsap/CustomEase";
-import { movements } from "./motion.mjs";
-import { frames, blendFrame, screenMatrix } from "./projection.mjs";
+import { curtainMotion } from "./window.mjs";
+import { frames, blendFrame, screenMatrix } from "./framing.mjs";
 import {
   items as objects,
   view,
@@ -35,12 +33,7 @@ export default function Stage({
     shell = useRef(null);
   useGSAP(
     () => {
-      gsap.registerPlugin(
-        ScrollTrigger,
-        Observer,
-
-        CustomEase,
-      );
+      gsap.registerPlugin(ScrollTrigger, Observer);
       const monitor = shell.current.querySelector(".crt-screen");
       const parent = shell.current,
         canvas = host.current;
@@ -50,7 +43,13 @@ export default function Stage({
       const portal = roomRoot?.querySelector(".lens-port");
       const hero = story ? document.querySelector(".hero") : null;
       const events = {};
-      const flags = { fan: true, deck: false, rain: false, drapes: false };
+      const flags = {
+        fan: true,
+        deck: false,
+        rain: false,
+        drapes: false,
+        pull: null,
+      };
       let latest = null,
         route = "",
         returning = false,
@@ -62,8 +61,9 @@ export default function Stage({
         finishId = 0,
         finishTimer,
         lastAmbient = 0,
+        activeUntil = 0,
         settled = true;
-      const state = { progress: 0, amount: 0, dx: 0, dy: 0, pan: 0 };
+      const state = { progress: 0, amount: 0, dx: 0, dy: 0 };
 
       let station = "desk",
         focusId = "",
@@ -76,13 +76,24 @@ export default function Stage({
         engine,
         timeout,
         travel,
-        slip,
+        aimX = 0,
+        aimY = 0,
         drag = { isDragging: false },
         watch;
       let w = 1,
         h = 1,
         dirty = true;
       const abort = new AbortController();
+      let pending = false,
+        started = false,
+        requested = !story,
+        idle = 0,
+        frameJob = 0;
+      const dormant = () =>
+        document.hidden ||
+        reduce.matches ||
+        navigator["connection"]?.saveData ||
+        parent.hasAttribute("data-asleep");
       const invalidate = () => {
         dirty = true;
       };
@@ -110,9 +121,9 @@ export default function Stage({
       const observer = new ResizeObserver(measure);
       observer.observe(parent);
       measure();
+      const isCurrent = (frame) =>
+        live && frame.revision === revision && frame.generation === finishId;
       function present(pin, width, height, frame) {
-        if (frame.revision !== revision || frame.generation !== finishId)
-          return;
         latest = frame.pose;
         if (!story) {
           const fade = frame.iris ?? 0;
@@ -201,6 +212,8 @@ export default function Stage({
             "--unit",
             Math.min(3, Math.max(0.25, size / 265)).toFixed(3),
           );
+          if (size / width > 0.45 && !monitor.dataset.boot)
+            monitor.dataset.boot = "true";
           monitor.style.setProperty(
             "--boot",
             String(Math.max(0, Math.min(1, (size / width - 0.66) / 0.29))),
@@ -242,7 +255,12 @@ export default function Stage({
         }
       }
       function compose(moving, idle = false, finish = 0) {
-        if (!engine || !live) return;
+        if (
+          !engine ||
+          !live ||
+          (story && (document.hidden || parent.hasAttribute("data-asleep")))
+        )
+          return;
         const base = story
           ? tourFrame(state.progress, storyAngles)
           : (baseLook ?? view("desk", w, h)).slice();
@@ -257,8 +275,7 @@ export default function Stage({
             ...blendFrame(mobile, frames.desk, state.progress * 2),
           );
         }
-        base[0] += state.dx + state.pan * 0.71;
-        base[3] += state.pan;
+        base[0] += state.dx;
         base[1] += state.dy;
         const target = stopPose || base,
           t = state.amount;
@@ -277,7 +294,7 @@ export default function Stage({
             : 0;
         const time = reduce.matches ? 0 : performance.now() / 1000;
         const radius = flight ? lensRadius(u, w, h) : 0;
-        const movement = movements(
+        const movement = engine.movements(
           time,
           events,
           flags,
@@ -298,18 +315,35 @@ export default function Stage({
           iris,
           veil,
           time,
+          covered:
+            flags.drapes && (reduce.matches || time - events.drapes > 1.25),
           radius,
         });
       }
-      function render() {
+      function render(_time, delta = 16.67) {
         if (
           !engine ||
           document.hidden ||
           (story && parent.hasAttribute("data-asleep"))
         )
           return;
-        if (engine.blocked?.() && !story) return;
+        if (engine.blocked()) return;
         const now = performance.now();
+        // Integrate once per frame, even on high-rate mice. A short time
+        // constant keeps the lens independent of monitor refresh rate.
+        if (
+          story &&
+          canvas.dataset.engine === "webgl" &&
+          (aimX !== state.dx || aimY !== state.dy) &&
+          hero?.getAttribute("data-paused") !== "true"
+        ) {
+          const amount = 1 - Math.exp(-Math.min(60, delta) / 126);
+          const settle = (a, b) =>
+            Math.abs(b - a) < 0.00025 ? b : a + (b - a) * amount;
+          state.dx = settle(state.dx, aimX);
+          state.dy = settle(state.dy, aimY);
+          invalidate();
+        }
         if (!dirty) {
           if (reduce.matches || !settled || roomRoot?.dataset.open === "true")
             return;
@@ -319,18 +353,10 @@ export default function Stage({
               hero?.getAttribute("data-paused") === "true")
           )
             return;
-          if (
-            now - lastAmbient <
-            (engine.low &&
-            !Object.values(events).some(
-              (start) => now / 1000 - Number(start) < 4,
-            )
-              ? 122
-              : canvas.dataset.engine === "webgl"
-                ? 33
-                : 81)
-          )
-            return;
+          const resting =
+            engine.low && !engine.windowVisible() && now >= activeUntil;
+          const cadence = canvas.dataset.engine === "webgl" ? 33 : 81;
+          if (now - lastAmbient < (resting ? 122 : cadence)) return;
           lastAmbient = now;
           compose(false, true);
           return;
@@ -347,7 +373,6 @@ export default function Stage({
           compose(false);
         }, 135);
       }
-      gsap.ticker.add(render);
       function pointer(e) {
         if (
           reduce.matches ||
@@ -356,14 +381,8 @@ export default function Stage({
           drag?.isDragging
         )
           return;
-        slip?.kill();
-        slip = gsap.to(state, {
-          dx: clamp(e.clientX / w - 0.5, 0.5) * 0.56,
-          dy: clamp(e.clientY / h - 0.5, 0.5) * 0.27,
-          duration: 0.83,
-          ease: "power3.out",
-          onUpdate: invalidate,
-        });
+        aimX = clamp(e.clientX / w - 0.5, 0.5) * 0.42;
+        aimY = clamp(e.clientY / h - 0.5, 0.5) * 0.2;
       }
       // Fallback devices can still use drag and the tour. Avoid scheduling a new
       // full CPU render for every tiny pointer movement.
@@ -412,18 +431,30 @@ export default function Stage({
         }
         if (
           story &&
-          canvas.dataset.engine === "webgl" &&
-          !stopPose &&
-          roomRoot?.dataset.open !== "true" &&
-          (!story || state.progress < 1) &&
+          canvas.dataset.engine !== "cpu" &&
+          state.progress < 1 &&
           hero?.getAttribute("data-paused") !== "true"
         )
           pointer(e);
       }
-      window.addEventListener("pointermove", hover, { passive: true });
+      function leave() {
+        aimX = aimY = 0;
+        cancelAnimationFrame(hoverJob);
+        hoverJob = 0;
+        highlight(null);
+      }
+      const passive = { passive: true, signal: abort.signal };
+      window.addEventListener("pointermove", hover, passive);
+      document.documentElement.addEventListener("pointerleave", leave, passive);
+      window.addEventListener("blur", leave, passive);
       const preference = () => {
-        state.dx = state.dy = 0;
+        aimX = aimY = state.dx = state.dy = 0;
+        if (reduce.matches) {
+          spinTween?.kill();
+          travel?.progress(1);
+        }
         watch?.refresh();
+        schedule();
         invalidate();
       };
       reduce.addEventListener("change", preference);
@@ -441,8 +472,11 @@ export default function Stage({
           const t = reduce.matches
             ? 0
             : Math.min(2, i + portion) / (y.length - 1);
-          if (parent.hasAttribute("data-asleep") !== top >= y[2])
-            parent.toggleAttribute("data-asleep", top >= y[2]);
+          const asleep = top >= y[2];
+          if (parent.hasAttribute("data-asleep") !== asleep) {
+            parent.toggleAttribute("data-asleep", asleep);
+            if (!asleep) schedule();
+          }
           if (t !== state.progress) {
             state.progress = t;
             invalidate();
@@ -585,7 +619,16 @@ export default function Stage({
           });
         }
         function key(e) {
-          if (!ctl() || e.metaKey || e.altKey || e.ctrlKey) return;
+          if (
+            !ctl() ||
+            e.metaKey ||
+            e.altKey ||
+            e.ctrlKey ||
+            e.target?.closest?.(
+              "input, textarea, select, [contenteditable], .artifact-note, dialog",
+            )
+          )
+            return;
           const pair = {
             ArrowLeft: [-0.29, 0],
             ArrowRight: [0.29, 0],
@@ -611,11 +654,20 @@ export default function Stage({
         const look = Observer.create({
           target: room,
           type: "wheel",
-          onChange: (_, dx, dy) =>
+          onChange: (observer, dx, dy) => {
+            if (
+              observer.event instanceof WheelEvent &&
+              (observer.event.ctrlKey ||
+                observer.event.target?.closest?.(
+                  ".artifact-note, dialog, [data-lenis-prevent]",
+                ))
+            )
+              return;
             rotate(
               clamp((Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.002, 0.38),
               0,
-            ),
+            );
+          },
         });
         function fly(id, close = false, done = null) {
           const start = latest || baseLook;
@@ -684,7 +736,10 @@ export default function Stage({
           lightDay = day;
           if (!engine) return true;
           const applied = await engine.setLight(day);
-          if (live && applied) invalidate();
+          if (live && applied) {
+            revision++;
+            invalidate();
+          }
           return applied;
         };
         onController({
@@ -692,9 +747,18 @@ export default function Stage({
           refresh: invalidate,
           light: refreshLight,
           act(id) {
-            events[id] = performance.now() / 1000;
-            if (id === "drapes") flags.drapes = !flags.drapes;
-            else if (id in flags) flags[id] = !flags[id];
+            const stamp = performance.now();
+            activeUntil = stamp + 4000;
+            const now = stamp / 1000;
+            if (id === "drapes") {
+              flags.pull = curtainMotion(
+                reduce.matches ? Infinity : now - events.drapes,
+                flags.drapes,
+                flags.pull,
+              );
+            }
+            events[id] = now;
+            if (id in flags) flags[id] = !flags[id];
             invalidate();
           },
         });
@@ -703,40 +767,95 @@ export default function Stage({
           spinTween?.kill();
         });
       }
-      import("./renderer")
-        .then(({ createRenderer }) =>
-          live ? createRenderer(canvas, abort.signal, present, !story) : null,
-        )
-        .then((api) => {
-          if (!live) {
-            api?.dispose();
-            return;
-          }
-          engine = api;
+      function showPoster() {
+        if (!live) return;
+        gsap.ticker.remove(render);
+        engine?.dispose();
+        engine = null;
+        canvas.dataset.engine = "poster";
+        monitor.hidden = true;
+        if (pins?.current)
+          for (const pin of pins.current.children) pin.hidden = true;
+        highlight(null);
+      }
+      async function start() {
+        try {
+          const { createRenderer } = await import("./renderer");
+          if (!live) return;
+          engine = await createRenderer(
+            canvas,
+            abort.signal,
+            present,
+            !story,
+            isCurrent,
+            showPoster,
+          );
+          if (!live) return engine?.dispose();
           if (lightDay)
             void engine
               .setLight(true)
               .then(invalidate)
               .catch(() => {});
-          dirty = false;
-          compose(false);
-        })
-        .catch(() => {
-          if (live) canvas.dataset.engine = "poster";
+          gsap.ticker.add(render);
+          if (!story || !document.hidden) {
+            dirty = false;
+            compose(false);
+          }
+        } catch {
+          showPoster();
+        }
+      }
+      // Keep the poster and ambient CSS until someone starts exploring.
+      // The explicit room starts at once, including in reduced-motion mode.
+      function schedule() {
+        if (!requested || started || pending || (story && dormant())) return;
+        if (!story) {
+          started = true;
+          void start();
+          return;
+        }
+        pending = true;
+        const boot = () => {
+          pending = false;
+          if (!live || dormant()) return;
+          started = true;
+          void start();
+        };
+        frameJob = requestAnimationFrame(() => {
+          if (window.requestIdleCallback)
+            idle = window.requestIdleCallback(boot, { timeout: 1500 });
+          else frameJob = requestAnimationFrame(boot);
         });
+      }
+      if (story) {
+        const explore = () => {
+          requested = true;
+          schedule();
+        };
+        for (const event of [
+          "pointerdown",
+          "pointermove",
+          "wheel",
+          "scroll",
+          "keydown",
+        ])
+          window.addEventListener(event, explore, { ...passive, once: true });
+        document.addEventListener("visibilitychange", schedule, passive);
+      }
+      schedule();
       return () => {
         live = false;
+        cancelAnimationFrame(frameJob);
+        if (idle) window.cancelIdleCallback(idle);
         clearTimeout(finishTimer);
         abort.abort();
         clearTimeout(timeout);
         cancelAnimationFrame(hoverJob);
         gsap.killTweensOf(state);
-        window.removeEventListener("pointermove", hover);
         reduce.removeEventListener("change", preference);
         observer.disconnect();
         gsap.ticker.remove(render);
         watch?.kill();
-        slip?.kill();
         travel?.kill();
 
         engine?.dispose();

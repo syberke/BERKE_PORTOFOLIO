@@ -1,4 +1,5 @@
 "use client";
+import useReducedMotion from "../motion/useReducedMotion";
 
 import {
   Component,
@@ -11,7 +12,7 @@ import {
 import dynamic from "next/dynamic";
 import { useDrag } from "@use-gesture/react";
 import { useSpring } from "@react-spring/web";
-import { useReducedMotion } from "framer-motion";
+
 import { art } from "../../data/media";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
@@ -25,8 +26,7 @@ function canRender() {
   return hasGPU;
 }
 
-// On non-WebGL devices, prepare the primary camera strips before the first
-// scroll and keep the poster while they decode. Secondary models load on demand.
+// Keep the poster visible while the first requested strip decodes.
 function Turntable({ frame, strips }) {
   const [loaded, setLoaded] = useState([]);
   const row = Math.floor(frame / 6);
@@ -86,6 +86,9 @@ export default function Viewer({
 }) {
   const root = useRef(null);
   const [visible, setVisible] = useState(false);
+  // The poster is already the first camera view. Warm its second WebGL
+  // context only when a visitor starts exploring the camera or its path.
+  const [requested, request] = useState(!priority);
   const [active, setActive] = useState(false);
   const [frame, setFrame] = useState(null);
   const [status, setStatus] = useState("poster");
@@ -102,11 +105,18 @@ export default function Viewer({
     [media.turns],
   );
   const flat = status === "turntable" && !reduce;
-  const interactive = (status === "ready" || flat) && !reduce;
+  const interactive =
+    !reduce &&
+    status !== "unavailable" &&
+    (priority || status === "ready" || flat);
+  const warm = () => {
+    if (!requested && interactive && !paused) request(true);
+  };
   useEffect(() => {
     if (!priority || reduce || paused) return;
     let prev = 0;
     function rotate(event) {
+      if (!requested && Math.abs(event.detail) > 0.02) request(true);
       if (!flat) api.set({ spin: event.detail });
       else {
         const angle =
@@ -117,7 +127,7 @@ export default function Viewer({
     }
     window.addEventListener("berke:turn", rotate);
     return () => window.removeEventListener("berke:turn", rotate);
-  }, [priority, reduce, paused, flat, api]);
+  }, [priority, requested, reduce, paused, flat, api]);
   const bind = useDrag(
     ({ offset: [x, y], last, velocity: [vx], direction: [dx] }) => {
       if (flat) {
@@ -140,7 +150,7 @@ export default function Viewer({
         setStatus("unavailable");
         return;
       }
-      if (show && !reduce && media.model) {
+      if (show && requested && !reduce && media.model) {
         if (!canRender()) return fail();
         setActive(true);
       }
@@ -155,7 +165,7 @@ export default function Viewer({
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [reduce, media.model, fail]);
+  }, [reduce, requested, media.model, fail]);
 
   const enabled = active && !reduce && status !== "unavailable" && !flat;
   const live = enabled && status === "ready";
@@ -171,6 +181,8 @@ export default function Viewer({
           : media.alt
       }
       tabIndex={interactive && !paused ? 0 : undefined}
+      onPointerEnter={warm}
+      onFocus={warm}
       onKeyDown={(e) => {
         if (
           !interactive ||
@@ -203,7 +215,7 @@ export default function Viewer({
           e.currentTarget.hidden = true;
         }}
       />
-      {flat && (priority || frame !== null) && (
+      {flat && frame !== null && (
         <Turntable frame={frame} strips={media.turns} />
       )}
       {enabled && (

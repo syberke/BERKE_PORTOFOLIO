@@ -1,3 +1,14 @@
+# Berke Studio · kandidat untuk ditinjau · 30 Desember 2026
+
+Basis perubahan ini adalah `0f976a8`. Periksa status cabang `feat/berke-studio-refinement` di GitHub sebelum merilis. Catatan setelah bagian ini adalah riwayat versi sebelumnya.
+
+- Jalankan `npm run check`. Uji tautan langsung ke `/#work`, `/#documentation`, `/world` dan `/world#sky`. Periksa juga akses keyboard, pengurangan gerak, pergantian arah tirai serta posisi setelah menutup gambar.
+- Urutan proyek unggulan dibagikan oleh Story, reel dan Berke OS. Periksa kontribusi yang belum didokumentasikan sebelum mengisi peran atau tautan demo.
+- Aset galeri yang tersedia berjumlah 20 ilustrasi dan render. Ganti dimensi bersama berkas gambar bila ada foto asli. Jangan memulihkan antarmuka galeri yang sudah dihapus.
+- Verifikasi tautan kredensial BNSP dan Sanbercode. Keduanya menggunakan ID dokumen yang sama di data awal.
+
+---
+
 # Terowongan foto · 30 Desember 2026
 
 Cabang `feat/studio-photo-tunnel` berangkat dari [main c304274](https://github.com/syberke/BERKE_PORTOFOLIO/commit/c30427438f6e3e876802719a1f063ca02cc77fdf). Periksa [PR cabang ini](https://github.com/syberke/BERKE_PORTOFOLIO/pulls?q=is%3Apr+head%3Afeat%2Fstudio-photo-tunnel) untuk commit GitHub, status merge dan deployment Vercel terakhir.

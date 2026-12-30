@@ -1,26 +1,26 @@
 "use client";
-import { motion, useSpring, useReducedMotion } from "framer-motion";
+import useReducedMotion from "./useReducedMotion";
 
 export default function Magnet({ href = undefined, children, ...props }) {
-  const x = useSpring(0, { stiffness: 210, damping: 17 });
-  const y = useSpring(0, { stiffness: 210, damping: 17 });
   const reduce = useReducedMotion();
-  const Tag = href ? motion.a : motion.button;
+  const Tag = href ? "a" : "button";
   function move(e) {
     if (reduce || e.pointerType !== "mouse") return;
-    const box = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - box.left - box.width / 2) * 0.21);
-    y.set((e.clientY - box.top - box.height / 2) * 0.21);
+    const el = e.currentTarget;
+    const box = el.getBoundingClientRect();
+    el.style.translate = `${(e.clientX - box.left - box.width / 2) * 0.21}px ${(e.clientY - box.top - box.height / 2) * 0.21}px`;
+  }
+  function reset(e) {
+    e.currentTarget.style.removeProperty("translate");
   }
   return (
     <Tag
       href={href}
-      style={{ x, y }}
+      data-magnet=""
       onPointerMove={move}
-      onPointerLeave={() => {
-        x.set(0);
-        y.set(0);
-      }}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
+      onBlur={reset}
       {...props}
     >
       {children}

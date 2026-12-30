@@ -1,3 +1,4 @@
+import { origin } from "../data/site";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "../components/3d/art.css";
@@ -15,11 +16,13 @@ const manrope = localFont({
   display: "swap",
 });
 export const metadata = {
-  title: "Berke Jaisyurrohman — Full-stack Developer",
-  description:
-    "Web and app projects by Qiageng Berke Jaisyurrohman, a BNSP-certified Junior Web Developer based in Bekasi, Indonesia.",
+  metadataBase: new URL(origin),
+  authors: [{ name: "Qiageng Berke Jaisyurrohman" }],
+  ...(process.env.VERCEL_ENV === "preview"
+    ? { robots: { index: false, follow: false } }
+    : {}),
 };
-export const viewport = { themeColor: "#131322" };
+export const viewport = { themeColor: "#141425", viewportFit: "cover" };
 export default function RootLayout({ children }) {
   return (
     <html lang="en">

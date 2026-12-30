@@ -675,6 +675,9 @@
   border-radius: 0;
   animation: none;
 }
+.computer[data-inside="true"] .os-screen {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
 .computer[data-inside="true"] .os-brand {
   display: none;
 }

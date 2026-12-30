@@ -57,7 +57,7 @@ function Clock() {
   }, []);
   return <time>{time} WIB</time>;
 }
-function FileWindow({ id, close, minimize, hidden }) {
+function FileWindow({ id, close, minimize, hidden, inactive }) {
   const root = useRef(null),
     [expanded, set] = useState(false);
   const entry = apps.find((a) => a[0] === id);
@@ -102,6 +102,8 @@ function FileWindow({ id, close, minimize, hidden }) {
     <section
       ref={root}
       hidden={hidden}
+      inert={inactive}
+      tabIndex={-1}
       className={
         "os-file" +
         (expanded ? " expanded" : "") +
@@ -127,7 +129,11 @@ function FileWindow({ id, close, minimize, hidden }) {
         </button>
       </div>
       <div className="file-content" data-lenis-prevent>
-        {id === "game" ? <Arcade suspended={hidden} /> : <Content />}
+        {id === "game" ? (
+          <Arcade suspended={hidden || inactive} />
+        ) : (
+          <Content />
+        )}
       </div>
     </section>
   );
@@ -159,6 +165,20 @@ export default function Computer({ initial, onExit, onHistory }) {
       dialog.close();
     };
   }, []);
+  const lastApp = useRef(null);
+  useEffect(() => {
+    const target = menu
+      ? ".os-menu button"
+      : id
+        ? mini
+          ? ".os-taskbar [data-active]"
+          : ".os-file"
+        : lastApp.current
+          ? '[data-app="' + lastApp.current + '"]'
+          : ".desktop-icons button";
+    panel.current.querySelector(target)?.focus({ preventScroll: true });
+    if (id) lastApp.current = id;
+  }, [menu, id, mini]);
   function open(app) {
     launch(app);
     setMini(false);
@@ -204,9 +224,14 @@ export default function Computer({ initial, onExit, onHistory }) {
             </button>
           </div>
           <div className="desktop">
-            <div className="desktop-icons">
+            <div className="desktop-icons" inert={menu}>
               {apps.map(([app, label, Icon]) => (
-                <button key={app} onClick={() => open(app)}>
+                <button
+                  key={app}
+                  data-app={app}
+                  tabIndex={id && !mini ? -1 : 0}
+                  onClick={() => open(app)}
+                >
                   <Icon size={32} />
                   {label}
                 </button>
@@ -230,6 +255,7 @@ export default function Computer({ initial, onExit, onHistory }) {
                 id={id}
                 close={() => open(null)}
                 hidden={mini}
+                inactive={menu}
                 minimize={() => {
                   setMini(true);
                 }}

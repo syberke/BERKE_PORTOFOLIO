@@ -1,12 +1,13 @@
 "use client";
+
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+
 import { X } from "lucide-react";
 import { lockPage } from "./Director";
 
 export default function Dialog({ title, children, onClose, variant = "" }) {
   const ref = useRef(null);
-  const reduce = useReducedMotion();
+
   useEffect(() => {
     const el = ref.current;
     const root = document.documentElement;
@@ -37,12 +38,7 @@ export default function Dialog({ title, children, onClose, variant = "" }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <motion.div
-        className="dialog-body"
-        initial={reduce ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
-      >
+      <div className="dialog-body">
         <button
           type="button"
           className="close circle"
@@ -52,7 +48,7 @@ export default function Dialog({ title, children, onClose, variant = "" }) {
           <X />
         </button>
         {children}
-      </motion.div>
+      </div>
     </dialog>
   );
 }

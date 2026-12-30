@@ -1,10 +1,11 @@
 "use client";
+import useReducedMotion from "../motion/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowUp, Check, Copy, Plus } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+
 import {
   profile,
-  current,
+  featured,
   certificates,
   experience,
   awards,
@@ -59,8 +60,8 @@ export function About() {
     <section id="about" className="paper section">
       <div className="inset">
         <p className="manifesto">
-          I build web applications, from the interface people see to the{" "}
-          <span ref={highlight}>APIs</span> and databases behind it.
+          I build tools for students, from the screens they use to the{" "}
+          <span ref={highlight}>APIs</span> behind them.
         </p>
         <div className="portrait-grid">
           <figure className="portrait">
@@ -83,10 +84,23 @@ export function About() {
               Laravel features to manage participant records. On KajianQu, I
               worked on how students submit and review what they’ve memorized.
             </p>
-            <ResumeLink />
+            <div className="profile-links">
+              <ResumeLink />
+              <a
+                className="text-link"
+                href={profile.socials[0][1]}
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub <ArrowUpRight size={18} />
+              </a>
+              <a className="text-link" href={"mailto:" + profile.email}>
+                Email <ArrowUpRight size={18} />
+              </a>
+            </div>
           </div>
         </div>
-        <div className="skills">
+        <div id="skills" className="skills">
           <h3>Skills & languages</h3>
           <dl>
             {skills.map(([name, value]) => (
@@ -105,7 +119,6 @@ export function About() {
 const groups = ["Experience & education", "Certifications", "Awards"];
 export function Journey() {
   const [active, setActive] = useState([0]);
-  const reduce = useReducedMotion();
   return (
     <section className="journey section inset" id="journey">
       <h2>
@@ -125,46 +138,40 @@ export function Journey() {
             <span>{title}</span>
             <Plus />
           </button>
-          <div id={"panel" + i}>
-            <AnimatePresence initial={false}>
-              {active.includes(i) && (
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: "auto" }}
-                  exit={{ height: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.4 }}
-                  style={{ overflow: "hidden" }}
-                >
-                  {[experience, certificates, awards][i].map(
-                    ([date, name, desc, urls]) => (
-                      <div className="entry" key={name + desc}>
-                        <time className="mono">{date}</time>
-                        <strong>{name}</strong>
-                        <p>{desc}</p>
-                        <div>
-                          {urls?.map((file, k) => (
-                            <a
-                              key={file}
-                              href={
-                                "https://drive.google.com/file/d/" +
-                                file +
-                                "/view?usp=sharing"
-                              }
-                              className="circle"
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={name + " certificate " + (k + 1)}
-                            >
-                              <ArrowUpRight />
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </motion.div>
+          <div
+            id={"panel" + i}
+            className="journey-panel"
+            inert={!active.includes(i)}
+          >
+            <div>
+              {[experience, certificates, awards][i].map(
+                ([date, name, desc, urls]) => (
+                  <div className="entry" key={name + desc}>
+                    <time className="mono">{date}</time>
+                    <strong>{name}</strong>
+                    <p>{desc}</p>
+                    <div>
+                      {urls?.map((file, k) => (
+                        <a
+                          key={file}
+                          href={
+                            "https://drive.google.com/file/d/" +
+                            file +
+                            "/view?usp=sharing"
+                          }
+                          className="circle"
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={name + " certificate " + (k + 1)}
+                        >
+                          <ArrowUpRight />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ),
               )}
-            </AnimatePresence>
+            </div>
           </div>
         </div>
       ))}
@@ -207,14 +214,14 @@ export function Contact() {
             </a>
           </h2>
           <div className="desk-files">
-            {current.map((p) => (
+            {featured.map((p) => (
               <button
                 key={p.id}
                 onClick={() => setFile(p)}
                 aria-label={"Open " + p.name}
               >
                 <Folder strokeWidth={1.25} />
-                <span>{p.name}</span>
+                <span>{p.shortName || p.name}</span>
               </button>
             ))}
           </div>
@@ -225,7 +232,7 @@ export function Contact() {
         {file && (
           <CaseStudy
             project={file}
-            items={current}
+            items={featured}
             open={setFile}
             close={() => setFile(null)}
           />

@@ -10,7 +10,6 @@ export default function useRail() {
   const root = useRef(null);
   const driver = useRef(null);
   useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
     const host = root.current;
     const rail = host.querySelector(".rail");
 
@@ -19,6 +18,7 @@ export default function useRail() {
       query.add(
         "(min-width: 950px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) and (pointer:fine)",
         () => {
+          gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
           const proxy = document.createElement("div");
           const extent = () => Math.max(1, rail.scrollWidth - rail.clientWidth);
           host.classList.add("pinned");
@@ -100,7 +100,7 @@ export default function useRail() {
         },
       );
     }, host);
-    ScrollTrigger.refresh();
+    if (driver.current) ScrollTrigger.refresh();
     return () => {
       query.revert();
       ctx.revert();

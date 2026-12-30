@@ -1,6 +1,8 @@
 "use client";
+import useReducedMotion from "../motion/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+
+import Image from "next/image";
 import { Play, Pause } from "lucide-react";
 import Viewer from "../3d/Viewer";
 import { getMedia } from "../../data/media";
@@ -37,7 +39,6 @@ function Loop({ media, controls, paused, onError }) {
         aria-label={media.alt}
         src={media.video}
         poster={media.image || undefined}
-        autoPlay={!userPaused}
         muted
         loop
         playsInline
@@ -64,6 +65,7 @@ export function Frame({
   media,
   hero = false,
   controls = false,
+  sizes = "",
   paused = false,
   onStatus = undefined,
   children = null,
@@ -87,6 +89,17 @@ export function Frame({
         onStatus={onStatus}
       />
     );
+  if (sizes && media.image?.startsWith("/") && !broken.image)
+    return (
+      <Image
+        fill
+        sizes={sizes}
+        alt={media.alt}
+        src={media.image}
+        draggable={false}
+        onError={() => setBroken({ ...broken, image: true })}
+      />
+    );
   if (media.image && !broken.image)
     return (
       // eslint-disable-next-line @next/next/no-img-element -- allow user-provided poster URLs and native failure handling
@@ -102,52 +115,48 @@ export function Frame({
 }
 
 function Artwork({ project }) {
-  const { id, name } = project;
+  if (project.id === "store") {
+    return (
+      <div aria-hidden="true" className="stack-print">
+        <div className="stack-slip">
+          <span>
+            Storefront<b>Vue.js</b>
+          </span>
+          <span>
+            Backend<b>Laravel</b>
+          </span>
+          <span>
+            Checkout<b>Midtrans</b>
+          </span>
+        </div>
+      </div>
+    );
+  }
+  // A single line drawing for projects without imagery. Keep this small
+  // because the project index also renders it in the mobile thumbnails.
   return (
-    <div aria-hidden="true" className={"artwork " + id}>
+    <div aria-hidden="true" className={"artwork " + project.id}>
       <svg
         viewBox="0 0 900 560"
         fill="none"
         preserveAspectRatio="xMidYMid slice"
       >
-        {id === "ptc"
-          ? Array.from({ length: 48 }, (_, i) => (
-              <path
-                key={i}
-                transform={"rotate(" + i * 7.5 + " 450 280)"}
-                d="M478 407L740 1090"
-                stroke="currentColor"
-                strokeWidth="14"
-              />
-            ))
-          : id === "umkm"
-            ? Array.from({ length: 10 }, (_, i) => (
-                <path
-                  key={i}
-                  transform={"translate(" + (i * 108 - 120) + ",0)"}
-                  stroke="currentColor"
-                  strokeWidth="56"
-                  d="M0 -40v139a54 54 0 0 0 108 0V-40 M0 610V461a54 54 0 0 0 108 0v149"
-                />
-              ))
-            : Array.from({ length: 42 }, (_, i) => (
-                <ellipse
-                  key={i}
-                  rx="310"
-                  ry="138"
-                  cx="450"
-                  cy="280"
-                  transform={"rotate(" + (i * 3 - 69) + " 450 280)"}
-                  stroke="currentColor"
-                  strokeWidth="1.15"
-                />
-              ))}
+        <path
+          d="M-80 520 C100 -370 825 96 675 445 S-5 98 420 67 S145 737 1100 254"
+          stroke="currentColor"
+          strokeWidth="4"
+        />
       </svg>
-      <strong>{name}</strong>
+      <strong>{project.name}</strong>
     </div>
   );
 }
-export default function Cover({ project, detail = false, still = false }) {
+export default function Cover({
+  project,
+  detail = false,
+  still = false,
+  thumb = false,
+}) {
   const media = getMedia(project.id, detail);
   if (still) {
     media.video = "";
@@ -155,7 +164,19 @@ export default function Cover({ project, detail = false, still = false }) {
   }
   return (
     <div className={"cover cover-" + project.id}>
-      <Frame media={media} controls={detail}>
+      <Frame
+        media={media}
+        controls={detail}
+        sizes={
+          detail
+            ? ""
+            : thumb
+              ? "74px"
+              : still
+                ? "36vw"
+                : "(max-width: 760px) 85vw, 57vw"
+        }
+      >
         <Artwork project={project} />
       </Frame>
       {["kajian", "umkm"].includes(project.id) && media.image && !detail && (

@@ -105,6 +105,7 @@ export default function History({ id, close }) {
     >
       <div
         className="flipbook"
+        role="region"
         ref={roll}
         tabIndex={0}
         aria-label="Scroll through three drawings"

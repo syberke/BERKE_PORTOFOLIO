@@ -14,6 +14,7 @@ import { panorama } from "./horizon.mjs";
 import { loadRoom, lighting, attachMaps } from "./interior.mjs";
 import { partitionRoom, motionQuality } from "./visibility.mjs";
 import { vistaOffsets, vistaUV } from "./window.mjs";
+import { movements } from "./motion.mjs";
 function textureData(maps, low = false) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -40,7 +41,14 @@ function textureData(maps, low = false) {
   return data;
 }
 
-export async function createRenderer(host, signal, present, full = false) {
+export async function createRenderer(
+  host,
+  signal,
+  present,
+  full = false,
+  isCurrent,
+  showPoster,
+) {
   const compact = matchMedia("(pointer:coarse), (max-width:760px)").matches;
   let { scene, maps } = await loadRoom(signal, full);
   let switchId = 0;
@@ -49,9 +57,8 @@ export async function createRenderer(host, signal, present, full = false) {
   function horizon(day) {
     if (!full) return;
     const m = maps.sky;
-    city = panorama(m.image, day, economy || !gl);
+    city = panorama(m.image, day, economy || !gl, !gl);
     // Both windows share a dynamic surface. Only the one ahead is visible.
-
     readback = !gl ? city.out.getContext("2d") : null;
     m.image = city.out;
     m.generateMipmaps = false;
@@ -113,7 +120,9 @@ export async function createRenderer(host, signal, present, full = false) {
     busy = false,
     waiting,
     held,
-    active;
+    active,
+    windowAhead = false,
+    recycled = null;
   const webgl = support;
   if (webgl) {
     try {
@@ -148,6 +157,8 @@ export async function createRenderer(host, signal, present, full = false) {
   function software() {
     for (const tile of tiles) tile.visible = true;
     ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx || typeof Worker === "undefined")
+      throw Error("Canvas unavailable");
     for (const { node, base } of actors) {
       node.matrix.copy(base);
       node.matrixWorldNeedsUpdate = true;
@@ -168,17 +179,24 @@ export async function createRenderer(host, signal, present, full = false) {
     ]);
     worker.onmessage = ({ data: { buffer, width, height } }) => {
       if (signal.aborted) return;
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+      // Do this before resizing or painting. A worker may complete an old
+      // view after a rotation, a new destination or an interrupted zoom.
+      if (isCurrent(held)) {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        ctx.putImageData(
+          new ImageData(new Uint8ClampedArray(buffer), width, height),
+          0,
+          0,
+        );
+        move(held.movement);
+        display(held);
       }
-      ctx.putImageData(
-        new ImageData(new Uint8ClampedArray(buffer), width, height),
-        0,
-        0,
-      );
-      move(held.movement);
-      display(held);
+      // putImageData is synchronous. Transfer ownership back to the worker
+      // next frame instead of allocating another full-screen pixel array.
+      recycled = buffer;
       busy = false;
       if (waiting) {
         const latest = waiting;
@@ -186,9 +204,8 @@ export async function createRenderer(host, signal, present, full = false) {
         render(latest);
       }
     };
-    worker.onerror = () => {
-      host.dataset.engine = "poster";
-    };
+    worker.onerror = showPoster;
+    worker.onmessageerror = showPoster;
   }
   function lost() {
     gl.dispose();
@@ -196,17 +213,37 @@ export async function createRenderer(host, signal, present, full = false) {
     canvas.removeEventListener("webglcontextlost", lost);
     canvas = document.createElement("canvas");
     host.replaceChildren(canvas);
-    software();
-    if (active) render(active);
+    try {
+      software();
+      if (active) render(active);
+    } catch {
+      showPoster();
+    }
   }
-  horizon(false);
-  if (!gl) software();
-  else canvas.addEventListener("webglcontextlost", lost);
-  host.replaceChildren(canvas);
+  function dispose() {
+    switchId++;
+    worker?.terminate();
+    canvas.removeEventListener("webglcontextlost", lost);
+    disposeModel(scene);
+    gl?.dispose();
+    gl?.forceContextLoss();
+    canvas.remove();
+    delete host.dataset.engine;
+  }
+  try {
+    horizon(false);
+    if (!gl) software();
+    else canvas.addEventListener("webglcontextlost", lost);
+    host.replaceChildren(canvas);
+  } catch (error) {
+    dispose();
+    throw error;
+  }
   function render(frame) {
-    if (signal.aborted) return;
+    if (signal.aborted || !isCurrent(frame)) return;
     if (busy) {
-      if (!waiting?.finish || frame.finish) waiting = frame;
+      if (!waiting?.finish || !isCurrent(waiting) || frame.finish)
+        waiting = frame;
       return;
     }
     const { pose, w, h, moving } = frame;
@@ -238,11 +275,14 @@ export async function createRenderer(host, signal, present, full = false) {
       clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
     const side = pose[5] < pose[2];
-    const windowAhead =
-      city &&
+    windowAhead =
+      !!city &&
       !cutaway &&
+      (side || !frame.covered) &&
       panes.some(
-        (p) => p.name === (side ? "bay" : "sky") && frustum.intersectsObject(p),
+        (p) =>
+          p.name === (side ? "bay" : "sky") &&
+          frustum.intersectsBox(p.geometry.boundingBox),
       );
     if (windowAhead) {
       const changed = city.draw(pose, frame.time || 0, side);
@@ -285,7 +325,8 @@ export async function createRenderer(host, signal, present, full = false) {
           !(cutaway && node.name === "vista") &&
           frustum.intersectsBox(node.geometry.boundingBox);
       for (const node of panes) {
-        if (!node.visible || !frustum.intersectsObject(node)) continue;
+        if (!node.visible || !frustum.intersectsBox(node.geometry.boundingBox))
+          continue;
         const attr = node.geometry.attributes.uv;
         vistaUV(node.userData.glass, attr.array, windows[node.name]);
         attr.needsUpdate = true;
@@ -296,17 +337,26 @@ export async function createRenderer(host, signal, present, full = false) {
       busy = true;
       started = performance.now();
       held = frame;
-      worker.postMessage({
-        cutaway,
-        windows,
-        movement: frame.movement,
-        width,
-        height,
-        camera: {
-          projectionMatrix: { elements: camera.projectionMatrix.elements },
-          matrixWorldInverse: { elements: camera.matrixWorldInverse.elements },
+      const buffer =
+        recycled?.byteLength === 4 * width * height ? recycled : null;
+      recycled = null;
+      worker.postMessage(
+        {
+          buffer,
+          cutaway,
+          windows,
+          movement: frame.movement,
+          width,
+          height,
+          camera: {
+            projectionMatrix: { elements: camera.projectionMatrix.elements },
+            matrixWorldInverse: {
+              elements: camera.matrixWorldInverse.elements,
+            },
+          },
         },
-      });
+        buffer ? [buffer] : [],
+      );
     }
   }
   const ray = new Raycaster();
@@ -336,13 +386,17 @@ export async function createRenderer(host, signal, present, full = false) {
   return {
     render,
     pick,
-    low: economy || !gl,
+    movements,
+    get low() {
+      return economy || !gl;
+    },
+    windowVisible: () => windowAhead,
     blocked: () => busy,
     async setLight(day) {
       const id = ++switchId;
       const next = await lighting(day, full, signal);
       if (signal.aborted || id !== switchId) {
-        for (const t of Object.values(next)) t.dispose();
+        for (const t of new Set(Object.values(next))) t.dispose();
         return false;
       }
       const previous = maps;
@@ -355,17 +409,9 @@ export async function createRenderer(host, signal, present, full = false) {
         ]);
       }
       attachMaps(scene, next);
-      for (const tex of Object.values(previous)) tex.dispose();
+      for (const tex of new Set(Object.values(previous))) tex.dispose();
       return true;
     },
-    dispose() {
-      worker?.terminate();
-      canvas.removeEventListener("webglcontextlost", lost);
-      disposeModel(scene);
-      gl?.dispose();
-      gl?.forceContextLoss();
-      canvas.remove();
-      delete host.dataset.engine;
-    },
+    dispose,
   };
 }

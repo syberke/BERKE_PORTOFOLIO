@@ -39,8 +39,54 @@ export const projects = {
       alt: "KajianQu interface recording",
     },
   },
-  mizan: { gallery: { ...slot }, detail: {} },
-  ptc: { gallery: { ...slot }, detail: {} },
+  // Views are [label, left, top, width] in source pixels. Each uses the
+  // screen's frame ratio so inspecting a detail never stretches the image.
+  mizan: {
+    gallery: {
+      ...slot,
+      image: "/portfolio/mizan.webp",
+      alt: "Mizan wallet with transfer shortcuts and a monthly summary",
+    },
+    detail: {
+      screen: {
+        width: 760,
+        height: 1692,
+        frameHeight: 475,
+        views: [
+          ["Transfers", 0, 552, 760],
+          ["Offers", 0, 856, 760],
+          ["Summary", 0, 1217, 760],
+        ],
+      },
+    },
+  },
+  ptc: {
+    gallery: {
+      ...slot,
+      image: "/portfolio/ptc.webp",
+      alt: "PTC Engage event dashboard showing attendance, registrations and participant groups using demo data",
+    },
+    detail: {
+      screen: {
+        width: 1470,
+        height: 970,
+        frameHeight: 970,
+        views: [
+          ["Overview", 0, 0, 1470],
+          ["Attendance", 255, 106, 766],
+          ["Registrations", 250, 454, 780],
+        ],
+      },
+    },
+  },
+  portfolio: {
+    gallery: {
+      ...slot,
+      image: "/studio/interior.webp",
+      alt: "The 3D room in this portfolio",
+    },
+    detail: {},
+  },
   umkm: {
     gallery: {
       ...slot,
