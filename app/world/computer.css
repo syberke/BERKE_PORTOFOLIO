@@ -654,6 +654,9 @@
     filter: brightness(1);
   }
 }
+.computer[open][data-inside="true"]::backdrop {
+  background: transparent;
+}
 .computer[open][data-inside="true"] {
   position: fixed;
   inset: 0;

@@ -18,7 +18,7 @@ html:has(.room.frozen) {
   position: fixed;
 }
 .room-film {
-  height: 625svh;
+  height: 1020svh;
 }
 .room-scroll {
   pointer-events: none;
@@ -306,7 +306,6 @@ html:has(.room.frozen) {
 }
 .desk-index,
 .computer {
-  color: inherit;
   margin: auto;
   padding: 0;
   border: none;
@@ -491,9 +490,6 @@ html:has(.room.frozen) {
     transition: none !important;
   }
 }
-.room-film {
-  height: 1020svh;
-}
 .room-pins[data-wide="true"] button {
   width: 32px;
   height: 32px;
@@ -590,4 +586,38 @@ html:has(.room.frozen) {
   .room-dock:before {
     display: none;
   }
+}
+
+.mobile-room-title {
+  display: none;
+}
+.room[data-inspect="cat"] .room-pins [data-id]:not([data-id="cat"]),
+.room[data-inspect="cup"] .room-pins [data-id]:not([data-id="cup"]) {
+  visibility: hidden;
+}
+@media (max-width: 520px) and (min-height: 660px) and (max-aspect-ratio: 13/20) {
+  .mobile-room-title {
+    display: block;
+    position: fixed;
+    pointer-events: none;
+    top: 19dvh;
+    left: 0;
+    right: 0;
+    text-align: center;
+    letter-spacing: -0.065em;
+    font-size: clamp(30px, 9.3vw, 50px);
+    font-weight: 720;
+    opacity: 0;
+    transition: opacity 0.38s;
+  }
+  .mobile-room-title span {
+    color: var(--heat);
+  }
+  .room[data-open="false"][data-inspect=""]:has(.playable[data-wide="true"])
+    .mobile-room-title {
+    opacity: 1;
+  }
+}
+.room:has(.computer[open][data-inside="true"]) .playable {
+  visibility: visible;
 }

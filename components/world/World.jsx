@@ -117,7 +117,7 @@ export default function World() {
   const onController = useCallback((api) => {
     controller.current = api;
   }, []);
-  const [audible, mute] = useState(true),
+  const [audible, setAudible] = useState(true),
     [toggles, change] = useState(newToggles),
     [inspection, inspect] = useState("");
   const [stop, setStop] = useState(0);
@@ -376,6 +376,7 @@ export default function World() {
       data-lamp={lamp}
       data-reading={toggles.light}
       data-loading={loading}
+      data-inspect={inspection}
       data-rain={rain}
     >
       <div className="room-scroll" aria-hidden="true">
@@ -403,6 +404,9 @@ export default function World() {
       {Array.from({ length: 5 }, (_, i) => (
         <Heart key={i} className="cat-heart" size={21} fill="currentColor" />
       ))}
+      <div className="mobile-room-title" aria-hidden="true">
+        Berke’s studio<span>.</span>
+      </div>
       <div className="room-head">
         <div className="room-intro">
           <Brand />
@@ -414,7 +418,7 @@ export default function World() {
             title="Sound"
             onClick={() => {
               if (audible) sound.current?.pause();
-              mute(!audible);
+              setAudible(!audible);
             }}
             aria-label={audible ? "Mute room" : "Enable sound"}
             aria-pressed={audible}

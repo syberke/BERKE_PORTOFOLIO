@@ -45,7 +45,7 @@ export function position(camera, pose, w, h) {
   // Reserve room for the controls on the floor plan, including portrait screens.
   const wide = Math.min(1, Math.max(0, (z - 13.66) / 9.94));
   size +=
-    (Math.max(24.3 / camera.aspect, h < 510 ? 24.45 : 21.58) - size) * wide;
+    (Math.max(26.75 / camera.aspect, h < 510 ? 24.45 : 21.58) - size) * wide;
   camera.fov =
     (2 *
       Math.atan(

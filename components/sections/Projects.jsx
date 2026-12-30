@@ -152,6 +152,7 @@ function Showcase({ open }) {
 const filters = ["All", "Current", "Full-stack", "Backend", "Frontend"];
 export default function Projects() {
   const [filter, setFilter] = useState("All");
+  const [highlight, setHighlight] = useState(all[0]);
   const [selected, setSelected] = useState(null);
   const list = useRef(null);
   const reduce = useReducedMotion();
@@ -161,13 +162,17 @@ export default function Projects() {
       : filter === "Current"
         ? current
         : all.filter((p) => p.role.startsWith(filter));
+  const preview = filtered.includes(highlight) ? highlight : filtered[0];
   function open(project, items) {
     setSelected({ project, items });
   }
   function choose(category) {
     if (category === filter) return;
     const state = reduce ? null : Flip.getState(list.current.children);
-    flushSync(() => setFilter(category));
+    flushSync(() => {
+      setFilter(category);
+      setHighlight(null);
+    });
     if (state)
       Flip.from(state, {
         duration: 0.48,
@@ -182,10 +187,17 @@ export default function Projects() {
   return (
     <>
       <Showcase open={open} />
-      <section className="index inset section">
+      <section
+        id="index"
+        className="index inset section"
+        aria-label="Project index"
+      >
         <div className="index-head">
           <h3>
-            Project index <sup>{String(filtered.length).padStart(2, "0")}</sup>
+            <span>Project index</span>{" "}
+            <sup aria-live="polite">
+              {String(filtered.length).padStart(2, "0")}
+            </sup>
           </h3>
           <div className="filters" role="group" aria-label="Filter projects">
             {filters.map((f) => (
@@ -205,23 +217,66 @@ export default function Projects() {
             ))}
           </div>
         </div>
-        <div className="list" ref={list}>
-          {filtered.map((p) => (
+        <div className="catalog">
+          <div className="list" ref={list}>
+            {filtered.map((p) => (
+              <button
+                key={p.id}
+                className="row"
+                data-selected={preview === p}
+                onPointerEnter={() => setHighlight(p)}
+                onFocus={() => setHighlight(p)}
+                onClick={() => open(p, filtered)}
+              >
+                <span className="mono">{pad(all.indexOf(p))}</span>
+                <strong>{p.name}</strong>
+                <span className="row-meta">
+                  {p.role.replace(" developer", "") || "Current"}
+                </span>
+                <time>{p.year || "—"}</time>
+                <MoveRight />
+                <span className="row-thumb" aria-hidden="true">
+                  <Cover project={p} still />
+                </span>
+              </button>
+            ))}
+          </div>
+          {preview && (
             <button
-              key={p.id}
-              className="row"
-              onClick={() => open(p, filtered)}
+              className="sleeve"
+              tabIndex={-1}
+              aria-label={"View " + preview.name + " details"}
+              onClick={() => open(preview, filtered)}
             >
-              <span className="mono">{pad(all.indexOf(p))}</span>
-              <strong>{p.name}</strong>
-              <span>{p.role || "Current project"}</span>
-              <time>{p.year}</time>
-              <MoveRight />
-              <span className="peek">
-                <Cover project={p} still />
-              </span>
+              <div className="sleeve-top mono">
+                <span>
+                  File {pad(all.indexOf(preview))} / {all.length}
+                </span>
+                <ArrowUpRight size={20} />
+              </div>
+              <motion.div
+                key={preview.id}
+                className="sleeve-frame"
+                initial={
+                  reduce
+                    ? false
+                    : { clipPath: "inset(0 0 16% 0)", opacity: 0.45, y: 8 }
+                }
+                animate={{ clipPath: "inset(0 0 0% 0)", opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Cover project={preview} still />
+              </motion.div>
+              <div className="sleeve-bottom">
+                <strong>{preview.name}</strong>
+                <span>
+                  {preview.tools.join(" · ") ||
+                    preview.field ||
+                    "Current project"}
+                </span>
+              </div>
             </button>
-          ))}
+          )}
         </div>
       </section>
       {selected && (

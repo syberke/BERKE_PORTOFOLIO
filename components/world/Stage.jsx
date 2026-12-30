@@ -109,9 +109,15 @@ export default function Stage({
           parent.style.setProperty("--" + name + "-x", x + "px");
           parent.style.setProperty("--" + name + "-y", y + "px");
         }
+        // The marker layer is a perspective projection, not depth-tested.
+        // Hide distant desk UI when the lens is behind a foreground object.
+        const [cx, cy, cz, tx, ty, tz] = frame.pose;
+        const focusDepth = Math.hypot(cx - tx, cy - ty, cz - tz);
+        const foreground = !wide && tz > 4.6;
         const matrix = screenMatrix(pin);
         monitor.hidden =
           !matrix ||
+          foreground ||
           frame.pose[2] < 1.18 ||
           Math.abs(frame.pose[0]) > frame.pose[2] * 1.14;
         if (matrix) {
@@ -136,7 +142,9 @@ export default function Stage({
           if (!label) continue;
           const projection = pin(o.marker ?? o.at);
           const [x, y] = projection;
-          label.hidden = !pinVisible(projection, width, height);
+          label.hidden =
+            !pinVisible(projection, width, height) ||
+            (!wide && projection[3] > focusDepth * 1.45);
           label.style.transform =
             "translate3d(" +
             Math.round(x) +
@@ -171,7 +179,8 @@ export default function Stage({
           : base;
         if (from && stopPose?.[2] === frames.inside[2]) {
           const zoom = state.amount;
-          pose[6] = Math.pow(from[6], 1 - zoom) * Math.pow(stopPose[6], zoom);
+          const targetWidth = focusPose("inside", w, h)[6];
+          pose[6] = Math.pow(from[6], 1 - zoom) * Math.pow(targetWidth, zoom);
           pose[1] += Math.sin(zoom * Math.PI) * 0.44;
         }
         latest = pose;
@@ -271,6 +280,8 @@ export default function Stage({
         }
         if (
           canvas.dataset.engine === "webgl" &&
+          !stopPose &&
+          parent.closest(".room")?.dataset.open !== "true" &&
           (!story || state.progress < 2 / 7) &&
           !document.querySelector(".hero[data-paused=true]")
         )

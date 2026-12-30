@@ -24,7 +24,7 @@ const Reel = dynamic(() => import("./Reel"), { ssr: false });
 const links = [
   ["work", "Work"],
   ["about", "About"],
-  ["lab", "Lab"],
+  ["lab", "Playground"],
   ["journey", "Journey"],
 ];
 

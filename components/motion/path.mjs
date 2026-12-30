@@ -44,8 +44,8 @@ export function route(doc, viewport) {
     footer,
     details,
   } = doc;
-  const centerSize = Math.min(unit * 0.44, w * (small ? 0.415 : 0.35));
-  const side = small ? 24 : Math.min(47, w * 0.033);
+  const centerSize = Math.min(unit * 0.54, w * (small ? 0.56 : 0.334));
+  const side = small ? 16 : Math.min(32, w * 0.027);
   const right = w - side * 0.75;
   const workScale = small ? side : Math.min(heading.height * 0.98, w * 0.112);
   const railCenter = small ? right : w * 0.719;
@@ -54,50 +54,50 @@ export function route(doc, viewport) {
     anchor.x + anchor.width / 2,
     anchor.y + anchor.height / 2,
     anchor.width,
-    0,
+    -10,
     0,
   );
-  at(atlas.y * 0.49, w * 0.51, h * 0.46, centerSize * 0.78, -33, 1.1);
-  at(atlas.y, w * 0.5, screen.height * 0.54, centerSize, 9, 2.1);
+  at(atlas.y * 0.49, w * 0.51, h * 0.46, centerSize * 0.86, -26, 3.9);
+  at(atlas.y, w * 0.5, screen.height * 0.54, centerSize, -9, 5.95);
   at(
     atlas.bottom - screen.height,
     w * 0.5,
     screen.height * 0.54,
     centerSize,
-    -13,
-    4.48,
+    9,
+    6.61,
   );
   at(
     work.y - h * 0.38,
     small ? right : w * 0.696,
     h * 0.318,
     workScale * 0.95,
-    46,
-    5.7,
+    32,
+    7.36,
   );
   const titleY = heading.y - pin.y + heading.height * 0.52;
   const start = work.y + Math.min(0, pin.height - h);
-  at(start, railCenter, titleY, workScale, 88, 6.4);
+  at(start, railCenter, titleY, workScale, 14, 6.54);
   if (work.height > pin.height + 10)
-    at(work.bottom - pin.height, railCenter, titleY, workScale, 165, 9.4);
-  at(index.y - 0.56 * h, right, h * 0.47, side, 207, 10.6);
-  at(about.y - 0.73 * h, right, h * 0.42, side, 243, 12.4);
+    at(work.bottom - pin.height, railCenter, titleY, workScale, -15, 12.33);
+  at(index.y - 0.56 * h, right, h * 0.47, side, 35, 12.9);
+  at(about.y - 0.73 * h, right, h * 0.42, side, 81, 14.1);
   at(
     about.y - 0.19 * h,
     w * 0.887,
     h * 0.218,
     small ? 46 : unit * 0.146,
-    299,
-    13.1,
+    74,
+    15.5,
   );
-  at(portrait.y - h * 0.67, right, h * 0.44, side, 317, 14.2);
+  at(portrait.y - h * 0.67, right, h * 0.44, side, 281, 16.6);
   at(
     portrait.y + portrait.height * 0.5 - h * 0.46,
     small ? w * 0.86 : portrait.x + portrait.width,
     h * 0.46,
     small ? unit * 0.174 : unit * 0.166,
-    360,
-    15.6,
+    348,
+    18.5,
   );
   at(
     skills.y - h * 0.57,
@@ -112,8 +112,8 @@ export function route(doc, viewport) {
     small ? right : w * 0.204,
     h * 0.48,
     small ? side : Math.min(w * 0.175, h * 0.242),
-    466,
-    19.9,
+    379,
+    19.1,
   );
   at(
     lab.y - h * 0.43,
@@ -123,14 +123,14 @@ export function route(doc, viewport) {
     502,
     21.8,
   );
-  at(lab.y, w * 0.858, h * 0.168, small ? 50 : unit * 0.157, 573, 23.8);
+  at(lab.y, w * 0.858, h * 0.168, small ? 50 : unit * 0.157, 342, 24.91);
   at(
     stage.y + stage.height * 0.35 - h * 0.37,
     right,
     h * 0.35,
     side,
-    609,
-    24.84,
+    421,
+    25.84,
   );
   at(journey.y - h * 0.64, right, h * 0.36, side, 688, 27.27);
   at(
@@ -138,18 +138,18 @@ export function route(doc, viewport) {
     w * 0.874,
     h * 0.225,
     small ? 50 : unit * 0.179,
-    710,
-    28.4,
+    704,
+    31.71,
   );
-  at(footer.y - h * 0.82, right, h * 0.42, side, 739, 29.6);
-  at(footer.y - h * 0.45, w * 0.657, h * 0.53, side * 1.3, 780, 31.2);
+  at(footer.y - h * 0.82, right, h * 0.42, side, 739, 32.7);
+  at(footer.y - h * 0.45, w * 0.657, h * 0.53, side * 1.3, 780, 34.3);
   at(
     limit,
     small ? w * 0.754 : w * 0.658,
     details.bottom - limit + (small ? 12 : 0),
     small ? 50 : unit * 0.131,
-    815,
-    33,
+    710,
+    37.42,
   );
   // The contact block can be shorter than the screen, particularly on
   // phones. Keep the landing at the actual bottom even on a short page.

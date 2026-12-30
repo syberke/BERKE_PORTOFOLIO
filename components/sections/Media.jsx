@@ -158,8 +158,8 @@ export default function Cover({ project, detail = false, still = false }) {
       <Frame media={media} controls={detail}>
         <Artwork project={project} />
       </Frame>
-      {project.id === "kajian" && !detail && (
-        <strong className="kajian-name">KajianQu</strong>
+      {["kajian", "umkm"].includes(project.id) && media.image && !detail && (
+        <strong className="kajian-name">{project.name}</strong>
       )}
     </div>
   );

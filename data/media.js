@@ -41,7 +41,14 @@ export const projects = {
   },
   mizan: { gallery: { ...slot }, detail: {} },
   ptc: { gallery: { ...slot }, detail: {} },
-  umkm: { gallery: { ...slot }, detail: {} },
+  umkm: {
+    gallery: {
+      ...slot,
+      image: "/portfolio/lokal.webp",
+      alt: "Illustration of a food stall at dusk",
+    },
+    detail: {},
+  },
   // ADD_MY_PROJECT_DATA — other keys correspond to the ids in data/portfolio.js
 };
 

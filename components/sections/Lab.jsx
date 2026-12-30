@@ -7,16 +7,19 @@ import { ArrowRight, Pause, Play } from "lucide-react";
 import Viewer from "../3d/Viewer";
 import { art } from "../../data/media";
 
+const Bits = dynamic(() => import("../world/Bits"), { ssr: false });
 const Badges = dynamic(() => import("../motion/Badges"), { ssr: false });
 const Orbits = dynamic(() => import("../motion/Orbits"), { ssr: false });
 const Field = dynamic(() => import("../3d/Field"), { ssr: false });
-const scenes = ["Alloy", "Orbit", "Gravity", "Waves", "Halftone"];
+const scenes = ["Alloy", "Orbit", "Gravity", "Waves", "Halftone", "Bits"];
+const order = [5, 0, 1, 2, 3, 4];
 const hints = [
   "Drag to turn the sculpture. Change the light and surface below.",
   "Tap the shape to change its orbit.",
   "Drag a label or press it to give it a push.",
   "Move across the lines to bend them.",
   "Move across the dots to shift the pattern.",
+  "Pilot the ship for 30 seconds. Catch blue bits and dodge red bugs.",
 ];
 const colors = [
   [1, 0.19, 0.035],
@@ -25,7 +28,7 @@ const colors = [
 ];
 const names = ["Vermilion", "Cobalt", "Lime"];
 export default function Lab() {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(5);
   const [warp, setWarp] = useState(1);
   const [tint, setTint] = useState(0);
   const [inView, setInView] = useState(false);
@@ -54,6 +57,7 @@ export default function Lab() {
       setPaused(false);
       setSupported(true);
     };
+    if (index === i) return;
     if (reduce || !document.startViewTransition) return commit();
     document.startViewTransition(() => flushSync(commit));
   }
@@ -66,22 +70,22 @@ export default function Lab() {
       <div className="inset">
         <span className="mono overline">
           <i />
-          03 / Playground
+          03 / Interactive experiments
         </span>
         <h2>
-          Motion lab<em>.</em>
+          Playground<em>.</em>
         </h2>
         <div className="experiments">
           <div className="lab-controls">
             <div role="group" aria-label="Choose experiment">
-              {scenes.map((name, i) => (
+              {order.map((i, slot) => (
                 <button
-                  key={name}
+                  key={i}
                   aria-pressed={index === i}
                   onClick={() => change(i)}
                 >
-                  <span className="mono">0{i + 1}</span>
-                  {name}
+                  <span className="mono">0{slot + 1}</span>
+                  {scenes[i]}
                   <ArrowRight />
                 </button>
               ))}
@@ -125,7 +129,19 @@ export default function Lab() {
               )}
             </div>
           </div>
-          <div className="lab-stage" ref={stage}>
+          <div className="lab-stage" data-scene={scenes[index]} ref={stage}>
+            {index === 5 && (
+              <div className="arcade">
+                <div className="arcade-screen">
+                  <Bits suspended={!inView} />
+                </div>
+                <div className="arcade-trim mono" aria-hidden="true">
+                  <i />
+                  Berke Arcade
+                  <span />
+                </div>
+              </div>
+            )}
             {index === 0 && (
               <Viewer
                 media={art}
@@ -140,7 +156,7 @@ export default function Lab() {
             {inView && index === 2 && (
               <Badges paused={paused} reduce={reduce} />
             )}
-            {inView && index >= 3 && (
+            {inView && (index === 3 || index === 4) && (
               <Field
                 key={index}
                 dots={index === 4}
@@ -148,7 +164,7 @@ export default function Lab() {
                 onSupport={setSupported}
               />
             )}
-            {!unavailable && !reduce && supported && (
+            {index !== 5 && !unavailable && !reduce && supported && (
               <button
                 onClick={() => setPaused(!paused)}
                 className="circle lab-pause"

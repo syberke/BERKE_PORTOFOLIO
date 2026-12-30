@@ -5,7 +5,7 @@ import { profilePhoto, getMedia } from "../../data/media";
 
 export default function Atlas() {
   return (
-    <section id="atlas" aria-label="Explore the portfolio">
+    <section id="atlas" aria-label="Choose a chapter">
       <div className="atlas-screen">
         <div className="atlas-rings" aria-hidden="true">
           <div />
@@ -14,10 +14,10 @@ export default function Atlas() {
         </div>
         <div className="atlas-title">
           <p className="mono">
-            <span /> Explore the portfolio
+            <span /> Choose a chapter
           </p>
           <h2>
-            In motion<em>.</em>
+            Studio files<em>.</em>
           </h2>
         </div>
         <div className="atlas-cards">
@@ -61,7 +61,7 @@ export default function Atlas() {
                 </svg>
               </div>
               <strong>
-                Motion lab <ArrowUpRight />
+                Playground <ArrowUpRight />
               </strong>
             </div>
           </a>

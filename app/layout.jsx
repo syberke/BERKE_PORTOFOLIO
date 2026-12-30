@@ -4,6 +4,8 @@ import "../components/3d/art.css";
 import "./globals.css";
 import "./story.css";
 import "./stage.css";
+import "./world/computer.css";
+import "./studio-story.css";
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",
@@ -15,7 +17,7 @@ export const metadata = {
   description:
     "Web and app projects by Qiageng Berke Jaisyurrohman, a BNSP-certified Junior Web Developer based in Bekasi, Indonesia.",
 };
-export const viewport = { themeColor: "#101010" };
+export const viewport = { themeColor: "#131322" };
 export default function RootLayout({ children }) {
   return (
     <html lang="en">

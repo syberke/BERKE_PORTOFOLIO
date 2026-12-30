@@ -1,6 +1,5 @@
 import World from "../../components/world/World";
 import "./world.css";
-import "./computer.css";
 
 export const metadata = {
   title: "Berke’s Studio · Interactive 3D Room",
