@@ -11,9 +11,10 @@ import { frames, blendFrame, screenMatrix } from "./projection.mjs";
 import {
   items as objects,
   view,
-  approach,
-  ocular,
   lensRadius,
+  crossing,
+  refit,
+  telescopePath,
   compass,
   angles,
   selected,
@@ -51,6 +52,10 @@ export default function Stage({
       const events = {};
       const flags = { fan: true, deck: false, rain: false, drapes: false };
       let latest = null,
+        route = "",
+        returning = false,
+        savedStation = "desk",
+        revision = 0,
         from = null,
         stopPose = null,
         endCamera = null,
@@ -59,7 +64,7 @@ export default function Stage({
         lastAmbient = 0,
         settled = true;
       const state = { progress: 0, amount: 0, dx: 0, dy: 0, pan: 0 };
-      let returning = false;
+
       let station = "desk",
         focusId = "",
         saved = null,
@@ -83,16 +88,22 @@ export default function Stage({
       };
       const measure = () => {
         const changed = w !== parent.clientWidth || h !== parent.clientHeight;
+        const old = w / h;
+        if (!changed || !parent.clientWidth || !parent.clientHeight) return;
+        revision++;
         w = parent.clientWidth;
         h = parent.clientHeight;
         if (!story && w && h && changed) {
-          const p = view(focusId || station, w, h, !!focusId);
+          if (saved) saved = refit(saved, old, w / h);
+          if (from) from = refit(from, old, w / h);
+          if (latest) latest = refit(latest, old, w / h);
+          // Resizing, including a mobile toolbar change, must not discard
+          // the view we will return to or move a free camera to another desk.
           baseLook =
             baseLook && !focusId && station !== "room"
-              ? turn(p, ...angles(baseLook))
-              : p;
+              ? refit(baseLook, old, w / h)
+              : view(focusId || station, w, h, !!focusId);
           if (stopPose) stopPose = baseLook;
-          if (saved) saved = turn(view(station, w, h), ...angles(saved));
         }
         invalidate();
       };
@@ -100,6 +111,15 @@ export default function Stage({
       observer.observe(parent);
       measure();
       function present(pin, width, height, frame) {
+        if (frame.revision !== revision || frame.generation !== finishId)
+          return;
+        latest = frame.pose;
+        if (!story) {
+          const fade = frame.iris ?? 0;
+          parent.style.setProperty("--iris", String(fade));
+          if (frame.veil || parent.style.getPropertyValue("--veil"))
+            parent.style.setProperty("--veil", String(frame.veil || 0));
+        }
         // Sync the mask to the displayed frame, even when the software
         // renderer finishes a frame later than the animation timeline.
         if (portal && !frame.idle) {
@@ -186,9 +206,13 @@ export default function Stage({
             String(Math.max(0, Math.min(1, (size / width - 0.66) / 0.29))),
           );
         }
-        if (matrix)
+        if (matrix && !monitor.hidden)
           monitor.style.transform = "matrix3d(" + matrix.join(",") + ")";
-        if (!pins?.current) return;
+        if (
+          !pins?.current ||
+          (pins.current.dataset.show === "false" && !!focusId)
+        )
+          return;
         const gap = width < 680 ? 48 : 42;
         for (const [index, o] of objects.entries()) {
           const label = pins.current.children[index];
@@ -236,27 +260,23 @@ export default function Stage({
         base[0] += state.dx + state.pan * 0.71;
         base[3] += state.pan;
         base[1] += state.dy;
-        let pose = base;
-        let radius = focusId === "ocular" ? Math.hypot(w, h) : 0;
-        if (from) {
-          const t = returning ? 1 - state.amount : state.amount;
-          if (focusId === "ocular" || returning) {
-            radius = lensRadius(t, w, h);
-            const origin = returning ? base : from;
-            const glass = returning ? from : base;
-            // Line up with the small eyepiece before moving along the barrel.
-            const aligned = ocular(1.48, w, h);
-            const ramp = t < 0.54 ? t / 0.54 : (t - 0.54) / 0.46;
-            const mix = ramp * ramp * (3 - 2 * ramp);
-            pose =
-              t < 0.54
-                ? approach(origin, aligned, mix)
-                : approach(aligned, glass, mix);
-          } else pose = approach(from, stopPose || base, t);
-        }
-
-        latest = pose;
+        const target = stopPose || base,
+          t = state.amount;
+        const flight = route === "lens" || returning;
+        const u = returning ? 1 - t : t;
+        const pose = from
+          ? flight
+            ? telescopePath(returning ? target : from, u, w, h)
+            : crossing(from, target, t)
+          : base;
+        const iris = flight ? Math.min(1, Math.max(0, (u - 0.905) / 0.092)) : 0;
+        // Conceal the change between cutaway and the enclosed room.
+        const veil =
+          from && (from[2] > 14 || target[2] > 14)
+            ? Math.max(0, 1 - Math.abs(pose[2] - 10) / 2.45)
+            : 0;
         const time = reduce.matches ? 0 : performance.now() / 1000;
+        const radius = flight ? lensRadius(u, w, h) : 0;
         const movement = movements(
           time,
           events,
@@ -273,6 +293,10 @@ export default function Stage({
           movement,
           idle,
           finish,
+          revision,
+          generation: finishId,
+          iris,
+          veil,
           time,
           radius,
         });
@@ -284,6 +308,7 @@ export default function Stage({
           (story && parent.hasAttribute("data-asleep"))
         )
           return;
+        if (engine.blocked?.() && !story) return;
         const now = performance.now();
         if (!dirty) {
           if (reduce.matches || !settled || roomRoot?.dataset.open === "true")
@@ -294,13 +319,24 @@ export default function Stage({
               hero?.getAttribute("data-paused") === "true")
           )
             return;
-          const cpu = canvas.dataset.engine === "cpu";
-          if (now - lastAmbient < (cpu ? 82 : 32)) return;
+          if (
+            now - lastAmbient <
+            (engine.low &&
+            !Object.values(events).some(
+              (start) => now / 1000 - Number(start) < 4,
+            )
+              ? 122
+              : canvas.dataset.engine === "webgl"
+                ? 33
+                : 81)
+          )
+            return;
           lastAmbient = now;
           compose(false, true);
           return;
         }
-        if (canvas.dataset.engine === "cpu" && now - lastAmbient < 29) return;
+        if (!story && canvas.dataset.engine === "cpu" && now - lastAmbient < 16)
+          return;
         lastAmbient = now;
         dirty = false;
         settled = false;
@@ -441,8 +477,10 @@ export default function Stage({
         let gesture = null;
         const spin = { yaw: 0, pitch: 0 };
         function clean() {
-          returning = false;
           highlight(null);
+          route = "";
+          returning = false;
+          clearTimeout(timeout);
           spinTween?.kill();
           travel?.kill();
           clearTimeout(finishTimer);
@@ -581,18 +619,22 @@ export default function Stage({
         });
         function fly(id, close = false, done = null) {
           const start = latest || baseLook;
-          const reverse = id === "back" && focusId === "ocular" && !from;
+          const reverse = id === "back" && focusId === "lens" && !from;
           clean();
+          route = id;
           returning = reverse;
-          if (close && !focusId) saved = start.slice();
-          if (!close && id !== "back") station = id;
+          if (close && !focusId) {
+            saved = (latest || baseLook).slice();
+            savedStation = station;
+          }
+          if (!close) station = id;
           focusId = close ? id : "";
           baseLook =
             id === "back" && saved
               ? saved.slice()
               : view(id === "back" ? "desk" : id, w, h, close);
+          if (id === "back") station = saved ? savedStation : "desk";
           if (!close) saved = null;
-
           const target = baseLook;
           stopPose = target;
           from = start;
@@ -603,10 +645,10 @@ export default function Stage({
             amount: 1,
             duration: reduce.matches
               ? 0
-              : returning
-                ? 1.32
-                : id === "ocular"
-                  ? 1.82
+              : id === "lens"
+                ? 2.38
+                : returning
+                  ? 1.47
                   : id === "inside"
                     ? 1.65
                     : id === "room" || start[2] > 14
@@ -614,7 +656,7 @@ export default function Stage({
                       : close
                         ? 0.94
                         : 1.05,
-            ease: id === "ocular" || returning ? "none" : "power2.inOut",
+            ease: id === "lens" || returning ? "none" : "power2.inOut",
             onUpdate: invalidate,
             onComplete: () => {
               returning = false;
@@ -647,6 +689,7 @@ export default function Stage({
         };
         onController({
           focus: fly,
+          refresh: invalidate,
           light: refreshLight,
           act(id) {
             events[id] = performance.now() / 1000;
@@ -745,6 +788,7 @@ export default function Stage({
         ))}
       </div>
       <div className="desk-lens" />
+      {!story && <div className="eyepiece" aria-hidden="true" />}
     </div>
   );
 }

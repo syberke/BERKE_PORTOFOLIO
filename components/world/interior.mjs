@@ -4,6 +4,7 @@ import {
   DoubleSide,
   PlaneGeometry,
   TextureLoader,
+  CanvasTexture,
   SRGBColorSpace,
   Scene,
 } from "three";
@@ -19,7 +20,7 @@ export async function lighting(day, full, signal) {
   const texture = new TextureLoader(),
     maps = {};
   const names = full
-    ? ["objects", "shell", "loft", "vista", "sky", "bay"]
+    ? ["objects", "shell", "loft", "vista", "sky"]
     : ["objects", "shell", "loft"];
   const jobs = await Promise.allSettled(
     names.map(async (name) => {
@@ -40,6 +41,33 @@ export async function lighting(day, full, signal) {
     for (const t of Object.values(maps)) t.dispose();
     throw Error("Room lighting unavailable");
   }
+  if (full) {
+    maps.bay = maps.sky;
+    const fabric = document.createElement("canvas");
+    fabric.width = 256;
+    fabric.height = 128;
+    const c = fabric.getContext("2d");
+    const shade = c.createLinearGradient(0, 0, 0, 128);
+    shade.addColorStop(0, "#2d0b2588");
+    shade.addColorStop(0.44, "#ffe2ac0a");
+    shade.addColorStop(1, "#2f0e2d7d");
+    for (let x = 0; x < 256; x++) {
+      const wave = Math.cos((x * Math.PI) / 16);
+      c.fillStyle =
+        "hsl(" +
+        (18 + wave * 3) +
+        " 61% " +
+        ((day ? 52 : 42) + wave * 11 + Math.sin(x * 0.73) * 1.3) +
+        "%)";
+      c.fillRect(x, 0, 1, 128);
+    }
+    c.fillStyle = shade;
+    c.fillRect(0, 0, 256, 128);
+    const sheet = new CanvasTexture(fabric);
+    sheet.flipY = false;
+    sheet.colorSpace = SRGBColorSpace;
+    maps.lining = sheet;
+  }
   return maps;
 }
 
@@ -52,6 +80,22 @@ export function glazing(name, x, y, z, width, height) {
   pane.name = name;
   pane.userData.glass = geometry.attributes.uv.array.slice();
   return pane;
+}
+// Baked pleats flare at the bottom. A flexible opaque lining travels with
+// each hem to cover the taper at the rail, even from a steep viewing angle.
+export function mountLinings(scene) {
+  for (const side of [-1, 1]) {
+    const geo = new PlaneGeometry(1.994, 6.16, 64, 1);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const u = geo.attributes.uv.getX(i);
+      pos.setZ(i, 0.032 * Math.cos(u * Math.PI * 16));
+    }
+    geo.translate(-0.24 + side * 4.812, 3.57, side < 0 ? 9.63 : 9.645);
+    const cloth = new Mesh(geo, new MeshBasicMaterial({ side: DoubleSide }));
+    cloth.name = "lining__" + (side < 0 ? "drapeL" : "drapeR");
+    scene.add(cloth);
+  }
 }
 export function mountGlass(scene) {
   scene.add(glazing("sky", -0.25, 3.62, 9.95, 9.33, 5.61));
@@ -87,7 +131,10 @@ export async function loadRoom(signal, full) {
       for (const t of Object.values(light.value)) t.dispose();
     throw Error("Unable to open the studio");
   }
-  if (full) mountGlass(scene);
+  if (full) {
+    mountGlass(scene);
+    mountLinings(scene);
+  }
   attachMaps(scene, light.value);
   return { scene, maps: light.value };
 }

@@ -1,6 +1,5 @@
-// Window coordinates sampled from the coastline. The near roofline moves
-// faster than the sky; the lower left of the original print contains a
-// second telescope and stays outside the viewing aperture.
+// Move the nearer shoreline faster than the hills. Leave a small overscan
+// margin at the edges of the animated panorama.
 export function vistaOffsets(pose, rear, time) {
   const [x, y, z] = pose;
   const slide = Math.tanh((x + (rear ? 0 : 3.61)) * 0.25) * (rear ? 1 : -1);
@@ -16,11 +15,11 @@ export function vistaUV(uv, out, offset) {
     const sky = Math.max(0, (v - 0.3) / 0.7);
     const parallax = 1 - 0.39 * sky;
     out[i] =
-      0.622 +
-      (u - 0.5) * (0.59 + zoom * 0.042) +
+      0.5 +
+      (u - 0.5) * (0.83 + zoom * 0.035) +
       slide * 0.05 * parallax +
       wind * sky;
     out[i + 1] =
-      0.54 + (v - 0.5) * (0.68 + zoom * 0.065) + rise * 0.072 * parallax;
+      0.5 + (v - 0.5) * (0.85 + zoom * 0.03) + rise * 0.045 * parallax;
   }
 }
