@@ -25,8 +25,12 @@
 
 Browser cloud memakai renderer CPU. Pengujian mencakup desktop dan pratinjau ponsel 320, 390 dan 412 piksel, klik monitor dan kucing, Berke OS, menu, filter, studi kasus, Bits, jeda dan Orbit. Performa WebGL pada GPU fisik dan keluaran suara dari speaker perangkat belum diukur.
 
-Perbaikan terakhir memakai faktor kamera yang sama untuk menentukan batas zoom dan memproyeksikannya. Buka PR #12 untuk SHA terakhir setelah revisi ultrawide.
+## Produksi dan navigasi
+
+[PR #12](https://github.com/syberke/BERKE_PORTOFOLIO/pull/12) masuk ke `main` pada [0a87cbb](https://github.com/syberke/BERKE_PORTOFOLIO/commit/0a87cbb0e55b07c1cb02bf96e0373c17b07d2c4a). [Deployment produksi](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/A3RPNr15TF7h2EuH12ZDknqC2CAF) berhasil. Kedua halaman merespons dengan HTTP 200 dan 15 aset produksi sama persis dengan berkas hasil build.
+
+Pada branch `fix/studio-navigation`, `components/world/World.jsx` memilih tombol dari elemen ruangan yang aktif. Dengan begitu, ScrollSmoother bisa menyelesaikan pembaruan saat berpindah halaman tanpa mengakses ref lama. Dua putaran dari 3D Room ke Story dan kembali lewat Explore my room berhasil di browser lokal tanpa peringatan GSAP. Lint, pengecekan tipe, 14 tes, build Next.js dan ekspor statis juga lulus. Status merge dan URL deployment perbaikan ada di [PR #13](https://github.com/syberke/BERKE_PORTOFOLIO/pull/13).
 
 ## Resume prompt
 
-Baca HANDOFF.md, periksa git status dan PR #12. Jika sudah merged, lanjut dari main dan cocokkan deployment produksi dengan SHA merge. Jika masih terbuka, ambil feat/living-room dan cek hasil Vercel. Jalankan npm run check setelah perubahan, merge aman hanya setelah preview berhasil, lalu periksa /, /world, /studio/studio.glb dan /media/pad.glb di jaisyporto.vercel.app. Pertahankan sumber fakta dari CV dan chat.
+Baca HANDOFF.md, cek git status dan PR #13 (fix/studio-navigation). Lanjutkan dari main jika PR sudah digabung. Jika masih terbuka, cek branch kerja dan preview Vercel sebelum merge aman. Jalankan npm run check setelah perubahan. Cek /, /world, perpindahan Story ↔ 3D Room, /studio/studio.glb dan /media/pad.glb di jaisyporto.vercel.app. Pertahankan sumber fakta dari CV dan chat.

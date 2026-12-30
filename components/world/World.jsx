@@ -166,7 +166,7 @@ export default function World() {
               ease,
               duration: 0.66,
             });
-            gsap.from(".room-tools > *,.room-dock > *", {
+            gsap.from(el.querySelectorAll(".room-tools > *,.room-dock > *"), {
               y: 16,
               opacity: 0,
               stagger: 0.055,
@@ -236,7 +236,9 @@ export default function World() {
         ]);
       };
     },
-    { scope: root },
+    // ScrollSmoother refreshes plain objects while route changes detach refs.
+    // Scope DOM lookups to the mounted element above, leaving its context unscoped.
+    { dependencies: [] },
   );
   function tell(text) {
     const el = message.current;
