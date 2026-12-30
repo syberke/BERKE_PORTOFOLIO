@@ -1,4 +1,4 @@
-"""Build the original desk, its lighting and the UV lightmap for the site.
+"""Build the original studio, its lighting and the UV lightmap for the site.
 Run from the repository root with Blender 4.3. See README for the pipeline.
 """
 import bpy, bmesh, math, os, random, sys, struct
@@ -44,10 +44,17 @@ def tone(key):
  materials[key]=m
  return m
 group="shell"
+action=""
+def rig(name=""):
+ global action
+ action=name
 def obj(mesh,color,loc,angles=(0,0,0)):
- o=bpy.data.objects.new(group,mesh)
+ o=bpy.data.objects.new(group+("__"+action if action else ""),mesh)
  scene.collection.objects.link(o)
  o.location=loc;o.rotation_euler=angles
+ # Keep a warm ambient term on fur hidden by the resting paw.
+ if action in {"head","body","paw","earL","earR","tail","tongue","mouth"} and ":" not in color:
+  color+=":0.43"
  o.data.materials.append(tone(color))
  return o
 def geo(bm,c,p,dim,r=(0,0,0),bevel=0,smooth=False):
@@ -141,10 +148,17 @@ def stack(x,y,z,n):
   z+=h+.007
  return z
 # Shell, window, desk and peripherals, in metres. Blender Z maps to Three Y.
-box('323455',0,1.63,2.96,14,.12,8.12)
-box('22253e',-5.71,-1.9,2.88,.15,7.2,8.32)
-box('302232',5.71,-1.9,2.88,.15,7.2,8.32)
-box('321f31',0,-.7,-.19,12,8,.16)
+# Open front and right wall section for an unobstructed view of the loft.
+box('363c68',0,1.77,3.236,17.6,.42,8.55,.045)
+box('2a355c',-8.604,-4.17,3.24,.39,11.92,8.55,.048)
+box('501f31',0,-4.21,-1.32,17.62,12.31,.63,.08)
+box('271a37',0,-4.21,-1.65,17.4,12.09,.22,.06)
+box('b85b39',0,-10.374,-1.156,17.54,.04,.078,.01)
+for x in [-4.24,4.24]:
+ box('6d3625',x,0,-.527,1.68,2.95,1.073,.04)
+ for j in range(2):
+  box(walnut,x,-1.488,-.272-.415*j,1.58,.069,.39,.018)
+  box(ink,x,-1.54,-.232-.415*j,.377,.076,.066,.023)
 box('ad5d37',0,-.066,1.23,10.48,3.29,.154,.051)
 box('573041',0,-1.60,1.126,10.27,.126,.12,.02)
 for x in [-4.24,4.24]:
@@ -165,8 +179,10 @@ for j in range(19):
 for x in [-5.49,-3.64,-1.69]:box('251c32',x,1.28,3.84,.087,.203,4.45)
 for z in [1.70,3.43,5.97]:box('251c32',-3.59,1.27,z,3.87,.18,.075)
 box('83412c',-3.59,1.22,1.644,4.045,.43,.116,.026)
+rig('blinds')
 for i in range(8):
  box(shadow,-3.59,1.084,5.87-i*.149,4.0,.208,.045,.012,(.21,0,0))
+rig('')
 for x in [-5.04,-1.943]:box(sand,x,1.054,5.36,.019,.02,1.131)
 wire(ink,[(-1.941,1.04,5.821),(-1.954,.994,4.451),(-1.921,1,3.913)],.009)
 ball(orange,-1.921,1,3.872,.055,.056,.113)
@@ -177,9 +193,11 @@ front('342445',-.531,1.387,4.438,.604,.016,40)
 for j in range(8):
  box('ff552b:0.32',-.528,1.374,4.411-j*.086,1.32,.009,.014+j*.005)
 lettering('LATE SHIFT','ffdeb0:0.52',-.522,1.354,5.171,.499)
+rig('photo')
 box('d7ccb0',.972,1.499,4.663,.93,.03,1.276)
 picture('portfolio/profile.webp',.965,1.476,4.729,.826,.984,.45)
 lettering("ID.  001",ink,.952,1.441,4.116,.109,mono)
+rig('')
 for x in [-.979,.851,1.184]:
  box('e5ac76',x,1.401,5.303 if x>0 else 5.613,.246,.012,.078,0,(.0,.19,.0))
 # Right shelf and records.
@@ -187,21 +205,27 @@ for z in [2.862,4.366]:
  box(oak,3.569,1.03,z,3.661,.943,.132,.025)
  for x in [2.1,4.984]:box(ink,x,1.393,z-.24,.082,.176,.498)
  box("ff902f:2.45",3.612,.66,z-.076,3.295,.033,.022)
+rig('books')
 books(1.891,1.05,2.934,8,1.09)
+rig('')
 stack(4.495,1.021,2.934,3)
 plant(4.846,.963,4.435,.961)
 books(3.30,1.074,4.434,6,.926)
 box(shadow,2.542,1.10,4.908,1.09,.54,.92,.054)
+rig('vinyl')
 front(ink,2.542,.816,4.909,.396,.058,36)
 front('773f51',2.542,.777,4.91,.292,.044,36)
 front('fc6326:0.45',2.542,.731,4.91,.134,.056)
+rig('trophy')
 # Trophies and small plant.
 cylinder(ink,3.488,.985,3.012,.248,.158)
 cylinder('ffd462',3.488,.985,3.216,.062,.319)
 cylinder('ffcc49',3.488,.985,3.52,.113,.397,top=.29)
 for dx in [-1,1]:
  wire('ffb340',[(3.488+dx*.217,.985,3.647),(3.488+dx*.392,.985,3.676),(3.488+dx*.4,.985,3.484),(3.488+dx*.139,.985,3.423)],.024)
+rig('plant')
 plant(-4.44,.793,1.309,1.397)
+rig('')
 # Cabling and soft desk mat.
 box('232131',.018,-.59,1.332,4.531,1.79,.041,.018)
 box('433749',.018,-.59,1.356,4.454,1.691,.011)
@@ -240,6 +264,7 @@ for s in (-1,1):
   front('6c4746',x,-.011,z,a*.757)
   front(ink,x,-.04,z,a*.37)
 box('957765',-.258,-.976,1.422,2.21,.679,.121,.049)
+rig('keys')
 for j in range(4):
  for i in range(14):
   if j==3 and 3<i<10:continue
@@ -247,6 +272,7 @@ for j in range(4):
   x=-1.222+i*.148+(w-.132)/2
   col=orange if (i==0 and j==0) or (i==13 and j==2) else ('b39784' if i in (0,13) else ivory)
   box(col,x,-.749-j*.151,1.519,w,.136,.089,.019)
+rig('')
 wire(ink,[(1.25,-1.01,1.443),(1.209,-.58,1.434),(1.371,-.236,1.396),(1.057,.256,1.365)],.02)
 ball(sand,1.291,-1.086,1.484,.372,.511,.217)
 box(shadow,1.291,-1.004,1.585,.035,.09,.042)
@@ -254,16 +280,20 @@ box(shadow,1.291,-1.004,1.585,.035,.09,.042)
 cylinder(orange,-2.905,.414,1.393,.477,.159)
 cylinder('ffc274:0.5',-2.905,.414,1.483,.426,.032)
 wire('592638',[(-2.88,.409,1.52),(-3.101,.55,2.626),(-2.68,.43,3.41),(-2.592,.209,3.536)],.061)
+rig('lamp')
 cylinder('fb5720',-2.592,.193,3.218,.627,.536,top=.226,n=32)
 cylinder('ffb34f:4',-2.592,.193,2.939,.622,.056,n=32)
 ball('ffdd96:5',-2.592,.193,2.898,.284,.285,.196)
+rig('')
 front(ink,-2.905,-.027,1.42,.058)
 box('424059',-2.948,-.614,1.483,1.49,.96,.284,.069)
 box(sand,-2.948,-.614,1.631,1.477,.94,.18,.048)
 box(shadow,-2.948,-.647,1.725,1.041,.134,.044,.014)
+rig('cart')
 box('454064',-2.895,-.626,1.921,.721,.162,.558,.048)
 box('ed6744',-2.895,-.717,1.956,.54,.017,.353)
 lettering("BITS","fff1b3:0.55",-2.895,-.734,1.96,.262)
+rig('')
 for x in [-3.441,-3.222]:box(orange,x,-.955,1.762,.152,.108,.072,.019)
 wire(ink,[(-2.692,-1.07,1.518),(-2.426,-1.348,1.367),(-2.196,-1.563,1.354),(-1.975,-1.344,1.413)],.018)
 box(shadow,-1.84,-1.17,1.469,.817,.415,.153,.074,(0,0,-.12))
@@ -275,30 +305,28 @@ box(red,2.788,-.64,1.554,1.184,.93,.429,.129)
 box(orange,2.788,-.628,1.693,1.067,.827,.264,.095)
 for i in range(3):
  for j in range(3):box(ivory,2.643+i*.151,-.699-j*.109,1.848,.123,.082,.051,.019)
+rig('phone')
 box(red,2.788,-.309,1.981,1.176,.3,.205,.097)
 for dx in [-.482,.482]:ball(orange,2.788+dx,-.334,1.934,.363,.44,.392)
+rig('')
 wire('b02e38',[(3.322,-.2,1.938),(3.525,-.551,1.817),(3.53,-1.032,1.506),(3.356,-1.333,1.373),(2.866,-1.228,1.375),(2.892,-1.052,1.49)],.037)
-# Cat sleeping on the right-hand book stack.
-z=stack(4.241,-.377,1.312,4)
-ball('fadba9',4.172,-.391,z+.27,1.057,.621,.597)
-ball('ffdead',3.922,-.614,z+.484,.647,.591,.611)
-for d in [-1,1]:
- cylinder('f5b672',3.922+d*.201,-.594,z+.747,.134,.305,(0,.24*d,0),.002,8)
- front(ink,3.922+d*.13,-.905,z+.495,.032,.027,10)
-front(red,3.922,-.928,z+.444,.023,.02,8)
-wire('eea15b',[(4.632,-.465,z+.351),(4.693,-.526,z+.09),(4.355,-.706,z+.096),(4.15,-.703,z+.15)],.073)
+stack(4.241,-.377,1.312,4)
+plant(4.35,-.49,1.82,.91)
 # Desktop mug, pencils, floppy disks and cork board notes.
 cylinder(sea,2.59,.609,1.607,.25,.574,top=.287)
 cylinder('4e2834',2.59,.609,1.891,.26,.031)
 for i in range(7):
  cylinder([orange,sand,yellow,red,navy][i%5],2.59+R(-.161,.161),.61+R(-.12,.12),2.055,.025,R(.701,1.12),(R(-.2,.2),R(-.24,.24),0),n=7)
+rig('floppy')
 for j in range(3):
  x=-4.43+j*.132;y=-.685-j*.138;z=1.357+j*.044
  box([orange,sea,ink][j],x,y,z,.698,.674,.042,.011)
  box(sand,x,y-.094,z+.023,.53,.297,.01)
  box('8a8a96',x,y+.228,z+.024,.347,.206,.012)
+rig('')
 for i,c in enumerate([yellow,rose,sea]):
  box(c,.871+.333*i,1.444,3.762+.066*i,.294,.019,.268,.002,(0,.13*(i-1),0))
+exec((Path(__file__).with_name('loft.py')).read_text())
 # Soft, warm task lighting and cool dusk reflected in the back wall.
 light('window',(-3.44,.94,3.94),(.34,.46,1),284,3.21,(.14,-1,1.31))
 light('amber',(-2.6,.127,2.714),(1,.284,.057),132,.44)
@@ -327,7 +355,7 @@ def photo(name,eye,focus,lens,w,h,samples):
 if 'bake' in sys.argv:
  exec((Path(__file__).with_name('bake.py')).read_text())
 elif 'posters' in sys.argv:
- photo("studio",(0,-9.52,4.63),(0,0,2.82),33.9,1700,1050,24)
+ photo("studio",(8.4,-23.6,15.6),(-.72,-4,1.58),27.7,1700,1050,16)
  photo("entrance",(-4.03,-6.42,3.73),(-1.64,.04,2.70),28.56,1680,1020,20)
 else:
- photo("study",(0,-9.52,4.63),(0,0,2.82),33.9,1160,688,5)
+ photo("study",(8.4,-23.6,15.6),(-.72,-4,1.58),27.7,1160,742,4)

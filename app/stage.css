@@ -468,3 +468,106 @@ body:has(.hero[data-paused="true"]) .narrative * {
     background-image: url(/studio/studio.webp);
   }
 }
+/* The floor plan is an open 3D scene. Alpha beyond its walls must never
+   reveal the poster from the preceding view. */
+.studio-stage:has(.desk-canvas:is([data-engine="cpu"], [data-engine="webgl"])) {
+  background: radial-gradient(
+    ellipse at 51% 37%,
+    #483753 0%,
+    #241f3a 48%,
+    #100f21 89%
+  );
+}
+.studio-stage.playable {
+  background-size: contain;
+  --unit: 1;
+}
+.playable[data-wide="true"]:before {
+  content: "";
+  position: absolute;
+  left: 17%;
+  width: 66%;
+  height: 21%;
+  bottom: 9%;
+  background: #040417ad;
+  filter: blur(55px);
+  border-radius: 50%;
+}
+.studio-stage[data-wide="true"]
+  :is(.lamp-light, .window-light, .screen-light, .rain-glass) {
+  scale: var(--unit);
+  transform-origin: center;
+}
+.floor-glow,
+.steam {
+  position: absolute;
+  pointer-events: none;
+}
+.floor-glow {
+  top: var(--light-y);
+  left: var(--light-x);
+  width: calc(475px * var(--unit));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(#ffb24d8c, #ff73262b 31%, transparent 66%);
+  mix-blend-mode: screen;
+}
+[data-reading="false"] .floor-glow {
+  background: radial-gradient(#494171, #33245170 36%, transparent 71%);
+  mix-blend-mode: multiply;
+}
+[data-reading="false"] .studio-stage:after {
+  box-shadow: inset 8vw 0 16vw #0b092459;
+}
+.steam {
+  top: var(--steam-y);
+  left: var(--steam-x);
+  scale: var(--unit);
+}
+.steam i {
+  position: absolute;
+  bottom: 0;
+  left: -8px;
+  border-radius: 50%;
+  width: 24px;
+  height: 48px;
+  filter: blur(8px);
+  background: #ffe8d489;
+  opacity: 0;
+  animation: espresso 3.2s ease infinite;
+}
+.steam i:nth-child(2) {
+  animation-delay: -1.04s;
+}
+.steam i:nth-child(3) {
+  animation-delay: -2.09s;
+}
+@keyframes espresso {
+  0% {
+    transform: translate(0, 0) scale(0.28);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.44;
+  }
+  65% {
+    transform: translate(14px, -86px);
+  }
+  100% {
+    transform: translate(-9px, -145px) scale(1.4);
+    opacity: 0;
+  }
+}
+.crt-boot {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #251c3750, transparent),
+    url(/media/coast.webp) center/cover;
+  opacity: var(--boot, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    display: none;
+  }
+}

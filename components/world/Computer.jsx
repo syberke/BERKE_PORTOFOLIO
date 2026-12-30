@@ -171,6 +171,7 @@ export default function Computer({ initial, onExit }) {
   return (
     <dialog
       className="computer"
+      data-inside={initial === "computer"}
       ref={panel}
       aria-label="Berke OS"
       onCancel={(e) => {

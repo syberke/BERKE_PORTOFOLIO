@@ -26,12 +26,12 @@ npm start
 | --- | --- |
 | `app/` | App Router layout, metadata, local Manrope font, section composition and responsive CSS |
 | `components/3d/` | Meshopt loader, WebGL scene, GLSL, effects, render fallbacks and shader lab |
-| `components/world/` | Studio camera, scene, 12 objects, Berke OS, Bits and software renderer |
+| `components/world/` | Studio camera, scene, 21 objects, Berke OS, Bits and software renderer |
 | `components/motion/` | Intro, Lenis, ScrollTrigger, gesture navigation, orbit, physics, dialog and marquee |
 | `components/sections/` | Hero, media slots, reel, gallery, profile, credentials, lab and contact |
 | `data/portfolio.js` | Verified profile, skills, project details, training, awards and certificate IDs |
 | `data/media.js` | Replaceable hero, project cards, case studies, video, Rive and model URLs |
-| `public/media/` | Continuous sculpture GLB, matching poster, turn strips and grain |
+| `public/media/` | Story gamepad and lab sculpture GLBs, their posters, 36-view strips and grain |
 | `public/portfolio/` | Existing image sources and muted KajianQu preview |
 | `scripts/` | Geometry generator and regression tests |
 | `types/` | Browser declarations used by `tsconfig.check.json` |
@@ -54,8 +54,8 @@ mizan: {
 
 - Provide `image` as a poster. Add `video` for an inline muted loop, or `model` for a GLB or glTF. Priority is video, model, image, then a typographic cover. A detail entry inherits gallery values. Set a value to an empty string to clear an inherited source.
 - To replace the hero object, set `hero.model`, `hero.image` and `hero.alt`. Set `alloy: false` to use the model’s own materials and clear `turns` to avoid showing old angles. Use a static mesh with normals, either uncompressed or Meshopt-compressed. If supplying glTF, keep its buffers and textures reachable relative to the manifest. Use GLB for a single URL.
-- The original procedural model is built by `npm run model`. This command rewrites `public/media/continuous.glb`. Changing the shape also requires replacing the poster and the optional six WebP strips of six consecutive views each. The existing stills were rendered from the mesh with the same GLSL in OpenGL ES.
-- The portfolio serves the model from its own origin. The separate [CDN copy](https://berke-sculpture-preview.vercel.app/media/continuous.glb) lets you inspect the release asset. WebGL 2 loads on demand at up to 1.5 DPR. Rendering stops offscreen or when paused. Browsers without WebGL load the strips only on manual rotation. Reduced motion and data saving use a still.
+- The procedural Alloy experiment model is built by `npm run model`. This command rewrites `public/media/continuous.glb`. Changing the shape also requires replacing the poster and the optional six WebP strips of six consecutive views each. The existing stills were rendered from the mesh with the same GLSL in OpenGL ES.
+- The portfolio serves the model from its own origin. The separate [Alloy CDN copy](https://berke-sculpture-preview.vercel.app/media/continuous.glb) lets you inspect the release asset. WebGL 2 loads on demand at up to 1.5 DPR. Rendering stops offscreen or when paused. Browsers without WebGL use rendered strips for scroll and manual rotation. Reduced motion and data saving use a still.
 - Set `reel.video` to replace the 18-second timeline. Set `riveFile` to a .riv URL to replace the Orbit indicator. The default is an original Lottie loop. Replace the stylized profile and mountain imagery with personal photos when ready.
 
 ## Runtime and compatibility
@@ -87,15 +87,17 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 
 ## Two portfolio modes
 
-[Story](https://jaisyporto.vercel.app/) moves a single sculpture from the cover through the cards and the remaining chapters. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. Behind it, the same studio camera moves between the monitor, portrait, game and phone. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
+[Story](https://jaisyporto.vercel.app/) moves a retro gamepad from the cover through the cards and the remaining chapters. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. The desk camera follows the introduction and fades into a solid ground for the project index. Hover or focus a row for a file preview. On small screens each row carries a thumbnail. The Playground opens with a working arcade and includes five motion experiments. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
 
 [Berke’s studio](https://jaisyporto.vercel.app/world) is an original single-room scene. The desk and wall objects open the same verified portfolio content as Story. Aki, Mio and Ren are available as desktop avatars.
 
 | Control | Action |
 | --- | --- |
-| Drag horizontally, scroll or use the arrows | Pan across the desk or tour camera angles |
+| Drag horizontally, scroll or use the arrows | Pan across the room or tour the camera angles |
 | Click an object, its dot or its entry under Objects | Interact with it, including while the markers are switched off |
-| Open computer | Launch Berke OS with seven apps, the WIB clock, avatar switcher and window controls |
+| Open computer | Zoom into the CRT to launch Berke OS with seven apps, the WIB clock, avatar switcher and window controls |
+| Pet the cat | Zoom in to watch the cat raise its paw, blink and groom. The sound button mutes the meow |
+| Click the chair, fan, stereo, cushions, coffee, plants, window or lamps | Spin, switch or move the object. The record player animation is silent |
 | Play Bits or select the console | Collect blue bits for 30 seconds and avoid red bugs. A streak boosts your score |
 | A/D, arrows, drag or touch controls | Move the ship |
 | P or Pause | Pause a game. Minimizing the game or leaving the tab also pauses it |
@@ -105,17 +107,19 @@ Story uses Lenis, and the room uses ScrollSmoother with ScrollTrigger and Scroll
 
 ## Studio assets
 
-The checked-in `public/studio/studio.glb` contains two Meshopt-compressed meshes. Their two WebP lighting atlases load separately. `components/world/renderer.js` maps the files by mesh name. Static posters remain in place while loading. A worker renders the same geometry on CPU when WebGL 2 is unavailable. The object list and computer shortcuts work even without the renderer.
+The checked-in `public/studio/studio.glb` contains 3 static meshes and 31 moving meshes. The Meshopt GLB and the three WebP lighting atlases load separately. Motion pivots live in `components/world/motion.mjs`. A worker caches depth and color for stationary geometry between frames. `components/world/renderer.js` maps the files by mesh name. Static posters remain in place while loading. A worker renders the same geometry on CPU when WebGL 2 is unavailable. The object list and computer shortcuts work even without the renderer.
 
 To rebuild the assets from source with Blender 4.3, run these commands after npm ci. This is optional for deployment. Blender uses the default font when the local Bebas Neue and DM Mono fonts are absent. The scene references the existing coast art and stylized profile under public.
 
 ```sh
 export STUDIO_BUILD=../studio
-RES=1792 RAYS=44 blender -b -t 6 -P scripts/studio/room.py -- bake
+RES=1792 RAYS=29 blender -b -t 6 -P scripts/studio/room.py -- bake
 blender -b -t 5 -P scripts/studio/room.py -- posters
 node scripts/studio/pack.mjs
 node scripts/studio/check.mjs
+blender -b -t 6 -P scripts/studio/pad.py
+node scripts/studio/pad.mjs
 npm run check
 ```
 
-Edit the object positions in `components/world/objects.mjs` alongside any geometric changes in Blender. Keep the paired UV atlases, GLB and two posters together. The build scratch directory contains intermediate PNG and binary files and five sample renders. Only the packaged files in `public/studio` belong in a release.
+Edit the object positions in `components/world/objects.mjs` alongside any geometric changes in Blender. Keep the three UV atlases, GLB and two posters together. The build scratch directory contains intermediate PNG and binary files and five sample renders. Commit the packaged files in `public/studio` and `public/media/pad*`. The original meow effect is stored in `public/studio/meow.mp3`. It only plays after a user gesture.

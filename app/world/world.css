@@ -18,7 +18,7 @@ html:has(.room.frozen) {
   position: fixed;
 }
 .room-film {
-  height: 625svh;
+  height: 1020svh;
 }
 .room-scroll {
   pointer-events: none;
@@ -306,7 +306,6 @@ html:has(.room.frozen) {
 }
 .desk-index,
 .computer {
-  color: inherit;
   margin: auto;
   padding: 0;
   border: none;
@@ -490,4 +489,135 @@ html:has(.room.frozen) {
   .room * {
     transition: none !important;
   }
+}
+.room-pins[data-wide="true"] button {
+  width: 32px;
+  height: 32px;
+}
+.room-pins[data-wide="true"] i {
+  width: 10px;
+  height: 10px;
+  border-width: 1px;
+}
+.room-pins[data-wide="true"] i:before {
+  inset: 8px;
+}
+.room-pins[data-wide="true"]
+  button:not(
+    :is(
+      [data-id="computer"],
+      [data-id="cat"],
+      [data-id="game"],
+      [data-id="fan"],
+      [data-id="sofa"],
+      [data-id="light"],
+      [data-id="deck"],
+      [data-id="cup"],
+      [data-id="clock"],
+      [data-id="chair"],
+      [data-id="rain"],
+      [data-hover],
+      :focus-visible
+    )
+  ) {
+  visibility: hidden;
+}
+.room-pins[data-wide="true"] button[data-id="computer"] i {
+  width: 15px;
+  height: 15px;
+}
+.room[data-loading="true"] .room-feedback {
+  display: none;
+}
+.room-tools {
+  white-space: nowrap;
+}
+.view-steps .exit-detail {
+  padding-inline: 12px;
+  color: #ffad7d;
+}
+@media (max-width: 520px) {
+  .room .room-intro strong {
+    display: none;
+  }
+  .room-pins[data-wide="true"]
+    button:not(
+      :is(
+        [data-id="computer"],
+        [data-id="cat"],
+        [data-id="fan"],
+        [data-id="sofa"],
+        [data-id="deck"],
+        [data-id="rain"],
+        [data-hover],
+        :focus-visible
+      )
+    ) {
+    visibility: hidden;
+  }
+  .room-pins[data-wide="true"] button {
+    width: 36px;
+    height: 36px;
+  }
+  .room-pins[data-wide="true"] i:before {
+    inset: 9px;
+  }
+  .room-dock:before {
+    content: "Drag to look  ·  Scroll to tour";
+    font-size: 12px;
+    opacity: 0.86;
+    line-height: 1.6;
+  }
+  .room-dock:has(.exit-detail):before {
+    display: none;
+  }
+}
+@media (min-width: 630px) {
+  .desk-index {
+    width: min(796px, 91vw);
+  }
+  .desk-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 36px;
+  }
+}
+@media (max-height: 510px) {
+  .room-dock:before {
+    display: none;
+  }
+}
+
+.mobile-room-title {
+  display: none;
+}
+.room[data-inspect="cat"] .room-pins [data-id]:not([data-id="cat"]),
+.room[data-inspect="cup"] .room-pins [data-id]:not([data-id="cup"]) {
+  visibility: hidden;
+}
+@media (max-width: 520px) and (min-height: 660px) and (max-aspect-ratio: 13/20) {
+  .mobile-room-title {
+    display: block;
+    position: fixed;
+    pointer-events: none;
+    top: 19dvh;
+    left: 0;
+    right: 0;
+    text-align: center;
+    letter-spacing: -0.065em;
+    font-size: clamp(30px, 9.3vw, 50px);
+    font-weight: 720;
+    opacity: 0;
+    transition: opacity 0.38s;
+  }
+  .mobile-room-title span {
+    color: var(--heat);
+  }
+  .room[data-open="false"][data-inspect=""]:has(.playable[data-wide="true"])
+    .mobile-room-title {
+    opacity: 1;
+  }
+}
+.room:has(.computer[open][data-inside="true"]) .playable {
+  visibility: visible;
 }

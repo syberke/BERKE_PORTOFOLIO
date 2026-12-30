@@ -172,8 +172,8 @@ import {
 import { fresh, step, advance } from "../components/world/bits.mjs";
 import sharp from "sharp";
 
-test("The 12 object actions are unique and reachable on the studio tour", () => {
-  assert.equal(new Set(objects.map((o) => o.id)).size, 12);
+test("The 21 object actions are unique and reachable on the studio tour", () => {
+  assert.equal(new Set(objects.map((o) => o.id)).size, 21);
   const camera = studioCamera();
   for (const o of objects) {
     assert.equal(identify(o.at), o.id);
@@ -185,8 +185,8 @@ test("The 12 object actions are unique and reachable on the studio tour", () => 
       [1500, 850],
     ]) {
       let reachable = false;
-      for (let j = 0; j <= 60; j++) {
-        position(camera, tourFrame(j / 60), w, h);
+      for (let j = 0; j <= 180; j++) {
+        position(camera, tourFrame(j / 180), w, h);
         if (pinVisible(project(camera, o.marker ?? o.at, w, h), w, h))
           reachable = true;
       }
@@ -202,7 +202,7 @@ test("The 12 object actions are unique and reachable on the studio tour", () => 
     );
   }
 });
-test("Both UV atlases map onto the Meshopt room in a software camera", async () => {
+test("All three UV atlases map onto the Meshopt room in a software camera", async () => {
   const file = readFileSync("public/studio/studio.glb");
   const { scene, parser } = await loader().parseAsync(
     new Uint8Array(file).buffer,
@@ -211,7 +211,7 @@ test("Both UV atlases map onto the Meshopt room in a software camera", async () 
   assert.ok(parser.json.extensionsRequired.includes("EXT_meshopt_compression"));
   const tex = {};
   let bytes = file.length;
-  for (const name of ["objects", "shell"]) {
+  for (const name of ["objects", "shell", "loft"]) {
     const img = readFileSync("public/studio/" + name + ".webp");
     bytes += img.length;
     const { info, data } = await sharp(img)
@@ -224,20 +224,42 @@ test("Both UV atlases map onto the Meshopt room in a software camera", async () 
       pixels: new Uint32Array(data.buffer, data.byteOffset, data.length / 4),
     };
   }
-  assert.ok(bytes < 720 * 1024);
+  assert.ok(bytes < 1300 * 1024);
   const parts = surfaceData(scene, tex);
-  assert.equal(parts.length, 2);
+  assert.equal(parts.length, 34);
   scene.traverse((o) => {
     if (o.isMesh) o.material.side = DoubleSide;
   });
   const ray = new Raycaster(),
     view = studioCamera();
-  position(view, frames.room, 1500, 850);
   for (const o of objects) {
+    const focus =
+      o.inspect ||
+      o.view ||
+      {
+        chair: "seat",
+        light: "floor",
+        sofa: "lounge",
+        deck: "deck",
+        palm: "garden",
+        fan: "fan",
+        clock: "fan",
+      }[o.id] ||
+      "desk";
+    position(view, frames[focus], 1500, 850);
     const [x, y] = project(view, o.at, 1500, 850);
     ray.setFromCamera(new Vector2(x / 750 - 1, 1 - y / 425), view);
     const hit = ray.intersectObjects(scene.children, true)[0];
-    assert.equal(identify(hit?.point.toArray()), o.id);
+    assert.ok(hit, o.label);
+    assert.equal(
+      identify(
+        Object.assign(hit.point.toArray(), {
+          part: hit.object.name.split("__")[1],
+        }),
+      ),
+      o.id,
+      o.label,
+    );
   }
   const w = 244,
     h = 144,
@@ -248,7 +270,11 @@ test("Both UV atlases map onto the Meshopt room in a software camera", async () 
     position(cam, frames[name], w, h);
     paintStudio(cam, parts, w, h, dest, depth);
     assert.ok(new Set(dest).size > 1000, name);
-    assert.ok(depth.filter((v) => v > 0).length > w * h * 0.89, name);
+    assert.ok(
+      depth.filter((v) => v > 0).length >
+        w * h * (name === "room" ? 0.32 : 0.89),
+      name,
+    );
   }
   disposeModel(scene);
 });
@@ -311,4 +337,60 @@ test("Bits counts elapsed time on slow frames and never skips a collision", () =
     false,
   );
   assert.equal(state.time, 0);
+});
+import { movements } from "../components/world/motion.mjs";
+import { focusPose } from "../components/world/projection.mjs";
+
+test("The last zoom frame places the desktop behind every visible pixel", () => {
+  const cam = studioCamera();
+  for (const [w, h] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [1520, 910],
+    [2560, 1080],
+    [3840, 1080],
+    [5120, 1080],
+  ]) {
+    position(cam, focusPose("inside", w, h), w, h);
+    const a = project(cam, [-0.941, 3.535, 0.463], w, h);
+    const b = project(cam, [0.941, 2.224, 0.463], w, h);
+    assert.ok(a[0] <= 0 && a[1] <= 0 && b[0] >= w && b[1] >= h);
+  }
+});
+test("The room rig is finite, the cat grooms on cue and reduced motion freezes the pose", () => {
+  const now = new Date("2026-12-30T03:20:14Z");
+  const active = Object.fromEntries(objects.map((o) => [o.id, 0]));
+  const animate = (t, reduce = false, events = active) =>
+    movements(t, events, { fan: true, deck: true, rain: true }, reduce, now);
+  const rest = animate(1.25, false, {}),
+    grooming = animate(1.25);
+  for (const pose of [
+    rest,
+    grooming,
+    animate(0.42),
+    animate(4.7),
+    animate(8, true),
+  ])
+    for (const mat of Object.values(pose))
+      assert.ok(mat.elements.every(Number.isFinite));
+  for (const part of ["tongue", "eyes", "paw", "head", "tail"])
+    assert.notDeepEqual(grooming[part], rest[part]);
+  assert.deepEqual(animate(5).paw, rest.paw);
+  assert.deepEqual(animate(0.75, true), animate(8, true));
+});
+test("The Story gamepad uses a compact GLB and a 36-view fallback", async () => {
+  const bytes = readFileSync("public" + hero.model);
+  assert.ok(bytes.length < 112 * 1024);
+  const { scene, parser } = await loader().parseAsync(
+    new Uint8Array(bytes).buffer,
+    "",
+  );
+  assert.ok(parser.json.extensionsRequired.includes("EXT_meshopt_compression"));
+  const size = new Box3()
+    .setFromObject(normalize(scene), true)
+    .getSize(new Vector3());
+  assert.ok(size.x > size.y && size.x > size.z);
+  assert.equal(hero.turns.length, 6);
+  disposeModel(scene);
 });

@@ -68,10 +68,11 @@ export const objects = [
   },
   {
     id: "cat",
-    marker: [4.428, 2.078, 0.603],
+    marker: [4.17, 1.081, 6.544],
     label: "Pet the cat",
-    at: [4.138, 2.236, 0.64],
-    box: [0.704, 0.61, 0.637],
+    at: [3.43, 1.68, 6.584],
+    box: [1.42, 1.75, 1.48],
+    inspect: "cat",
   },
   {
     id: "reel",
@@ -87,6 +88,61 @@ export const objects = [
     box: [1.13, 0.189, 0.42],
     view: "table",
   },
+  {
+    id: "chair",
+    label: "Spin chair",
+    at: [-1.61, 1.7, 3.91],
+    box: [1.49, 2.53, 1.53],
+  },
+  {
+    id: "cup",
+    label: "Coffee break",
+    at: [-2.52, 0.739, 5.921],
+    box: [0.53, 0.54, 0.62],
+    inspect: "coffee",
+  },
+  {
+    id: "sofa",
+    label: "Fluff cushions",
+    at: [-6.419, 0.941, 6.603],
+    box: [1.792, 1.821, 2.85],
+  },
+  {
+    id: "light",
+    label: "Reading lamp",
+    at: [-6.64, 3.883, 2.03],
+    box: [1, 0.941, 1.04],
+  },
+  {
+    id: "fan",
+    label: "Desk fan",
+    at: [6.956, 3.46, 0.337],
+    box: [1.09, 1.48, 1.146],
+  },
+  {
+    id: "clock",
+    label: "Jakarta clock",
+    at: [6.91, 5.635, -1.154],
+    box: [0.972, 0.93, 0.42],
+  },
+  {
+    id: "deck",
+    label: "Turntable",
+    at: [6.934, 1.61, 3.161],
+    box: [1.13, 2.568, 1.156],
+  },
+  {
+    id: "plant",
+    label: "Desk plant",
+    at: [-4.426, 2.51, -0.711],
+    box: [0.771, 1.15, 0.878],
+  },
+  {
+    id: "palm",
+    label: "Floor plant",
+    at: [6.99, 1.023, 8.182],
+    box: [1.423, 2.38, 1.712],
+  },
 ];
 export function pinVisible([x, y, z], width, height) {
   return (
@@ -98,7 +154,35 @@ export function pinVisible([x, y, z], width, height) {
     y <= height - (height < 505 ? 65 : width < 701 ? 134 : 90)
   );
 }
+const parts = {
+  earL: "cat",
+  earR: "cat",
+  paw: "cat",
+  body: "cat",
+  tail: "cat",
+  tongue: "cat",
+  eyes: "cat",
+  head: "cat",
+  mouth: "cat",
+  hour: "clock",
+  minute: "clock",
+  second: "clock",
+  speaker: "deck",
+  turntable: "deck",
+  floorLamp: "light",
+  pillows: "sofa",
+  cart: "game",
+  floppy: "projects",
+  photo: "profile",
+  books: "journey",
+  vinyl: "reel",
+  trophy: "awards",
+  blinds: "rain",
+  keys: "skills",
+  phone: "mail",
+};
 export function identify(point) {
+  if (point?.part) return parts[point.part] ?? point.part;
   if (!point) return null;
   return (
     objects.find(({ at, box }) =>
@@ -108,6 +192,7 @@ export function identify(point) {
 }
 export const tour = [
   "room",
+  "desk",
   "window",
   "disk",
   "console",
@@ -116,8 +201,36 @@ export const tour = [
   "record",
   "shelves",
   "phone",
+  "fan",
+  "deck",
+  "garden",
   "cat",
+  "coffee",
+  "lounge",
+  "floor",
+  "seat",
   "room",
+];
+export const tourNames = [
+  "Room",
+  "Desk",
+  "Window",
+  "Disk",
+  "Arcade",
+  "Keyboard",
+  "Portrait",
+  "Vinyl",
+  "Bookshelf",
+  "Phone",
+  "Clock",
+  "Stereo",
+  "Plant",
+  "Cat",
+  "Coffee",
+  "Sofa",
+  "Lamp",
+  "Chair",
+  "Room",
 ];
 export function tourFrame(progress, keys = tour) {
   const f = Math.max(0, Math.min(1, progress)) * (keys.length - 1);

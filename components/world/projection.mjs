@@ -5,9 +5,18 @@ export function studioCamera() {
   return new PerspectiveCamera(45, 1, 0.04, 60);
 }
 export const frames = {
-  room: [0, 4.63, 9.52, 0, 2.82, 0, 10.29],
+  room: [8.4, 15.6, 23.6, -0.9, 0.69, 4.22, 30.87],
+  desk: [0, 4.63, 9.52, 0, 2.82, 0, 10.29],
   disk: [-3.035, 4.52, 4.97, -4.04, 1.58, 0.933, 3.56],
-  cat: [3.07, 2.98, 4.25, 3.99, 2.215, 0.283, 3.96],
+  cat: [4.263, 2.789, 11.32, 3.43, 1.36, 6.281, 5.74],
+  lounge: [1.262, 4.885, 9.672, -5.333, 1.717, 5.492, 10.87],
+  coffee: [-0.078, 3.086, 10.323, -2.87, 0.491, 5.843, 4.898],
+  floor: [-0.721, 4.841, 6.003, -6.211, 3.42, 1.797, 5.179],
+  seat: [1.711, 3.51, 8.487, -1.479, 1.311, 2.87, 6.28],
+  fan: [4.367, 4.481, 5.829, 6.795, 4.194, -0.417, 6.989],
+  deck: [5.519, 3.12, 8.01, 6.785, 0.829, 3.25, 5.65],
+  garden: [3.334, 3.67, 13.651, 6.76, 1.212, 8.469, 5.751],
+  inside: [0, 2.88, 2.88, 0, 2.88, 0.463, 1.831],
   record: [1.5, 4.461, 3.88, 2.614, 4.782, -0.794, 3.9],
   entrance: [-4.03, 3.73, 6.42, -1.64, 2.7, -0.04, 8.75],
   console: [-3.83, 3.74, 3.67, -2.71, 1.72, 0.68, 3.53],
@@ -18,15 +27,32 @@ export const frames = {
   portrait: [1.28, 4.2, 3.37, 0.833, 4.548, -1.3, 3.75],
   table: [-0.86, 6.832, 4.324, 0, 1.812, 0.644, 6.02],
 };
+// Convert authored camera width to visible height. Clamp the height ratio
+// for the tour so narrow and panoramic displays retain the scene composition.
+const heightFactor = (aspect) =>
+  Math.max(0.5 / 1.58, Math.min(1.32 / 1.58, 1 / aspect));
+
+export function focusPose(name, w, h) {
+  const pose = frames[name].slice();
+  if (name === "inside") {
+    // The last shot must fit inside the CRT on both axes. Invert the same
+    // clamp used by position() to keep a small overscan at every aspect ratio.
+    const aspect = w / h;
+    pose[6] = Math.min(1.246, 1.79 / aspect) / heightFactor(aspect);
+  }
+  return pose;
+}
 export const blendFrame = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export function position(camera, pose, w, h) {
   const [x, y, z, X, Y, Z, width] = pose;
   camera.aspect = w / h;
   camera.position.set(x, y, z);
   camera.lookAt(X, Y, Z);
-  const size =
-    (Math.max(0.5, Math.min(1.32, (1.0 / camera.aspect) * 1.58)) * width) /
-    1.58;
+  let size = heightFactor(camera.aspect) * width;
+  // Reserve room for the controls on the floor plan, including portrait screens.
+  const wide = Math.min(1, Math.max(0, (z - 13.66) / 9.94));
+  size +=
+    (Math.max(26.75 / camera.aspect, h < 510 ? 24.45 : 21.58) - size) * wide;
   camera.fov =
     (2 *
       Math.atan(
@@ -83,7 +109,7 @@ export function surfaceData(root, textures) {
       xyz = new Float32Array(n * 3),
       st = new Float32Array(n * 2);
     const v = new Vector3(),
-      tex = textures[node.name];
+      tex = textures[node.name.split("__")[0]];
     if (!tex) throw Error("Missing atlas for " + node.name);
     for (let i = 0; i < n; i++) {
       v.fromBufferAttribute(p, i)
@@ -93,6 +119,7 @@ export function surfaceData(root, textures) {
       st[i * 2 + 1] = uv.getY(i) * (tex.height - 1);
     }
     parts.push({
+      part: node.name.split("__")[1],
       xyz,
       st,
       tex,
@@ -102,14 +129,29 @@ export function surfaceData(root, textures) {
   });
   return parts;
 }
-export function paintStudio(camera, parts, w, h, pixels, depth) {
-  const m = new Matrix4().multiplyMatrices(
+export function paintStudio(
+  camera,
+  parts,
+  w,
+  h,
+  pixels,
+  depth,
+  movement = {},
+  overlay = false,
+) {
+  const clip = new Matrix4().multiplyMatrices(
     camera.projectionMatrix,
     camera.matrixWorldInverse,
-  ).elements;
-  depth.fill(0);
-  pixels.fill(0xff1b1011);
-  for (const { xyz, st, tex, index, points: p } of parts) {
+  );
+  if (!overlay) {
+    depth.fill(0);
+    pixels.fill(0);
+  }
+  for (const { xyz, st, tex, index, points: p, part } of parts) {
+    const m =
+      part && movement[part]
+        ? new Matrix4().multiplyMatrices(clip, movement[part]).elements
+        : clip.elements;
     const map = tex.pixels,
       tw = tex.width;
     for (let k = 0, i = 0, t = 0; k < xyz.length; k += 3, i += 5, t += 2) {
@@ -127,6 +169,7 @@ export function paintStudio(camera, parts, w, h, pixels, depth) {
       const a = index[k] * 5,
         b = index[k + 1] * 5,
         c = index[k + 2] * 5;
+      if (p[a + 2] >= 28 || p[b + 2] >= 28 || p[c + 2] >= 28) continue;
       const x = p[a],
         y = p[a + 1],
         X = p[b],

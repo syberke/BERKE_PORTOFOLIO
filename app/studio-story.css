@@ -1,0 +1,721 @@
+/* A continuous dark ground under the camera and the project catalog. */
+body:has(.narrative) {
+  --ink: #131322;
+  --paper: #fff1d9;
+  --heat: #ff7852;
+  --sub: #b9b6cf;
+  --radius: clamp(12px, 1vw, 20px);
+  background: var(--ink);
+}
+.mode-pick [aria-current] {
+  background: #49415b;
+  color: var(--paper);
+}
+.hero .enter-studio {
+  box-shadow: 0 8px 35px #0e091746;
+}
+.hero .hero-art {
+  filter: drop-shadow(0 16px 19px #110b2270);
+}
+.atlas-screen {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(19, 19, 34, 0.32),
+      #16152ac9 20%,
+      #221e3bdd 58%,
+      var(--ink)
+    ),
+    radial-gradient(ellipse at center, #74476069, transparent 64%);
+}
+.atlas-screen:before,
+.lab-stage[data-scene="Bits"]:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    linear-gradient(#b1afec16 1px, transparent 1px),
+    linear-gradient(90deg, #b1afec16 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+}
+.atlas-rings > div {
+  border-color: #e2c3ed30;
+}
+.atlas-rings > div:nth-child(2):before {
+  background: #92ddc8;
+}
+.atlas-rings > div:nth-child(3):before {
+  background: #fcce82;
+}
+.atlas-title h2 {
+  font-size: clamp(42px, min(6.35vw, 9svh), 124px);
+}
+.atlas-title p {
+  color: #e6d8ce;
+}
+.print {
+  position: relative;
+  border-radius: 0 12px 12px 12px;
+  background: var(--file, #ffddaa);
+  padding: clamp(6px, 0.62vw, 12px);
+  box-shadow:
+    0 22px 45px #08041a5c,
+    inset 0 1px 0 #fff6;
+}
+.print:before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  width: 39%;
+  height: 8%;
+  left: 0;
+  background: inherit;
+  border-radius: 8px 8px 0 0;
+  clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%);
+}
+.print .tile {
+  border-radius: 7px;
+}
+.fragment:nth-child(2) {
+  --file: #98dfc3;
+}
+.fragment:nth-child(3) {
+  --file: #ff987d;
+}
+.fragment:nth-child(4) {
+  --file: #c8b7ff;
+}
+.fragment:nth-child(3) .tile {
+  background: #382044;
+  color: #ff987d;
+}
+.fragment:last-child .tile img {
+  object-fit: contain;
+  background: #111123;
+}
+.story-live .fragment {
+  width: min(19vw, 30svh);
+}
+.story-live .fragment:nth-child(3) {
+  left: 12%;
+}
+.story-live .fragment:nth-child(4) {
+  right: 12%;
+}
+.story-live .atlas-meter {
+  color: var(--paper);
+}
+#work,
+#index,
+#journey {
+  background: var(--ink);
+}
+#index,
+#journey {
+  margin-inline: 0;
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+#work .card,
+#work .card:nth-child(even) {
+  flex-basis: min(55vw, 83svh);
+}
+#work .card .cover {
+  height: auto;
+  aspect-ratio: 1.6;
+}
+#work .card-name {
+  padding: 18px 3px 4px;
+}
+#work .card-name .mono {
+  color: var(--heat);
+}
+#work .card-name > svg {
+  transition:
+    transform 0.4s var(--ease),
+    color 0.25s;
+}
+#work .card:hover .card-name > svg {
+  color: var(--heat);
+}
+.cover-umkm .kajian-name {
+  background: linear-gradient(180deg, #17133022, #301b37a6);
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: -0.085em;
+}
+.artwork.ptc {
+  background: #ffc08b;
+}
+.artwork.ptc svg {
+  color: #eb573a;
+  transform-origin: center;
+}
+.artwork.ptc strong {
+  font-size: 9cqw;
+  color: #27182d;
+  letter-spacing: -0.07em;
+}
+.artwork.mizan {
+  background: radial-gradient(
+    ellipse at 60% 110%,
+    #ffbe73 0%,
+    #eb6a65 27%,
+    #7f4373 56%,
+    #281d49 90%
+  );
+}
+.artwork:is(.store, .iqra, .attendance) {
+  background: linear-gradient(135deg, #257a79, #122844);
+}
+.artwork:is(.portfolio, .sesama, .exion) {
+  background: linear-gradient(140deg, #8f6bb8, #393171);
+}
+.artwork:is(.khitan, .cipher) {
+  background: linear-gradient(115deg, #c64626, #632442);
+}
+.artwork:is(.portfolio, .sesama, .exion) svg {
+  rotate: 48deg;
+}
+.artwork:is(.khitan, .cipher) svg {
+  scale: 0.82;
+  rotate: -31deg;
+}
+.artwork strong {
+  letter-spacing: -0.052em;
+}
+#index {
+  padding-top: clamp(52px, 6vw, 120px);
+}
+.index-head {
+  margin-bottom: clamp(30px, 3vw, 68px);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.index-head h3 {
+  font-size: clamp(36px, 4.8vw, 100px);
+  font-weight: 620;
+}
+.filters {
+  border: 1px solid #b9b6cf36;
+  border-radius: 100px;
+  padding: 4px;
+  gap: 2px;
+  background: #1e1e32;
+}
+.filters button {
+  font-weight: 650;
+}
+.filters button span {
+  background: var(--heat);
+}
+.catalog {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  gap: 4.6vw;
+  align-items: start;
+}
+.catalog .row {
+  grid-template-columns: 8% minmax(0, 1fr) 18% 13% 6%;
+  padding: clamp(19px, 1.78vw, 40px) 0;
+  text-align: left;
+  transition:
+    background-color 0.35s,
+    color 0.25s;
+}
+.row strong {
+  font-size: clamp(19px, 1.68vw, 39px);
+  font-weight: 580;
+  transition: translate 0.42s var(--ease);
+  max-width: 94%;
+}
+.row .row-meta,
+.row time {
+  font-size: clamp(12px, 0.98vw, 19px);
+  font-variant-numeric: tabular-nums;
+}
+.row > svg {
+  width: clamp(19px, 1.55vw, 32px);
+  transition: rotate 0.4s var(--ease);
+}
+.row[data-selected="true"] {
+  color: var(--heat);
+}
+.row[data-selected="true"] strong {
+  translate: 6px 0;
+}
+.row[data-selected="true"] > svg {
+  rotate: -45deg;
+}
+.row[data-selected="true"] > .mono {
+  color: inherit;
+}
+.row-thumb {
+  display: none;
+}
+.sleeve {
+  position: sticky;
+  top: 13svh;
+  text-align: left;
+  width: 100%;
+  padding: 0 clamp(12px, 1.35vw, 24px);
+  border-radius: calc(var(--radius) + 4px);
+  background: #25243b;
+  border: 1px solid #fff2;
+  box-shadow: 0 20px 50px -30px #090819;
+}
+.sleeve-top,
+.sleeve-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1.2em 0.2em;
+}
+.sleeve-top {
+  color: #f4d7ba;
+}
+.sleeve-bottom {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.25;
+}
+.sleeve-bottom strong {
+  font-size: clamp(18px, 1.62vw, 40px);
+  letter-spacing: -0.047em;
+}
+.sleeve-bottom span {
+  color: var(--sub);
+  font-size: clamp(13px, 0.97vw, 20px);
+}
+.sleeve:hover .cover img {
+  transform: scale(1.07);
+}
+.sleeve .kajian-name {
+  font-size: 3.95vw;
+}
+.sleeve-frame {
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.72);
+}
+.sleeve .cover {
+  border-radius: inherit;
+}
+.case .dialog-body {
+  background: var(--ink);
+}
+.case-copy p {
+  color: var(--sub);
+}
+.case-copy .overline {
+  color: var(--heat);
+}
+#about .manifesto {
+  font-size: clamp(37px, 6.1vw, 130px);
+}
+#about .portrait {
+  border-radius: var(--radius);
+}
+#lab {
+  background: #201f36;
+  overflow: clip;
+}
+#lab .overline {
+  color: #f1c99e;
+}
+#lab .experiments {
+  margin-top: clamp(34px, 4vw, 78px);
+}
+.lab-controls [role="group"] button {
+  font-weight: 570;
+  font-size: clamp(21px, 2vw, 44px);
+  border-top: 0;
+  border-bottom: 1px solid #c3c1ea33;
+  transition:
+    color 0.24s,
+    background-color 0.3s,
+    padding 0.5s var(--ease);
+}
+.lab-controls [role="group"] button[aria-pressed="true"] {
+  background: var(--heat);
+  color: var(--ink);
+  padding-inline: 0.8em;
+  border-color: transparent;
+  border-radius: 0.4em;
+}
+.lab-controls .parameters p {
+  max-width: 35ch;
+  color: #d1cfe5;
+}
+.lab-stage {
+  border: 1px solid #ddd8ed26;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 47% 39%, #393855, #131322 78%);
+}
+.lab-stage[data-scene="Bits"] {
+  background: radial-gradient(ellipse at 50% 40%, #4f467b, #151529);
+  padding: 5.5%;
+  aspect-ratio: auto;
+}
+.lab-stage[data-scene="Bits"]:before {
+  mask-image: none;
+  background-size: 30px 30px;
+}
+.arcade {
+  width: min(100%, 830px);
+  background: #efdfb9;
+  color: #1e1632;
+  --os-paper: #fff1d9;
+  --os-edge: 2px solid #211b2a;
+  border-radius: clamp(12px, 2vw, 32px);
+  padding: clamp(9px, 1.5vw, 30px);
+  padding-bottom: clamp(11px, 1vw, 24px);
+  box-shadow:
+    inset 0 5px 2px #fffae1,
+    inset 0 -7px 1px #907b70,
+    inset 4px 0 #fff8d4,
+    inset -4px 0 #bba48d,
+    0 30px 55px #0706237a;
+}
+.arcade-screen {
+  border: 4px solid #271d29;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0c1026;
+  color: #fff2d4;
+  box-shadow:
+    0 2px 1px #fff4ce,
+    0 -3px 1px #978373;
+}
+.arcade .bits {
+  width: 100%;
+  min-width: 0;
+}
+.arcade .bits-help,
+.arcade .bits-hud {
+  background: #191e37;
+}
+.arcade-trim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(8px, 1vw, 16px) 3px 0;
+  font-weight: 750;
+  color: #463242;
+}
+.arcade-trim i {
+  width: 9px;
+  height: 9px;
+  background: #e74f2f;
+  box-shadow: 0 0 7px #eb503b;
+  border-radius: 50%;
+}
+.arcade-trim span {
+  margin-left: auto;
+  width: 20%;
+  height: 10px;
+  background: repeating-linear-gradient(
+    117deg,
+    #715361 0 3px,
+    transparent 3px 6px
+  );
+}
+#contact {
+  background: #ff825c;
+  color: var(--ink);
+}
+@media (min-width: 950px) {
+  #lab .lab-stage {
+    min-height: clamp(430px, 38vw, 760px);
+  }
+  .catalog .row:hover {
+    color: var(--heat);
+  }
+}
+@media (max-width: 949px), (pointer: coarse) {
+  #work .card,
+  #work .card:nth-child(even) {
+    flex-basis: min(82vw, 740px);
+  }
+  .index-head {
+    align-items: flex-start;
+  }
+  .catalog {
+    display: block;
+  }
+  .sleeve {
+    display: none;
+  }
+  .catalog .row {
+    grid-template-columns: min(14vw, 112px) minmax(0, 1fr) 17% 11% 25px;
+    gap: 12px;
+    padding: 14px 0;
+  }
+  .row .mono {
+    display: none;
+  }
+  .row .row-thumb {
+    display: block;
+    grid-area: 1/1;
+    overflow: hidden;
+    border-radius: 7px;
+  }
+  .row-thumb .cover {
+    border-radius: inherit;
+  }
+  .row-thumb .kajian-name {
+    font-size: 1.8vw;
+  }
+  .row-thumb .artwork strong {
+    font-size: 12cqw;
+  }
+  .row[data-selected="true"] {
+    color: var(--paper);
+  }
+  .row[data-selected="true"] strong {
+    translate: 0;
+  }
+  .row > svg {
+    rotate: -45deg;
+    color: var(--heat);
+  }
+  .filters {
+    width: auto;
+    max-width: 100%;
+    border-radius: 25px;
+    flex-wrap: wrap;
+  }
+  .filters button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 949px) {
+  .lab-controls [role="group"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lab-controls [role="group"] button,
+  .lab-controls [role="group"] button[aria-pressed="true"] {
+    border: 1px solid #c3c1ea28;
+    justify-content: center;
+    font-size: 17px;
+    padding: 10px 5px;
+    gap: 8px;
+    border-radius: 9px;
+    width: 100%;
+  }
+  .lab-controls .parameters {
+    min-height: 0;
+  }
+  .lab-controls .parameters p {
+    max-width: none;
+  }
+  .lab-stage[data-scene="Bits"] {
+    padding: 4%;
+    aspect-ratio: auto;
+  }
+  .arcade .bits-help span {
+    display: inline;
+  }
+}
+@media (max-width: 759px) {
+  .story-live .fragment {
+    width: min(34vw, 24svh);
+  }
+  .story-live .fragment:nth-child(3) {
+    left: 7%;
+    top: 69%;
+  }
+  .story-live .fragment:nth-child(4) {
+    right: 7%;
+    top: 67%;
+  }
+  .atlas-title h2 {
+    font-size: min(11vw, 8svh);
+  }
+  .print {
+    border-radius: 0 9px 9px 9px;
+  }
+  .atlas-title .mono {
+    margin-bottom: 8px;
+  }
+  .lab-controls [role="group"] button,
+  .lab-controls [role="group"] button[aria-pressed="true"] {
+    font-size: clamp(14px, 3.65vw, 17px);
+  }
+  .lab-controls [role="group"] .mono {
+    display: none;
+  }
+  #lab h2 {
+    font-size: clamp(37px, 12.6vw, 92px);
+  }
+  .lab-controls .parameters p {
+    font-size: 15px;
+  }
+  .lab-stage {
+    border-radius: 14px;
+  }
+  .lab-stage[data-scene="Bits"] {
+    padding: 3%;
+  }
+  .arcade .bits-prompt {
+    gap: 7px;
+  }
+  .arcade .bits-prompt button {
+    padding: 7px 13px;
+  }
+  .arcade .bits-hud,
+  .arcade .bits-help {
+    gap: 8px;
+    font-size: clamp(11px, 3vw, 15px);
+    padding: 6px 8px;
+  }
+  .arcade .bits-help span {
+    font-size: 11px;
+  }
+  .arcade-trim {
+    font-size: 10px;
+  }
+  .catalog .row {
+    grid-template-columns: 16vw minmax(0, 1fr) auto 20px;
+    gap: 9px;
+  }
+  .catalog .row .row-meta {
+    display: none;
+  }
+  .row strong {
+    max-width: none;
+    font-size: clamp(15px, 4.2vw, 23px);
+  }
+  .row > svg {
+    margin: 0;
+  }
+  .filters {
+    gap: 3px;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+  .filters button {
+    padding: 8px 10px;
+    font-size: clamp(11px, 2.8vw, 14px);
+    border: 1px solid #c3c1ea33;
+  }
+  #work .card-name {
+    padding: 14px 0 2px;
+  }
+}
+@media (max-width: 499px) {
+  .arcade .bits-help span {
+    display: none;
+  }
+  .arcade .bits-help {
+    justify-content: space-between;
+  }
+  .arcade .bits-prompt p {
+    font-size: 11px;
+  }
+  .arcade .bits-field canvas {
+    aspect-ratio: 1.58;
+  }
+  .catalog .row {
+    grid-template-columns: min(18vw, 82px) 1fr 20px;
+  }
+  .catalog .row time {
+    display: none;
+  }
+  .filters button {
+    padding: 8px clamp(4px, 1.65vw, 10px);
+  }
+}
+@media (max-width: 365px) {
+  .filters button {
+    font-size: 10px;
+    padding: 8px 4px;
+  }
+  .arcade .bits-prompt strong {
+    font-size: 22px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .story-live .fragment:nth-child(3),
+  .story-live .fragment:nth-child(4) {
+    top: 60%;
+  }
+  .story-live .fragment {
+    width: 29svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sleeve:hover .cover img {
+    transform: none;
+  }
+}
+
+/* Keep the hover cue away from the title on each print. */
+.card .view {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  width: auto;
+  padding: 0.7em 1.15em;
+  aspect-ratio: auto;
+  border-radius: 30px;
+  box-shadow: 0 4px 24px #150e3236;
+  font-size: clamp(13px, 1vw, 19px);
+}
+#work .card:focus-within .view {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (min-width: 950px) {
+  .arcade {
+    width: min(96%, 830px);
+  }
+  .lab-stage[data-scene="Bits"] {
+    min-height: max(454px, 43vw);
+    padding-block: 32px;
+  }
+}
+@media (min-width: 950px) and (max-height: 850px) {
+  #lab {
+    padding-block: 8svh;
+  }
+  #lab h2 {
+    font-size: min(8vw, 11svh);
+  }
+  #lab .experiments {
+    margin-top: 4svh;
+  }
+  .arcade {
+    width: min(100%, 90svh);
+  }
+  .lab-stage[data-scene="Bits"] {
+    min-height: 60svh;
+    padding-block: 22px;
+  }
+}
+@media (min-width: 950px) and (prefers-reduced-motion: no-preference) {
+  .card .cover > img,
+  .card .artwork svg {
+    translate: var(--parallax, 0) 0;
+    scale: 1.09;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    background: linear-gradient(
+      #110c22da,
+      #16122a88 24%,
+      transparent 40%,
+      transparent 53%,
+      #100d1fc2 74%,
+      #100c1bec 100%
+    );
+  }
+}

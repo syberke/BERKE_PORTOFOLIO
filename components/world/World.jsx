@@ -14,6 +14,8 @@ import {
   Gamepad2,
   Heart,
   Mouse,
+  Volume2,
+  VolumeX,
   MoveHorizontal,
 } from "lucide-react";
 import gsap from "gsap";
@@ -28,23 +30,16 @@ import { CustomEase } from "gsap/CustomEase";
 import { SplitText } from "gsap/SplitText";
 import { animate, stagger } from "animejs";
 import Stage from "./Stage";
-import { objects, tour } from "./objects.mjs";
+import { objects, tour, tourNames as names } from "./objects.mjs";
 import { Brand } from "../sections/Identity";
 const Computer = dynamic(() => import("./Computer"), { ssr: false });
 const Reel = dynamic(() => import("../sections/Reel"), { ssr: false });
-const names = [
-  "Studio",
-  "Window",
-  "Disk",
-  "Arcade",
-  "Keyboard",
-  "Portrait",
-  "Vinyl",
-  "Bookshelf",
-  "Telephone",
-  "Cat",
-  "Studio",
-];
+const newToggles = { fan: true, deck: false, light: true };
+const messages = {
+  light: ["Reading light off", "Reading light on"],
+  fan: ["Fan off", "Fan on"],
+  deck: ["Vinyl stopped", "Vinyl spinning"],
+};
 const orbit = "M2 12Q12 -2 22 12Q12 26 2 12Z";
 const hidden = "M2 9Q12 19 22 9Q12 14 2 9Z";
 
@@ -83,7 +78,7 @@ function Index({ choose, close }) {
     >
       <div data-lenis-prevent>
         <div className="desk-index-title">
-          <h2>On my desk</h2>
+          <h2>Around the room</h2>
           <button onClick={close} aria-label="Close">
             <X />
           </button>
@@ -113,7 +108,7 @@ export default function World() {
     reduced = useRef(false),
     focus = useRef(null),
     message = useRef(null),
-    timer = useRef(null),
+    sound = useRef(null),
     pets = useRef(0);
   const [markers, show] = useState(true),
     [rain, setRain] = useState(false),
@@ -122,6 +117,9 @@ export default function World() {
   const onController = useCallback((api) => {
     controller.current = api;
   }, []);
+  const [audible, setAudible] = useState(true),
+    [toggles, change] = useState(newToggles),
+    [inspection, inspect] = useState("");
   const [stop, setStop] = useState(0);
   const [loading, busy] = useState(false);
   useGSAP(
@@ -182,6 +180,7 @@ export default function World() {
             end: "max",
             onUpdate: (self) => {
               controller.current?.progress(self.progress);
+              inspect("");
               const n = Math.round(self.progress * (tour.length - 1));
               setStop(n);
               el.style.setProperty("--travel", String(self.progress));
@@ -202,6 +201,7 @@ export default function World() {
             }
             const target = delta === 0 ? 0 : current + delta;
             const top = (trigger.end * target) / (tour.length - 1);
+            inspect("");
             controller.current?.center();
             action?.kill();
             action = gsap.to(window, {
@@ -227,7 +227,7 @@ export default function World() {
       );
       return () => {
         media.revert();
-        clearTimeout(timer.current);
+        sound.current?.pause();
         focus.current?.kill();
         gsap.killTweensOf([
           indicator.current,
@@ -256,7 +256,7 @@ export default function World() {
       });
   }
   function reset() {
-    clearTimeout(timer.current);
+    inspect("");
     busy(false);
     setPanel("");
     pause.current?.(false);
@@ -266,7 +266,29 @@ export default function World() {
     if (loading) return;
     setPanel("");
     const o = objects.find((t) => t.id === id);
+    controller.current?.act(id);
     if (!o?.view) {
+      if (o?.inspect && inspection !== id) {
+        inspect(id);
+        controller.current?.focus(o.inspect);
+      }
+      if (id in toggles) {
+        change({ ...toggles, [id]: !toggles[id] });
+        tell(messages[id][Number(!toggles[id])]);
+      }
+      if (id === "chair") tell("Taking a spin");
+      if (id === "clock")
+        tell(
+          new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Jakarta",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }).format(new Date()) + " WIB",
+        );
+      if (id === "cup") tell("Coffee break");
+      if (id === "sofa") tell("Freshly fluffed");
+      if (id === "plant" || id === "palm") tell("A little breeze");
       pause.current?.(false);
       if (id === "lamp") {
         setLamp(!lamp);
@@ -277,6 +299,11 @@ export default function World() {
         tell(rain ? "Clear skies" : "Rain on the window");
       }
       if (id === "cat") {
+        if (audible && sound.current) {
+          const clip = sound.current;
+          clip.currentTime = 0;
+          clip.play().catch(() => tell("Meow"));
+        }
         const tip =
           pins.current.children[
             objects.findIndex((t) => t.id === "cat")
@@ -284,7 +311,7 @@ export default function World() {
         const x = tip.width ? tip.left + tip.width / 2 : innerWidth * 0.5;
         const y = tip.width ? tip.top : innerHeight * 0.5;
         pets.current++;
-        tell("Purr × " + pets.current);
+        tell("Meow × " + pets.current);
         if (!reduced.current)
           root.current.querySelectorAll(".cat-heart").forEach((node, i) => {
             const d = (i % 2 ? 1 : -1) * (20 + i * 10);
@@ -311,27 +338,27 @@ export default function World() {
       }
       return;
     }
-    controller.current?.focus(o.view);
+    if (id !== "reel") void import("./Computer");
     busy(true);
     pause.current?.(true);
-    timer.current = setTimeout(
-      () => {
-        setPanel(id);
-        busy(false);
-      },
-      reduced.current ? 0 : 535,
-    );
+    const reveal = () => {
+      setPanel(id);
+      busy(false);
+    };
+    if (controller.current)
+      controller.current.focus(id === "computer" ? "inside" : o.view, reveal);
+    else reveal();
   }
   useEffect(() => {
     open.current = choose;
   });
   useEffect(() => {
     function cancel(e) {
-      if (e.key === "Escape" && loading) reset();
+      if (e.key === "Escape" && (loading || (inspection && !panel))) reset();
     }
     window.addEventListener("keydown", cancel);
     return () => window.removeEventListener("keydown", cancel);
-  }, [loading]);
+  }, [loading, inspection, panel]);
   function toggleMarkers() {
     show(!markers);
     focus.current?.kill();
@@ -347,11 +374,15 @@ export default function World() {
       ref={root}
       data-open={!!panel || loading}
       data-lamp={lamp}
+      data-reading={toggles.light}
+      data-loading={loading}
+      data-inspect={inspection}
       data-rain={rain}
     >
       <div className="room-scroll" aria-hidden="true">
         <div className="room-film" />
       </div>
+      <audio ref={sound} preload="auto" src="/studio/meow.mp3" />
       <Stage onController={onController} pins={pins} open={open} />
       <div className="room-pins" data-show={markers} ref={pins}>
         {objects.map((o, i) => (
@@ -360,7 +391,7 @@ export default function World() {
             data-id={o.id}
             aria-label={o.label}
             aria-pressed={
-              o.id === "lamp" ? lamp : o.id === "rain" ? rain : undefined
+              o.id === "lamp" ? lamp : o.id === "rain" ? rain : toggles[o.id]
             }
             hidden
             onClick={() => choose(o.id)}
@@ -373,12 +404,27 @@ export default function World() {
       {Array.from({ length: 5 }, (_, i) => (
         <Heart key={i} className="cat-heart" size={21} fill="currentColor" />
       ))}
+      <div className="mobile-room-title" aria-hidden="true">
+        Berke’s studio<span>.</span>
+      </div>
       <div className="room-head">
         <div className="room-intro">
           <Brand />
           <strong>Berke’s studio</strong>
         </div>
         <div className="room-tools">
+          <button
+            className="tool"
+            title="Sound"
+            onClick={() => {
+              if (audible) sound.current?.pause();
+              setAudible(!audible);
+            }}
+            aria-label={audible ? "Mute room" : "Enable sound"}
+            aria-pressed={audible}
+          >
+            {audible ? <Volume2 size={19} /> : <VolumeX size={19} />}
+          </button>
           <button
             className="tool"
             aria-pressed={markers}
@@ -439,7 +485,20 @@ export default function World() {
           <button aria-label="Previous view" onClick={() => nav.current?.(-1)}>
             <ChevronLeft />
           </button>
-          <span>{names[stop]}</span>
+          {inspection ? (
+            <button
+              className="exit-detail"
+              aria-label="Leave close-up"
+              onClick={() => {
+                inspect("");
+                controller.current?.focus(null);
+              }}
+            >
+              Back
+            </button>
+          ) : (
+            <span>{names[stop]}</span>
+          )}
           <button aria-label="Next view" onClick={() => nav.current?.(1)}>
             <ChevronRight />
           </button>

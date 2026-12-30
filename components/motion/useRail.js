@@ -22,8 +22,30 @@ export default function useRail() {
           const proxy = document.createElement("div");
           const extent = () => Math.max(1, rail.scrollWidth - rail.clientWidth);
           host.classList.add("pinned");
-          const fixWidth = () =>
+          const cards = Array.from(rail.querySelectorAll(".card"));
+          let centers = [];
+          let width = 0;
+          const shift = () => {
+            const center = rail.scrollLeft + width / 2;
+            cards.forEach((card, i) => {
+              const distance = Math.min(
+                1,
+                Math.max(-1, (centers[i] - center) / width),
+              );
+              card.style.setProperty(
+                "--parallax",
+                (-distance * 3.6).toFixed(2) + "%",
+              );
+            });
+          };
+          const fixWidth = () => {
             host.style.setProperty("--distance", extent() + "px");
+            width = Math.max(1, rail.clientWidth);
+            centers = cards.map(
+              (card) => card.offsetLeft + card.offsetWidth / 2,
+            );
+            shift();
+          };
           fixWidth();
           const track = ScrollTrigger.create({
             trigger: host,
@@ -33,6 +55,7 @@ export default function useRail() {
             onRefreshInit: fixWidth,
             onUpdate: (self) => {
               rail.scrollLeft = self.progress * extent();
+              shift();
               line.style.transform =
                 "scaleX(" + (0.1 + 0.9 * self.progress) + ")";
             },
@@ -74,6 +97,7 @@ export default function useRail() {
             host.classList.remove("pinned");
             host.style.removeProperty("--distance");
             line.style.removeProperty("transform");
+            cards.forEach((card) => card.style.removeProperty("--parallax"));
           };
         },
       );

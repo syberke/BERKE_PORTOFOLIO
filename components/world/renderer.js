@@ -12,7 +12,7 @@ import {
 import { loader, disposeModel } from "../3d/load.mjs";
 import { position, studioCamera, project, surfaceData } from "./projection.mjs";
 
-// REPLACE_WITH_MY_MEDIA. Keep both externally baked atlases paired with the GLB.
+// REPLACE_WITH_MY_MEDIA. Keep all three externally baked atlases paired with the GLB.
 const folder = "/studio/";
 async function loadRoom(signal) {
   const texture = new TextureLoader();
@@ -23,7 +23,7 @@ async function loadRoom(signal) {
     if (!r.ok) throw Error("Studio model unavailable");
     model = (await loader().parseAsync(await r.arrayBuffer(), folder)).scene;
     const jobs = await Promise.allSettled(
-      ["shell", "objects"].map(async (name) => {
+      ["shell", "objects", "loft"].map(async (name) => {
         const map = await texture.loadAsync(folder + name + ".webp");
         map.flipY = false;
         map.colorSpace = SRGBColorSpace;
@@ -37,7 +37,7 @@ async function loadRoom(signal) {
       if (!(node instanceof Mesh)) return;
       node.material.dispose();
       node.material = new MeshBasicMaterial({
-        map: maps[node.name],
+        map: maps[node.name.split("__")[0]],
         side: DoubleSide,
       });
     });
@@ -74,6 +74,23 @@ export async function createRenderer(host, signal, present) {
     return;
   }
   const camera = studioCamera();
+  const actors = [];
+  scene.traverse((node) => {
+    if (!(node instanceof Mesh)) return;
+    const part = node.name.split("__")[1];
+    if (!part) return;
+    node.updateMatrix();
+    actors.push({ node, part, base: node.matrix.clone() });
+    node.matrixAutoUpdate = false;
+  });
+  function move(movement) {
+    for (const { node, part, base } of actors) {
+      if (!movement?.[part]) continue;
+      node.matrix.multiplyMatrices(movement[part], base);
+      node.matrixWorldNeedsUpdate = true;
+    }
+    scene.updateMatrixWorld();
+  }
   let canvas = document.createElement("canvas"),
     worker,
     gl,
@@ -84,13 +101,18 @@ export async function createRenderer(host, signal, present) {
     active;
   const webgl = canvas.getContext("webgl2", {
     antialias: true,
-    alpha: false,
+    alpha: true,
     powerPreference: "low-power",
   });
   if (webgl) {
     try {
-      gl = new WebGLRenderer({ canvas, context: webgl, antialias: true });
-      gl.setClearColor(0x151021);
+      gl = new WebGLRenderer({
+        canvas,
+        context: webgl,
+        antialias: true,
+        alpha: true,
+      });
+      gl.setClearColor(0x111326, 0);
     } catch {
       canvas = document.createElement("canvas");
     }
@@ -99,24 +121,29 @@ export async function createRenderer(host, signal, present) {
     active = frame;
     const { pose, w, h } = frame;
     position(camera, pose, w, h);
-    present((point) => project(camera, point, w, h), w, h);
+    present((point) => project(camera, point, w, h), w, h, frame);
     host.dataset.engine = gl ? "webgl" : "cpu";
   }
   function software() {
-    ctx = canvas.getContext("2d", { alpha: false });
+    ctx = canvas.getContext("2d", { alpha: true });
+    for (const { node, base } of actors) {
+      node.matrix.copy(base);
+      node.matrixWorldNeedsUpdate = true;
+    }
     const parts = surfaceData(scene, textureData(maps));
     worker = new Worker(new URL("./paint.worker.js", import.meta.url), {
       type: "module",
     });
-    worker.postMessage(
-      { parts },
-      parts.flatMap((part) => [
-        part.xyz.buffer,
-        part.st.buffer,
-        part.tex.pixels.buffer,
-        part.points.buffer,
-      ]),
-    );
+    worker.postMessage({ parts }, [
+      ...new Set(
+        parts.flatMap((part) => [
+          part.xyz.buffer,
+          part.st.buffer,
+          part.tex.pixels.buffer,
+          part.points.buffer,
+        ]),
+      ),
+    ]);
     worker.onmessage = ({ data: { buffer, width, height } }) => {
       if (signal.aborted) return;
       if (canvas.width !== width || canvas.height !== height) {
@@ -128,6 +155,7 @@ export async function createRenderer(host, signal, present) {
         0,
         0,
       );
+      move(held.movement);
       display(held);
       busy = false;
       if (waiting) {
@@ -155,12 +183,12 @@ export async function createRenderer(host, signal, present) {
   function render(frame) {
     if (signal.aborted) return;
     if (busy) {
-      waiting = frame;
+      if (!waiting?.finish || frame.finish) waiting = frame;
       return;
     }
     const { pose, w, h, moving } = frame;
     if (!w || !h) return;
-    const budget = gl ? 2550000 : moving ? 167000 : 1370000;
+    const budget = gl ? 2320000 : moving ? 238000 : 1220000;
     const ratio = Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h)));
     const width = Math.ceil(w * ratio),
       height = Math.ceil(h * ratio);
@@ -168,12 +196,14 @@ export async function createRenderer(host, signal, present) {
     if (gl) {
       if (canvas.width !== width || canvas.height !== height)
         gl.setSize(width, height, false);
+      move(frame.movement);
       gl.render(scene, camera);
       display(frame);
     } else {
       busy = true;
       held = frame;
       worker.postMessage({
+        movement: frame.movement,
         width,
         height,
         camera: {
@@ -192,7 +222,11 @@ export async function createRenderer(host, signal, present) {
       camera,
     );
     const [hit] = ray.intersectObjects(scene.children, true);
-    return hit?.point.toArray() ?? null;
+    if (!hit) return null;
+    const point = Object.assign(hit.point.toArray(), {
+      part: hit.object.name.split("__")[1],
+    });
+    return point;
   }
   return {
     render,

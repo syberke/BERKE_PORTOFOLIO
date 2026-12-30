@@ -11,7 +11,14 @@ export const art = {
 
 // REPLACE_WITH_MY_MEDIA — hero can use a looping video instead of the interactive model.
 // The lab keeps its own 3D source. Use URLs served by public/ or a CORS-enabled CDN.
-export const hero = { ...art };
+export const hero = {
+  image: "/media/pad.webp",
+  model: "/media/pad.glb",
+  video: "",
+  alt: "An ivory gamepad with coral buttons",
+  alloy: false,
+  turns: Array.from({ length: 6 }, (_, i) => "/media/pad-" + i + ".webp"),
+};
 export const profilePhoto = "/portfolio/profile.webp";
 export const reel = { video: "", duration: 18, cover: "/portfolio/hero.webp" };
 export const riveFile = ""; // Optional .riv URL, otherwise play the original vector loop.
@@ -34,7 +41,14 @@ export const projects = {
   },
   mizan: { gallery: { ...slot }, detail: {} },
   ptc: { gallery: { ...slot }, detail: {} },
-  umkm: { gallery: { ...slot }, detail: {} },
+  umkm: {
+    gallery: {
+      ...slot,
+      image: "/portfolio/lokal.webp",
+      alt: "Illustration of a food stall at dusk",
+    },
+    detail: {},
+  },
   // ADD_MY_PROJECT_DATA — other keys correspond to the ids in data/portfolio.js
 };
 

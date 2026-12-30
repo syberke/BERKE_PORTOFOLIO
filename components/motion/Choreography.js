@@ -89,6 +89,17 @@ export function connectStory() {
       "deg) scale(" +
       pose.size / width +
       ")";
+    // A tiny model at the screen edge was distracting over long reading sections.
+    // Hide it between landings and restore it as the next chapter approaches.
+    const alpha = Math.min(
+      1,
+      Math.max(
+        0,
+        (pose.size - Math.min(40, width * 0.21)) / Math.min(44, width * 0.21),
+      ),
+    );
+    floater.style.opacity = String(alpha);
+    if (!alpha) floater.style.transform = "translate3d(-150%,0,0)";
     const interactive = current < rectLimit();
     if (floater.inert === interactive) floater.inert = !interactive;
     if (Math.abs(spin - pose.spin) > 0.003 || current === 0) {
@@ -99,6 +110,20 @@ export function connectStory() {
   const rectLimit = () => stops[3].at + 30;
   tick(0, 17);
   gsap.ticker.add(tick);
+  gsap.fromTo(
+    ".narrative",
+    { opacity: 1 },
+    {
+      opacity: 0,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#atlas",
+        start: "bottom 100%",
+        end: "bottom 14%",
+        scrub: true,
+      },
+    },
+  );
   const track = gsap.timeline({
     scrollTrigger: {
       trigger: "#atlas",
@@ -110,15 +135,17 @@ export function connectStory() {
   const fragments = document.querySelectorAll(".fragment");
   fragments.forEach((el, i) => {
     const dir = i % 2 ? 1 : -1;
-    const drift = i % 2 ? 1 : -1;
+    const drift = i < 2 ? -1 : 1;
     track
       .fromTo(
         el,
         {
-          xPercent: dir * 95,
-          yPercent: 70 + i * 29,
-          rotation: dir * 22,
-          rotationY: dir * 47,
+          xPercent: -dir * 81,
+          yPercent: 60 - drift * 64,
+          transformPerspective: 840,
+          rotationX: -26,
+          rotation: dir * -25,
+          rotationY: dir * -54,
           opacity: 0,
           scale: 0.78,
         },
@@ -127,6 +154,7 @@ export function connectStory() {
           yPercent: 0,
           rotation: 0,
           rotationY: 0,
+          rotationX: 0,
           opacity: 1,
           scale: 1,
           duration: 1.15,
@@ -137,8 +165,8 @@ export function connectStory() {
       .to(
         el,
         {
-          yPercent: drift * 13,
-          xPercent: dir * -3,
+          yPercent: drift * 8,
+          xPercent: dir * 3,
           rotation: dir * -4,
           duration: 0.86,
           ease: "sine.inOut",
@@ -149,7 +177,9 @@ export function connectStory() {
         el,
         {
           yPercent: -90 - i * 18,
-          xPercent: dir * 61,
+          xPercent: dir * 70,
+          rotationX: 34,
+          scale: 0.73,
           rotation: dir * -17,
           opacity: 0,
           duration: 0.85,
@@ -197,9 +227,33 @@ export function connectStory() {
       scrub: true,
     },
   });
+  gsap.from(".catalog", {
+    y: 52,
+    opacity: 0.15,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".catalog",
+      start: "top 98%",
+      end: "top 70%",
+      scrub: 0.35,
+    },
+  });
+  gsap.from(".lab-stage", {
+    transformPerspective: 1100,
+    rotationX: -12,
+    y: 53,
+    scale: 0.94,
+    transformOrigin: "50% 85%",
+    scrollTrigger: {
+      trigger: ".lab-stage",
+      start: "top 98%",
+      end: "top 54%",
+      scrub: 0.45,
+    },
+  });
   const splits = [];
   for (const heading of document.querySelectorAll(
-    ".section-head h2,.index-head h3,.portrait-grid h2,.skills h3,#lab h2,#journey h2,#contact h2 a span",
+    ".section-head h2,.index-head h3>span,.portrait-grid h2,.skills h3,#lab h2,#journey h2,#contact h2 a span",
   )) {
     const split = SplitText.create(heading, {
       type: "words,chars",
@@ -264,6 +318,7 @@ export function connectStory() {
     splits.forEach((s) => s.revert());
     floater.style.removeProperty("transform");
     floater.style.removeProperty("width");
+    floater.style.removeProperty("opacity");
     floater.inert = false;
     root.classList.remove("story-live");
   };
