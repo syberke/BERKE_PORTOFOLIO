@@ -15,7 +15,9 @@ const doc = new Document(),
   scene = doc.createScene("Late shift");
 const attr = (a, t) =>
   doc.createAccessor().setType(t).setArray(a).setBuffer(buffer);
-for (const name of ["shell", "objects", "loft"]) {
+for (const name of process.env.VISTA
+  ? ["vista"]
+  : ["shell", "objects", "loft"]) {
   const file = await readFile(dir + "/" + name + ".bin");
   const f = new Float32Array(file.buffer, file.byteOffset, file.byteLength / 4);
   const pieces = new Map();
@@ -58,8 +60,10 @@ await doc.transform(
     quantizeTexcoord: 15,
   }),
 );
-await io.write(destination + "/studio.glb", doc);
-console.log("mesh", (await stat(destination + "/studio.glb")).size);
+const meshPath =
+  destination + (process.env.VISTA ? "/vista.glb" : "/studio.glb");
+await io.write(meshPath, doc);
+console.log("mesh", (await stat(meshPath)).size);
 for (const name of ["studio", "entrance"]) {
   const file = dir + "/" + name + ".png";
   if (!(await stat(file).catch(() => null))) continue;

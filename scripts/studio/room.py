@@ -336,6 +336,8 @@ light('shelf',(3.36,.711,4.051),(1,.371,.141),49,1.54,(3.24,1.31,2.94))
 light('rim',(2.411,-1.867,5.095),(.44,.46,1),215,3.04,(2.861,.713,2.014))
 light('front',(-1,-4.26,4.819),(1,.685,.483),156,4.12,(0,.222,2.142))
 light('monitor bounce',(.023,.985,3.889),(1,.164,.042),38,.527)
+if "day" in sys.argv:exec((Path(__file__).with_name("day.py")).read_text())
+if "vista" in sys.argv:exec((Path(__file__).with_name("vista.py")).read_text())
 # Normalize transforms and convert curves once for repeatable mesh export.
 bpy.ops.object.select_all(action='DESELECT')
 for ob in list(scene.objects):

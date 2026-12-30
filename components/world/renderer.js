@@ -1,64 +1,22 @@
-import {
-  Mesh,
-  MeshBasicMaterial,
-  DoubleSide,
-  SRGBColorSpace,
-  TextureLoader,
-  WebGLRenderer,
-  Scene,
-  Raycaster,
-  Vector2,
-} from "three";
-import { loader, disposeModel } from "../3d/load.mjs";
+import { Mesh, WebGLRenderer, Raycaster, Vector2 } from "three";
+import { disposeModel } from "../3d/load.mjs";
 import { position, studioCamera, project, surfaceData } from "./projection.mjs";
 
-// REPLACE_WITH_MY_MEDIA. Keep all three externally baked atlases paired with the GLB.
-const folder = "/studio/";
-async function loadRoom(signal) {
-  const texture = new TextureLoader();
-  const maps = {};
-  let model;
-  try {
-    const r = await fetch(folder + "studio.glb", { signal });
-    if (!r.ok) throw Error("Studio model unavailable");
-    model = (await loader().parseAsync(await r.arrayBuffer(), folder)).scene;
-    const jobs = await Promise.allSettled(
-      ["shell", "objects", "loft"].map(async (name) => {
-        const map = await texture.loadAsync(folder + name + ".webp");
-        map.flipY = false;
-        map.colorSpace = SRGBColorSpace;
-        map.anisotropy = 3;
-        maps[name] = map;
-      }),
-    );
-    if (jobs.some((x) => x.status === "rejected") || signal.aborted)
-      throw Error("Texture load interrupted");
-    model.traverse((node) => {
-      if (!(node instanceof Mesh)) return;
-      node.material.dispose();
-      node.material = new MeshBasicMaterial({
-        map: maps[node.name.split("__")[0]],
-        side: DoubleSide,
-      });
-    });
-    const scene = new Scene();
-    scene.add(model);
-    return { scene, maps };
-  } catch (e) {
-    for (const tex of Object.values(maps)) tex.dispose();
-    if (model) disposeModel(model);
-    throw e;
-  }
-}
-function textureData(maps) {
+import { loadRoom, lighting, attachMaps } from "./interior.mjs";
+function textureData(maps, low = false) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const data = {};
   for (const [name, tex] of Object.entries(maps)) {
-    const { width, height } = tex.image;
+    const scale = Math.min(
+      1,
+      (low ? 1000 : 1792) / Math.max(tex.image.width, tex.image.height),
+    );
+    const width = Math.round(tex.image.width * scale),
+      height = Math.round(tex.image.height * scale);
     canvas.width = width;
     canvas.height = height;
-    ctx.drawImage(tex.image, 0, 0);
+    ctx.drawImage(tex.image, 0, 0, width, height);
     const pixels = new Uint32Array(
       ctx.getImageData(0, 0, width, height).data.buffer,
     );
@@ -67,8 +25,14 @@ function textureData(maps) {
   return data;
 }
 
-export async function createRenderer(host, signal, present) {
-  const { scene, maps } = await loadRoom(signal);
+export async function createRenderer(host, signal, present, full = false) {
+  const compact = matchMedia("(pointer:coarse), (max-width:760px)").matches;
+  let { scene, maps } = await loadRoom(signal, full);
+  let switchId = 0;
+  const shell = [];
+  scene.traverse((node) => {
+    if (node instanceof Mesh && /^(vista|sky)/.test(node.name)) shell.push(node);
+  });
   if (signal.aborted) {
     disposeModel(scene);
     return;
@@ -130,7 +94,7 @@ export async function createRenderer(host, signal, present) {
       node.matrix.copy(base);
       node.matrixWorldNeedsUpdate = true;
     }
-    const parts = surfaceData(scene, textureData(maps));
+    const parts = surfaceData(scene, textureData(maps, compact));
     worker = new Worker(new URL("./paint.worker.js", import.meta.url), {
       type: "module",
     });
@@ -188,8 +152,25 @@ export async function createRenderer(host, signal, present) {
     }
     const { pose, w, h, moving } = frame;
     if (!w || !h) return;
-    const budget = gl ? 2320000 : moving ? 238000 : 1220000;
-    const ratio = Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h)));
+
+    const cutaway = pose[2] > 9.93 || pose[1] > 7.23;
+    for (const node of shell) node.visible = !cutaway;
+    const budget = gl
+      ? compact
+        ? 840000
+        : 1950000
+      : moving
+        ? compact
+          ? 125000
+          : 221000
+        : compact
+          ? 485000
+          : 1100000;
+    const ratio = Math.min(
+      devicePixelRatio,
+      compact ? 1.28 : 1.6,
+      Math.sqrt(budget / (w * h)),
+    );
     const width = Math.ceil(w * ratio),
       height = Math.ceil(h * ratio);
     position(camera, pose, w, h);
@@ -203,6 +184,7 @@ export async function createRenderer(host, signal, present) {
       busy = true;
       held = frame;
       worker.postMessage({
+        cutaway,
         movement: frame.movement,
         width,
         height,
@@ -221,16 +203,39 @@ export async function createRenderer(host, signal, present) {
       new Vector2((2 * x) / active.w - 1, 1 - (2 * y) / active.h),
       camera,
     );
-    const [hit] = ray.intersectObjects(scene.children, true);
+    const hit = ray
+      .intersectObjects(scene.children, true)
+      .find((i) => i.object.visible);
     if (!hit) return null;
     const point = Object.assign(hit.point.toArray(), {
-      part: hit.object.name.split("__")[1],
+      part:
+        hit.object.name.split("__")[1] ||
+        (["sky", "bay"].includes(hit.object.name) ? hit.object.name : null),
     });
     return point;
   }
   return {
     render,
     pick,
+    async setLight(day) {
+      const id = ++switchId;
+      const next = await lighting(day, full, signal);
+      if (signal.aborted || id !== switchId) {
+        for (const t of Object.values(next)) t.dispose();
+        return false;
+      }
+      if (!gl && worker) {
+        const data = textureData(next, compact);
+        worker.postMessage(
+          { relight: data },
+          Object.values(data).map((tex) => tex.pixels.buffer),
+        );
+      }
+      attachMaps(scene, next);
+      for (const tex of Object.values(maps)) tex.dispose();
+      maps = next;
+      return true;
+    },
     dispose() {
       worker?.terminate();
       canvas.removeEventListener("webglcontextlost", lost);

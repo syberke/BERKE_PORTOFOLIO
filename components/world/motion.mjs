@@ -24,6 +24,10 @@ const tilt = (
 // Rigid pivots match the Blender bones. Share the resulting model-space matrices
 // with the WebGL meshes and the depth-buffered worker.
 export function movements(t, events, flags, reduce = false, now = new Date()) {
+  // Pose the clay figures at twelve exposures per second, independently
+  // from the continuously interpolated camera.
+  const fps = 12;
+  if (!reduce) t = Math.floor(t * fps) / fps;
   const age = (id) => (reduce ? Infinity : t - (events[id] ?? -Infinity));
   const hit = (id, duration = 1) => pulse(age(id), duration);
   const sway = (id, duration = 1) =>
@@ -44,7 +48,7 @@ export function movements(t, events, flags, reduce = false, now = new Date()) {
   const head = tilt(
     [3.34, 1.58, 6.35],
     [
-      0.24 * raised + 0.158 * lick - 0.196 * nod,
+      0.092 * hit("cat", 3.9) + 0.24 * raised + 0.158 * lick - 0.196 * nod,
       0.143 - 0.552 * raised + 0.099 * Math.sin(time * 0.766),
       0.124 * raised - 0.073 * nod,
     ],
@@ -67,7 +71,54 @@ export function movements(t, events, flags, reduce = false, now = new Date()) {
   const roll = hit("game", 1);
   const read = hit("journey", 1.1);
   const action = hit("projects", 1.12);
+
+  const flutter = reduce ? 0 : Math.sin(time * 1.63);
+  const shift =
+    Number(!!flags.drapes) * 0.58 +
+    (flags.drapes ? -0.58 : 0.58) * (1 - smooth(age("drapes") / 0.93));
+  const launch = hit("rocket", 2.5);
   const matrices = {
+    scope: tilt(
+      [0.714, 3.04, 8.164],
+      [
+        0.08 * sway("scope", 1.98),
+        0.46 * hit("scope", 2.02),
+        -0.24 * hit("scope", 1.84),
+      ],
+    ),
+    drapeL: tilt(
+      [-5.12, 6.596, 9.553],
+      [0.008 * flutter, 0, 0.007 * flutter],
+      [shift, 0, 0],
+    ),
+    drapeR: tilt(
+      [4.58, 6.596, 9.553],
+      [-0.008 * flutter, 0, 0.007 * flutter],
+      [-shift, 0, 0],
+    ),
+    rocket: tilt(
+      [7.52, 1.6, 6.87],
+      [0.15 * sway("rocket", 2.5), launch * 5, 0],
+      [0, 1.89 * launch, 0],
+    ),
+    orbits: tilt(
+      [-2.94, 6.036, 7.623],
+      [
+        0.022 * flutter,
+        time * 0.108 + tau * smooth(age("orbits") / 2.6),
+        0.024 * flutter,
+      ],
+    ),
+    dial: tilt(
+      [7.012, 1.81, 4.61],
+      [0.59 * sway("radio", 1.33), 0, 0],
+      [0, 0, 0.103 * hit("radio", 1.42)],
+    ),
+    gallery: tilt(
+      [6.33, 5.61, 9.84],
+      [0.19 * hit("gallery", 1.75), 0.07 * sway("gallery", 1.75), 0],
+      [0, 0.077 * hit("gallery", 1.66), -0.27 * hit("gallery", 1.66)],
+    ),
     body: tilt([3.45, 0.41, 6.16], undefined, undefined, [1, 1 + breathe, 1]),
     head,
     paw: reach,
@@ -95,7 +146,7 @@ export function movements(t, events, flags, reduce = false, now = new Date()) {
       [
         0.157 * Math.sin(time * 2.07),
         0.243 * Math.sin(time * 1.628),
-        0.09 + 0.23 * raised,
+        0.09 + 0.23 * raised + 0.214 * sway("cat", 2.6),
       ],
     ),
     chair: tilt(
@@ -110,14 +161,20 @@ export function movements(t, events, flags, reduce = false, now = new Date()) {
     pillows: tilt(
       [-6.867, 1.03, 6.654],
       [0.067 * sway("sofa", 1.62), 0, 0],
-      [0, 0.425 * hit("sofa", 1.19), 0],
+      [0, 0.515 * hit("sofa", 1.37) + 0.105 * hit("sofa", 2.23), 0],
     ),
     hour: tilt(clock, [0, 0, (-tau * hour) / 12 + tick]),
     minute: tilt(clock, [0, 0, (-tau * min) / 60 + tick]),
     second: tilt(clock, [0, 0, (-tau * sec) / 60 + tick]),
-    fan: tilt([6.956, 3.452, 0.108], [0, 0, reduce ? 0 : -fan * 4.79]),
+    fan: tilt(
+      [6.956, 3.452, 0.108],
+      [0, 0, reduce ? 0 : -fan * 4.79 + 0.63 * sway("fan", 1.28)],
+    ),
     floorLamp: tilt([-6.64, 4.38, 1.918], [0, 0, sway("light", 1.33) * 0.17]),
-    turntable: tilt([6.873, 1.631, 3.124], [0, reduce ? 0 : spin * 3.41, 0]),
+    turntable: tilt(
+      [6.873, 1.631, 3.124],
+      [0, reduce ? 0 : spin * 3.41 + 0.38 * sway("deck", 1.47), 0],
+    ),
     speaker: tilt(
       [6.947, 0.352, 4],
       [0, 0, 0],

@@ -7,39 +7,67 @@ import {
   ArrowUpRight,
   RotateCcw,
   List,
-  ChevronLeft,
-  ChevronRight,
+  Box,
   X,
   Monitor,
   Gamepad2,
   Heart,
-  Mouse,
   Volume2,
   VolumeX,
   MoveHorizontal,
+  Sun,
+  Moon,
+  Sofa,
+  Telescope,
+  Cat,
+  Disc3,
+  LampDesk,
+  Compass,
+  Sparkles,
+  Aperture,
 } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { CustomEase } from "gsap/CustomEase";
-import { SplitText } from "gsap/SplitText";
 import { animate, stagger } from "animejs";
 import Stage from "./Stage";
-import { objects, tour, tourNames as names } from "./objects.mjs";
+import { items, stations } from "./look.mjs";
+import { About, Skills, Projects, Journey, Awards, Contact } from "./Pages";
 import { Brand } from "../sections/Identity";
+
 const Computer = dynamic(() => import("./Computer"), { ssr: false });
 const Reel = dynamic(() => import("../sections/Reel"), { ssr: false });
-const newToggles = { fan: true, deck: false, light: true };
-const messages = {
-  light: ["Reading light off", "Reading light on"],
-  fan: ["Fan off", "Fan on"],
-  deck: ["Vinyl stopped", "Vinyl spinning"],
+const Arcade = dynamic(() => import("./Arcade"), { ssr: false });
+const icons = [LampDesk, Sofa, Telescope, Cat, Disc3];
+const files = {
+  profile: About,
+  skills: Skills,
+  projects: Projects,
+  journey: Journey,
+  awards: Awards,
+  mail: Contact,
 };
+const actions = {
+  game: "Play games",
+  reel: "Watch reel",
+  profile: "Read profile",
+  skills: "View skills",
+  awards: "View awards",
+  journey: "Read timeline",
+  projects: "View projects",
+  mail: "Contact me",
+};
+const effects = {
+  lamp: ["Turn on", "Turn off"],
+  light: ["Turn on", "Turn off"],
+  fan: ["Start", "Stop"],
+  deck: ["Spin", "Stop"],
+  rain: ["Make it rain", "Clear sky"],
+  drapes: ["Draw", "Open"],
+};
+const toSpace = ["gallery", "scope", "orbits", "rocket"];
 const orbit = "M2 12Q12 -2 22 12Q12 26 2 12Z";
 const hidden = "M2 9Q12 19 22 9Q12 14 2 9Z";
 
@@ -84,7 +112,7 @@ function Index({ choose, close }) {
           </button>
         </div>
         <div className="desk-list">
-          {objects.map((obj, i) => (
+          {items.map((obj, i) => (
             <button key={obj.id} onClick={() => choose(obj.id)}>
               <small>{String(i + 1).padStart(2, "0")}</small>
               {obj.label}
@@ -97,305 +125,261 @@ function Index({ choose, close }) {
   );
 }
 
+function ObjectSheet({ id, close }) {
+  const dialog = useRef(null);
+  const File = files[id];
+  const game = id === "game";
+  useEffect(() => {
+    const el = dialog.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      className={"object-sheet" + (game ? " arcade" : "")}
+      ref={dialog}
+      aria-labelledby="sheet-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === dialog.current) close();
+      }}
+    >
+      <article>
+        <header>
+          <h2 id="sheet-title">
+            {game
+              ? "Berke Arcade"
+              : items.find((item) => item.id === id)?.label}
+          </h2>
+          <button onClick={close} aria-label="Close">
+            <X size={20} />
+          </button>
+        </header>
+        <div className="file-content" data-lenis-prevent>
+          {game ? <Arcade /> : <File />}
+        </div>
+      </article>
+    </dialog>
+  );
+}
+function SpaceLink() {
+  return (
+    <Link className="space-link" href="/#documentation" prefetch={false}>
+      <Aperture />
+      Gallery
+      <ArrowUpRight />
+    </Link>
+  );
+}
 export default function World() {
   const root = useRef(null),
     controller = useRef(null),
     pins = useRef(null),
     open = useRef(null),
-    nav = useRef(null),
-    pause = useRef(null);
-  const indicator = useRef(null),
-    reduced = useRef(false),
-    focus = useRef(null),
-    message = useRef(null),
     sound = useRef(null),
-    pets = useRef(0);
+    indicator = useRef(null),
+    message = useRef(null),
+    muted = useRef(false),
+    loading = useRef(false);
   const [markers, show] = useState(true),
-    [rain, setRain] = useState(false),
-    [lamp, setLamp] = useState(true),
-    [panel, setPanel] = useState("");
+    [audible, setAudible] = useState(true),
+    [panel, setPanel] = useState(""),
+    [station, locate] = useState("desk"),
+    [inspection, inspect] = useState(""),
+    [day, setDay] = useState(false),
+    [switching, wait] = useState(false),
+    [zoom, busy] = useState(false),
+    [arrived, setArrived] = useState(false),
+    [toggles, change] = useState({
+      fan: true,
+      deck: false,
+      light: true,
+      lamp: true,
+      rain: false,
+      drapes: false,
+    });
   const onController = useCallback((api) => {
     controller.current = api;
   }, []);
-  const [audible, setAudible] = useState(true),
-    [toggles, change] = useState(newToggles),
-    [inspection, inspect] = useState("");
-  const [stop, setStop] = useState(0);
-  const [loading, busy] = useState(false);
-  useGSAP(
+  const { contextSafe } = useGSAP(
     () => {
       gsap.registerPlugin(
         useGSAP,
-        ScrollTrigger,
-        ScrollSmoother,
-        ScrollToPlugin,
         MorphSVGPlugin,
         MotionPathPlugin,
-        ScrambleTextPlugin,
         CustomEase,
-        SplitText,
       );
-      const el = root.current;
-      const media = gsap.matchMedia();
-      const ease = CustomEase.create("enterDesk", "0.16,1,0.3,1");
-      media.add(
-        { slow: "(prefers-reduced-motion: reduce)", all: "(min-width:0px)" },
-        (ctx) => {
-          const slow = !!ctx.conditions.slow;
-          reduced.current = slow;
-          const smoother = slow
-            ? null
-            : ScrollSmoother.create({
-                wrapper: el.querySelector(".room-scroll"),
-                content: el.querySelector(".room-film"),
-                smooth: 0.94,
-                smoothTouch: 0,
-                effects: false,
-              });
-          const split = slow
-            ? null
-            : SplitText.create(el.querySelector(".room-intro strong"), {
-                type: "chars",
-                aria: "auto",
-              });
-          if (split) {
-            gsap.from(split.chars, {
-              yPercent: 80,
-              opacity: 0,
-              stagger: 0.027,
-              ease,
-              duration: 0.66,
-            });
-            gsap.from(el.querySelectorAll(".room-tools > *,.room-dock > *"), {
-              y: 16,
-              opacity: 0,
-              stagger: 0.055,
-              ease,
-              duration: 0.8,
-              clearProps: "opacity,transform",
-            });
-          }
-          const trigger = ScrollTrigger.create({
-            start: 0,
-            end: "max",
-            onUpdate: (self) => {
-              controller.current?.progress(self.progress);
-              inspect("");
-              const n = Math.round(self.progress * (tour.length - 1));
-              setStop(n);
-              el.style.setProperty("--travel", String(self.progress));
-            },
-          });
-          let action;
-          nav.current = (delta) => {
-            const last = tour.length - 1;
-            let current = Math.round(trigger.progress * last);
-            // The first and last poses match. Skip the duplicate on wrap.
-            if (delta === 1 && current === last) {
-              window.scrollTo(0, 0);
-              current = 0;
-            }
-            if (delta === -1 && current === 0) {
-              window.scrollTo(0, trigger.end);
-              current = last;
-            }
-            const target = delta === 0 ? 0 : current + delta;
-            const top = (trigger.end * target) / (tour.length - 1);
-            inspect("");
-            controller.current?.center();
-            action?.kill();
-            action = gsap.to(window, {
-              duration: slow ? 0 : 0.52,
-              scrollTo: { y: top, autoKill: true },
-              ease: "power2.inOut",
-            });
-          };
-          pause.current = (value) => {
-            smoother?.paused(value);
-            if (!smoother) el.classList.toggle("frozen", value);
-          };
-          if (el.dataset.open === "true") pause.current(true);
-          ScrollTrigger.refresh();
-          return () => {
-            action?.kill();
-            trigger.kill();
-            smoother?.kill();
-            split?.revert();
-            el.classList.remove("frozen");
-          };
-        },
-      );
-      return () => {
-        media.revert();
-        sound.current?.pause();
-        focus.current?.kill();
-        gsap.killTweensOf([
-          indicator.current,
-          message.current,
-          ...el.querySelectorAll(".cat-heart"),
-        ]);
-      };
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+        gsap.from(".room-head, .roam-bar", {
+          opacity: 0,
+          y: 12,
+          stagger: 0.11,
+          duration: 0.75,
+          ease: CustomEase.create("roomEase", "0.16,1,0.3,1"),
+          clearProps: "all",
+        });
+      if (location.hash === "#sky") {
+        controller.current?.focus("sky");
+        locate("sky");
+      }
     },
-    // ScrollSmoother refreshes plain objects while route changes detach refs.
-    // Scope DOM lookups to the mounted element above, leaving its context unscoped.
-    { dependencies: [] },
+    { scope: root },
   );
-  function tell(text) {
-    const el = message.current;
-    gsap.killTweensOf(el);
-    gsap
-      .timeline()
-      .set(el, { opacity: 1, y: 0 })
-      .to(el, {
-        scrambleText: { text, chars: "0123456789#*" },
-        duration: reduced.current ? 0 : 0.32,
-      })
-      .to(el, {
-        opacity: 0,
-        y: -9,
-        duration: reduced.current ? 0 : 0.38,
-        delay: 1.65,
+  const tell = (text) =>
+    contextSafe((text) => {
+      message.current.textContent = text;
+      gsap.fromTo(
+        message.current,
+        { opacity: 1 },
+        { opacity: 0, duration: 0.35, delay: 1.5, overwrite: true },
+      );
+    })(text);
+  const hearts = () =>
+    contextSafe(() => {
+      if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+      const x = innerWidth * 0.49,
+        y = innerHeight * 0.42;
+      root.current.querySelectorAll(".cat-heart").forEach((node, i) => {
+        const d = (i % 2 ? 1 : -1) * (38 + i * 14);
+        gsap.killTweensOf(node);
+        gsap.fromTo(
+          node,
+          { x, y, scale: 0.65, opacity: 1 },
+          {
+            motionPath: {
+              path: [
+                { x, y },
+                { x: x + d, y: y - 54 },
+                { x: x + d * 0.67, y: y - 123 },
+              ],
+            },
+            opacity: 0,
+            scale: 1.42,
+            delay: i * 0.08,
+            duration: 1.5,
+            ease: "sine.out",
+          },
+        );
       });
+    })();
+  const toggleMarkers = () =>
+    contextSafe(() => {
+      show(!markers);
+      gsap.to(indicator.current, {
+        morphSVG: markers ? hidden : orbit,
+        duration: matchMedia("(prefers-reduced-motion:reduce)").matches
+          ? 0
+          : 0.33,
+        overwrite: true,
+      });
+    })();
+  async function lighting() {
+    if (loading.current) return;
+    loading.current = true;
+    wait(true);
+    try {
+      if (await controller.current?.light(!day)) setDay(!day);
+      else tell("Daylight unavailable. Try again.");
+    } catch {
+      tell("Could not load lighting. Try again.");
+    } finally {
+      loading.current = false;
+      wait(false);
+    }
   }
-  function reset() {
+  function go(id) {
+    locate(id);
     inspect("");
     busy(false);
     setPanel("");
-    pause.current?.(false);
-    controller.current?.focus(null);
+    controller.current?.focus(id);
+  }
+  const leave = useCallback(() => {
+    inspect("");
+    busy(false);
+    setPanel("");
+    controller.current?.focus("back");
+  }, [inspect, busy, setPanel]);
+  useEffect(() => {
+    function cancel(e) {
+      if (e.key === "Escape" && !panel && (inspection || zoom)) leave();
+    }
+    window.addEventListener("keydown", cancel);
+    return () => window.removeEventListener("keydown", cancel);
+  }, [inspection, panel, zoom, leave]);
+  function act(id) {
+    controller.current?.act(id);
+    if (id in effects) change((prev) => ({ ...prev, [id]: !prev[id] }));
+    if (id === "cat") {
+      hearts();
+      if (!muted.current && sound.current) {
+        sound.current.currentTime = 0;
+        sound.current.play().catch(() => {});
+      }
+    }
   }
   function choose(id) {
-    if (loading) return;
     setPanel("");
-    const o = objects.find((t) => t.id === id);
-    controller.current?.act(id);
-    if (!o?.view) {
-      if (o?.inspect && inspection !== id) {
-        inspect(id);
-        controller.current?.focus(o.inspect);
-      }
-      if (id in toggles) {
-        change({ ...toggles, [id]: !toggles[id] });
-        tell(messages[id][Number(!toggles[id])]);
-      }
-      if (id === "chair") tell("Taking a spin");
-      if (id === "clock")
-        tell(
-          new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Asia/Jakarta",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          }).format(new Date()) + " WIB",
-        );
-      if (id === "cup") tell("Coffee break");
-      if (id === "sofa") tell("Freshly fluffed");
-      if (id === "plant" || id === "palm") tell("A little breeze");
-      pause.current?.(false);
-      if (id === "lamp") {
-        setLamp(!lamp);
-        tell(lamp ? "Desk lamp off" : "Desk lamp on");
-      }
-      if (id === "rain") {
-        setRain(!rain);
-        tell(rain ? "Clear skies" : "Rain on the window");
-      }
-      if (id === "cat") {
-        if (audible && sound.current) {
-          const clip = sound.current;
-          clip.currentTime = 0;
-          clip.play().catch(() => tell("Meow"));
-        }
-        const tip =
-          pins.current.children[
-            objects.findIndex((t) => t.id === "cat")
-          ].getBoundingClientRect();
-        const x = tip.width ? tip.left + tip.width / 2 : innerWidth * 0.5;
-        const y = tip.width ? tip.top : innerHeight * 0.5;
-        pets.current++;
-        tell("Meow × " + pets.current);
-        if (!reduced.current)
-          root.current.querySelectorAll(".cat-heart").forEach((node, i) => {
-            const d = (i % 2 ? 1 : -1) * (20 + i * 10);
-            gsap.killTweensOf(node);
-            gsap.fromTo(
-              node,
-              { x, y, scale: 0.52, opacity: 1 },
-              {
-                motionPath: {
-                  path: [
-                    { x, y },
-                    { x: x + d, y: y - 52 },
-                    { x: x - d * 0.19, y: y - 112 },
-                  ],
-                },
-                opacity: 0,
-                scale: 1.3,
-                delay: i * 0.08,
-                duration: 1.42,
-                ease: "sine.out",
-              },
-            );
-          });
-      }
+    if (!id) {
+      inspect("");
+      locate("");
+      busy(false);
       return;
     }
-    if (id !== "reel") void import("./Computer");
-    busy(true);
-    pause.current?.(true);
-    const reveal = () => {
-      setPanel(id);
-      busy(false);
-    };
-    if (controller.current)
-      controller.current.focus(id === "computer" ? "inside" : o.view, reveal);
-    else reveal();
+    if (id === "computer") {
+      void import("./Computer");
+      busy(true);
+      inspect("");
+      controller.current?.focus("inside", true, () => {
+        setPanel("computer");
+        busy(false);
+      });
+      return;
+    }
+    if (id === inspection && arrived) {
+      act(id);
+      return;
+    }
+    inspect(id);
+    setArrived(false);
+    controller.current?.focus(id, true, () => {
+      setArrived(true);
+      act(id);
+    });
   }
   useEffect(() => {
     open.current = choose;
   });
-  useEffect(() => {
-    function cancel(e) {
-      if (e.key === "Escape" && (loading || (inspection && !panel))) reset();
-    }
-    window.addEventListener("keydown", cancel);
-    return () => window.removeEventListener("keydown", cancel);
-  }, [loading, inspection, panel]);
-  function toggleMarkers() {
-    show(!markers);
-    focus.current?.kill();
-    focus.current = gsap.to(indicator.current, {
-      morphSVG: markers ? hidden : orbit,
-      duration: reduced.current ? 0 : 0.34,
-      ease: "power2.out",
-    });
-  }
+  const item = items.find((o) => o.id === inspection);
+  const replay =
+    effects[inspection]?.[Number(toggles[inspection])] ||
+    (inspection === "cat" ? "Pet again" : "Replay");
   return (
     <main
-      className="room"
       ref={root}
-      data-open={!!panel || loading}
-      data-lamp={lamp}
+      className="room"
+      data-open={!!panel || zoom}
+      data-day={day}
+      data-switching={switching}
+      data-lamp={toggles.lamp}
       data-reading={toggles.light}
-      data-loading={loading}
+      data-rain={toggles.rain}
       data-inspect={inspection}
-      data-rain={rain}
     >
-      <div className="room-scroll" aria-hidden="true">
-        <div className="room-film" />
-      </div>
       <audio ref={sound} preload="auto" src="/studio/meow.mp3" />
       <Stage onController={onController} pins={pins} open={open} />
-      <div className="room-pins" data-show={markers} ref={pins}>
-        {objects.map((o, i) => (
+      <div className="skyfade" aria-hidden="true" />
+      <div className="room-pins" data-show={markers && !inspection} ref={pins}>
+        {items.map((o, i) => (
           <button
             key={o.id}
+            hidden
             data-id={o.id}
             aria-label={o.label}
-            aria-pressed={
-              o.id === "lamp" ? lamp : o.id === "rain" ? rain : toggles[o.id]
-            }
-            hidden
+            aria-pressed={toggles[o.id]}
             onClick={() => choose(o.id)}
           >
             <i style={{ animationDelay: -i * 0.37 + "s" }} />
@@ -406,9 +390,6 @@ export default function World() {
       {Array.from({ length: 5 }, (_, i) => (
         <Heart key={i} className="cat-heart" size={21} fill="currentColor" />
       ))}
-      <div className="mobile-room-title" aria-hidden="true">
-        Berke’s studio<span>.</span>
-      </div>
       <div className="room-head">
         <div className="room-intro">
           <Brand />
@@ -416,22 +397,33 @@ export default function World() {
         </div>
         <div className="room-tools">
           <button
+            className="tool light-change"
+            aria-label={day ? "Switch to night" : "Switch to day"}
+            aria-busy={switching}
+            disabled={switching}
+            onClick={lighting}
+          >
+            {day ? <Moon size={18} /> : <Sun size={18} />}
+            <span>{day ? "Night" : "Day"}</span>
+          </button>
+          <button
             className="tool"
+            aria-label={audible ? "Mute room" : "Enable sound"}
             title="Sound"
+            aria-pressed={audible}
             onClick={() => {
               if (audible) sound.current?.pause();
+              muted.current = audible;
               setAudible(!audible);
             }}
-            aria-label={audible ? "Mute room" : "Enable sound"}
-            aria-pressed={audible}
           >
-            {audible ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            {audible ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
           <button
             className="tool"
             aria-pressed={markers}
-            aria-label={markers ? "Hide hotspots" : "Show hotspots"}
             title="Hotspots"
+            aria-label={markers ? "Hide hotspots" : "Show hotspots"}
             onClick={toggleMarkers}
           >
             <svg
@@ -447,73 +439,113 @@ export default function World() {
           </button>
           <button
             className="tool"
-            aria-label="Reset view"
-            title="Reset view"
-            onClick={() => nav.current?.(0)}
+            title="Room overview"
+            aria-label="Room overview"
+            aria-pressed={station === "room"}
+            onClick={() => go(station === "room" ? "desk" : "room")}
           >
-            <RotateCcw size={18} />
+            <Box size={18} />
           </button>
           <Link href="/" className="tool" prefetch={false}>
-            <ArrowLeft size={18} />
+            <ArrowLeft size={17} />
             Story
           </Link>
         </div>
       </div>
-      <div className="room-dock">
-        <div className="room-tip">
-          <MoveHorizontal size={18} /> Drag to look <span />
-          <Mouse size={16} /> Scroll to tour
+      <div className="roam-bar">
+        <div className="look-hint">
+          <span>
+            <Compass />
+            <b className="bearing">000°</b>
+          </span>
+          <span>
+            <MoveHorizontal /> Drag to look around
+          </span>
         </div>
-        <div className="desk-shortcuts">
-          <button onClick={() => choose("computer")}>
-            <Monitor />
-            Open computer
-          </button>
-          <button onClick={() => choose("game")}>
+        {item ? (
+          <div className="inspect-bar">
+            <button onClick={leave} aria-label="Leave close-up">
+              <ArrowLeft />
+              Back
+            </button>
+            <strong>{item.label}</strong>
+            <button onClick={() => act(inspection)} disabled={!arrived}>
+              {inspection === "cat" ? <Heart /> : <RotateCcw />}
+              {replay}
+            </button>
+            {actions[inspection] && (
+              <button
+                className="open-item"
+                onClick={() => setPanel(inspection)}
+                disabled={!arrived}
+              >
+                {actions[inspection]}
+                <ArrowUpRight />
+              </button>
+            )}
+            {toSpace.includes(inspection) && <SpaceLink />}
+          </div>
+        ) : (
+          <nav className="landmarks" aria-label="Room views">
+            {stations.map(([id, label], i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={String(id)}
+                  onClick={() => go(id)}
+                  aria-current={station === id ? "location" : undefined}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+        <div className="quick-actions">
+          {station === "sky" && !item ? (
+            <SpaceLink />
+          ) : (
+            <button
+              title="Computer"
+              onClick={() => choose("computer")}
+              aria-label="Open computer"
+            >
+              <Monitor />
+              <span>Computer</span>
+            </button>
+          )}
+          <button onClick={() => setPanel("game")}>
             <Gamepad2 />
-            Play Bits
+            Games
           </button>
-          <button
-            onClick={() => {
-              pause.current?.(true);
-              setPanel("index");
-            }}
-          >
+          <button onClick={() => setPanel("index")}>
             <List />
             Objects
           </button>
         </div>
-        <div className="view-steps">
-          <button aria-label="Previous view" onClick={() => nav.current?.(-1)}>
-            <ChevronLeft />
-          </button>
-          {inspection ? (
-            <button
-              className="exit-detail"
-              aria-label="Leave close-up"
-              onClick={() => {
-                inspect("");
-                controller.current?.focus(null);
-              }}
-            >
-              Back
-            </button>
-          ) : (
-            <span>{names[stop]}</span>
-          )}
-          <button aria-label="Next view" onClick={() => nav.current?.(1)}>
-            <ChevronRight />
-          </button>
-        </div>
       </div>
-      <div className="room-line" aria-hidden="true" />
       <div role="status" className="room-feedback" ref={message} />
+      {zoom && (
+        <button className="cancel-zoom" onClick={leave}>
+          <X size={17} />
+          Cancel
+        </button>
+      )}
+      {switching && (
+        <div className="lighting-status" role="status">
+          <Sparkles size={16} />
+          Changing light…
+        </div>
+      )}
       {panel === "index" ? (
-        <Index close={reset} choose={choose} />
+        <Index close={() => setPanel("")} choose={choose} />
       ) : panel === "reel" ? (
-        <Reel onClose={reset} />
+        <Reel onClose={() => setPanel("")} />
+      ) : panel === "computer" ? (
+        <Computer initial="computer" onExit={leave} />
       ) : panel ? (
-        <Computer initial={panel} onExit={reset} />
+        <ObjectSheet id={panel} close={() => setPanel("")} />
       ) : null}
     </main>
   );

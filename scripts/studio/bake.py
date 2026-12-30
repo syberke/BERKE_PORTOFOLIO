@@ -2,7 +2,7 @@
 triangle lists for the Meshopt packing stage. Run through room.py -- bake.
 """
 import json
-groups=['shell','objects','loft']
+groups=['vista'] if 'vista' in sys.argv else ['shell','objects','loft']
 labels=[]
 def join_objects(name):
  bpy.ops.object.select_all(action='DESELECT')

@@ -7,11 +7,11 @@ import { ArrowRight, Pause, Play } from "lucide-react";
 import Viewer from "../3d/Viewer";
 import { art } from "../../data/media";
 
-const Bits = dynamic(() => import("../world/Bits"), { ssr: false });
+const Arcade = dynamic(() => import("../world/Arcade"), { ssr: false });
 const Badges = dynamic(() => import("../motion/Badges"), { ssr: false });
 const Orbits = dynamic(() => import("../motion/Orbits"), { ssr: false });
 const Field = dynamic(() => import("../3d/Field"), { ssr: false });
-const scenes = ["Alloy", "Orbit", "Gravity", "Waves", "Halftone", "Bits"];
+const scenes = ["Alloy", "Orbit", "Gravity", "Waves", "Halftone", "Arcade"];
 const order = [5, 0, 1, 2, 3, 4];
 const hints = [
   "Drag to turn the sculpture. Change the light and surface below.",
@@ -19,7 +19,7 @@ const hints = [
   "Drag a label or press it to give it a push.",
   "Move across the lines to bend them.",
   "Move across the dots to shift the pattern.",
-  "Pilot the ship for 30 seconds. Catch blue bits and dodge red bugs.",
+  "Catch blue bits, match the pairs or light up the night sky.",
 ];
 const colors = [
   [1, 0.19, 0.035],
@@ -133,7 +133,7 @@ export default function Lab() {
             {index === 5 && (
               <div className="arcade">
                 <div className="arcade-screen">
-                  <Bits suspended={!inView} />
+                  <Arcade suspended={!inView} />
                 </div>
                 <div className="arcade-trim mono" aria-hidden="true">
                   <i />

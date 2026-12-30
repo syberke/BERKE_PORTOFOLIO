@@ -29,7 +29,7 @@ body:has(.narrative) {
     radial-gradient(ellipse at center, #74476069, transparent 64%);
 }
 .atlas-screen:before,
-.lab-stage[data-scene="Bits"]:before {
+.lab-stage[data-scene="Arcade"]:before {
   content: "";
   position: absolute;
   inset: 0;
@@ -356,16 +356,16 @@ body:has(.narrative) {
   border-radius: 20px;
   background: radial-gradient(ellipse at 47% 39%, #393855, #131322 78%);
 }
-.lab-stage[data-scene="Bits"] {
+.lab-stage[data-scene="Arcade"] {
   background: radial-gradient(ellipse at 50% 40%, #4f467b, #151529);
   padding: 5.5%;
   aspect-ratio: auto;
 }
-.lab-stage[data-scene="Bits"]:before {
+.lab-stage[data-scene="Arcade"]:before {
   mask-image: none;
   background-size: 30px 30px;
 }
-.arcade {
+.lab-stage .arcade {
   width: min(100%, 830px);
   background: #efdfb9;
   color: #1e1632;
@@ -391,12 +391,12 @@ body:has(.narrative) {
     0 2px 1px #fff4ce,
     0 -3px 1px #978373;
 }
-.arcade .bits {
+.lab-stage .arcade .bits {
   width: 100%;
   min-width: 0;
 }
-.arcade .bits-help,
-.arcade .bits-hud {
+.lab-stage .arcade .bits-help,
+.lab-stage .arcade .bits-hud {
   background: #191e37;
 }
 .arcade-trim {
@@ -515,11 +515,11 @@ body:has(.narrative) {
   .lab-controls .parameters p {
     max-width: none;
   }
-  .lab-stage[data-scene="Bits"] {
+  .lab-stage[data-scene="Arcade"] {
     padding: 4%;
     aspect-ratio: auto;
   }
-  .arcade .bits-help span {
+  .lab-stage .arcade .bits-help span {
     display: inline;
   }
 }
@@ -560,22 +560,22 @@ body:has(.narrative) {
   .lab-stage {
     border-radius: 14px;
   }
-  .lab-stage[data-scene="Bits"] {
+  .lab-stage[data-scene="Arcade"] {
     padding: 3%;
   }
-  .arcade .bits-prompt {
+  .lab-stage .arcade .bits-prompt {
     gap: 7px;
   }
-  .arcade .bits-prompt button {
+  .lab-stage .arcade .bits-prompt button {
     padding: 7px 13px;
   }
-  .arcade .bits-hud,
-  .arcade .bits-help {
+  .lab-stage .arcade .bits-hud,
+  .lab-stage .arcade .bits-help {
     gap: 8px;
     font-size: clamp(11px, 3vw, 15px);
     padding: 6px 8px;
   }
-  .arcade .bits-help span {
+  .lab-stage .arcade .bits-help span {
     font-size: 11px;
   }
   .arcade-trim {
@@ -611,16 +611,16 @@ body:has(.narrative) {
   }
 }
 @media (max-width: 499px) {
-  .arcade .bits-help span {
+  .lab-stage .arcade .bits-help span {
     display: none;
   }
-  .arcade .bits-help {
+  .lab-stage .arcade .bits-help {
     justify-content: space-between;
   }
-  .arcade .bits-prompt p {
+  .lab-stage .arcade .bits-prompt p {
     font-size: 11px;
   }
-  .arcade .bits-field canvas {
+  .lab-stage .arcade .bits-field canvas {
     aspect-ratio: 1.58;
   }
   .catalog .row {
@@ -638,7 +638,7 @@ body:has(.narrative) {
     font-size: 10px;
     padding: 8px 4px;
   }
-  .arcade .bits-prompt strong {
+  .lab-stage .arcade .bits-prompt strong {
     font-size: 22px;
   }
 }
@@ -674,10 +674,10 @@ body:has(.narrative) {
   transform: scale(1);
 }
 @media (min-width: 950px) {
-  .arcade {
+  .lab-stage .arcade {
     width: min(96%, 830px);
   }
-  .lab-stage[data-scene="Bits"] {
+  .lab-stage[data-scene="Arcade"] {
     min-height: max(454px, 43vw);
     padding-block: 32px;
   }
@@ -692,10 +692,10 @@ body:has(.narrative) {
   #lab .experiments {
     margin-top: 4svh;
   }
-  .arcade {
+  .lab-stage .arcade {
     width: min(100%, 90svh);
   }
-  .lab-stage[data-scene="Bits"] {
+  .lab-stage[data-scene="Arcade"] {
     min-height: 60svh;
     padding-block: 22px;
   }

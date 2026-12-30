@@ -379,9 +379,9 @@ test("The room rig is finite, the cat grooms on cue and reduced motion freezes t
   assert.deepEqual(animate(5).paw, rest.paw);
   assert.deepEqual(animate(0.75, true), animate(8, true));
 });
-test("The Story gamepad uses a compact GLB and a 36-view fallback", async () => {
+test("The Story camera uses a compact GLB and a 36-view fallback", async () => {
   const bytes = readFileSync("public" + hero.model);
-  assert.ok(bytes.length < 112 * 1024);
+  assert.ok(bytes.length < 150 * 1024);
   const { scene, parser } = await loader().parseAsync(
     new Uint8Array(bytes).buffer,
     "",
