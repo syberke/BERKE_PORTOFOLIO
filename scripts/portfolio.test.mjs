@@ -349,6 +349,8 @@ test("The last zoom frame places the desktop behind every visible pixel", () => 
     [844, 390],
     [1520, 910],
     [2560, 1080],
+    [3840, 1080],
+    [5120, 1080],
   ]) {
     position(cam, focusPose("inside", w, h), w, h);
     const a = project(cam, [-0.941, 3.535, 0.463], w, h);

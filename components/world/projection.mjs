@@ -27,10 +27,19 @@ export const frames = {
   portrait: [1.28, 4.2, 3.37, 0.833, 4.548, -1.3, 3.75],
   table: [-0.86, 6.832, 4.324, 0, 1.812, 0.644, 6.02],
 };
+// Convert authored camera width to visible height. Clamp the height ratio
+// for the tour so narrow and panoramic displays retain the scene composition.
+const heightFactor = (aspect) =>
+  Math.max(0.5 / 1.58, Math.min(1.32 / 1.58, 1 / aspect));
+
 export function focusPose(name, w, h) {
   const pose = frames[name].slice();
-  if (name === "inside")
-    pose[6] = Math.min(1.79, 1.246 * Math.max(w / h, 1.197));
+  if (name === "inside") {
+    // The last shot must fit inside the CRT on both axes. Invert the same
+    // clamp used by position() to keep a small overscan at every aspect ratio.
+    const aspect = w / h;
+    pose[6] = Math.min(1.246, 1.79 / aspect) / heightFactor(aspect);
+  }
   return pose;
 }
 export const blendFrame = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -39,9 +48,7 @@ export function position(camera, pose, w, h) {
   camera.aspect = w / h;
   camera.position.set(x, y, z);
   camera.lookAt(X, Y, Z);
-  let size =
-    (Math.max(0.5, Math.min(1.32, (1.0 / camera.aspect) * 1.58)) * width) /
-    1.58;
+  let size = heightFactor(camera.aspect) * width;
   // Reserve room for the controls on the floor plan, including portrait screens.
   const wide = Math.min(1, Math.max(0, (z - 13.66) / 9.94));
   size +=

@@ -21,9 +21,11 @@
 
 ## Verifikasi
 
-`npm run check` pada Node 24 berhasil untuk lint, tipe, 14 tes dan build Next.js. Ekspor statis `PORTFOLIO_STATIC=1 npm run build` juga berhasil. Tes mencakup dekode Meshopt, pemilihan 21 benda, proyeksi CRT, akhir zoom pada lima rasio, gerak kucing, preferensi gerakan, jalur scroll bolak-balik, skor dan durasi permainan.
+`npm run check` pada Node 24 berhasil untuk lint, tipe, 14 tes dan build Next.js. Ekspor statis `PORTFOLIO_STATIC=1 npm run build` juga berhasil. Tes mencakup dekode Meshopt, pemilihan 21 benda, proyeksi CRT, akhir zoom pada tujuh rasio hingga 5120 × 1080, gerak kucing, preferensi gerakan, jalur scroll bolak-balik, skor dan durasi permainan.
 
 Browser cloud memakai renderer CPU. Pengujian mencakup desktop dan pratinjau ponsel 320, 390 dan 412 piksel, klik monitor dan kucing, Berke OS, menu, filter, studi kasus, Bits, jeda dan Orbit. Performa WebGL pada GPU fisik dan keluaran suara dari speaker perangkat belum diukur.
+
+Perbaikan terakhir memakai faktor kamera yang sama untuk menentukan batas zoom dan memproyeksikannya. Buka PR #12 untuk SHA terakhir setelah revisi ultrawide.
 
 ## Resume prompt
 
