@@ -144,7 +144,7 @@ function Lights({ suspended }) {
             {round === 4 ? "Play again" : "Next sky"}
           </button>
         ) : (
-          <span>{round + 1}/5 · Tap to flip a star and its neighbours.</span>
+          <span>Tap to flip a star and its neighbours.</span>
         )}
       </div>
     </div>

@@ -1,20 +1,10 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
-import {
-  Expand,
-  Images,
-  Maximize,
-  Minimize,
-  Aperture,
-  Grid2X2,
-  Mouse,
-} from "lucide-react";
+import { Expand, Maximize, Minimize } from "lucide-react";
 import Dialog from "../motion/Dialog";
 import { documentation as prints } from "../../data/documentation";
-import { moveTo } from "../motion/Director";
 import { printPose, clip, tunnelPose } from "../motion/flight.mjs";
-const no = (i) => String(i + 1).padStart(2, "0");
 function PrintViewer({ start, close }) {
   const [i, pick] = useState(start);
   const rail = useRef(null),
@@ -148,13 +138,8 @@ function PrintViewer({ start, close }) {
         }}
       >
         <div className="print-caption" aria-live="polite">
-          <span>
-            {no(i)} / {prints.length}
-          </span>
-          <div>
-            <h3>{print.title}</h3>
-            <p>{print.label}</p>
-          </div>
+          <h3>{print.title}</h3>
+          <p>{print.label}</p>
         </div>
         {screen !== null && (
           <button
@@ -242,22 +227,18 @@ function PrintViewer({ start, close }) {
     </Dialog>
   );
 }
-function PhotoTunnel({ choose, sheet }) {
+function PhotoTunnel({ choose }) {
   const root = useRef(null),
-    field = useRef(null),
-    strip = useRef(null);
-  const [hover, setHover] = useState(null);
+    field = useRef(null);
   useEffect(() => {
     const runway = root.current,
-      stage = field.current,
-      rail = strip.current;
+      stage = field.current;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const cards = Array.from(stage.querySelectorAll(".tunnel-card"));
     const guides = Array.from(stage.querySelectorAll(".tunnel-guide"));
     const count = cards.length;
     let raf = 0,
-      visible = false,
-      last = -1;
+      visible = false;
     function draw() {
       raf = 0;
       const w = stage.clientWidth,
@@ -269,13 +250,6 @@ function PhotoTunnel({ choose, sheet }) {
         -runway.getBoundingClientRect().top / Math.max(1, distance),
       );
       const travel = progress * count;
-      const head = Math.min(count - 1, Math.floor(travel));
-      if (last !== head) {
-        if (last >= 0) rail.children[last].removeAttribute("data-near");
-        rail.children[head].setAttribute("data-near", "");
-        last = head;
-      }
-      runway.style.setProperty("--tunnel-progress", String(progress));
       const perspective = Math.max(w, h) * 1.12;
       stage.style.perspective = perspective + "px";
       cards.forEach((el, i) => {
@@ -287,6 +261,9 @@ function PhotoTunnel({ choose, sheet }) {
         el.style.opacity = String(p.opacity);
         el.style.zIndex = String(Math.round(1000 - p.depth * 100));
         el.style.pointerEvents = p.opacity > 0.07 ? "auto" : "none";
+        // Keep partially cropped prints tappable, but skip them when tabbing.
+        const tabIndex = p.depth >= 0 && p.depth < 2.5 ? 0 : -1;
+        if (el.tabIndex !== tabIndex) el.tabIndex = tabIndex;
       });
       guides.forEach((el, i) => {
         const t =
@@ -300,6 +277,19 @@ function PhotoTunnel({ choose, sheet }) {
     function schedule() {
       if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(draw);
     }
+    // Reuse the same prints when the visitor switches to a still layout.
+    function motionChanged() {
+      if (!reduce.matches) {
+        schedule();
+        return;
+      }
+      stage.style.removeProperty("perspective");
+      for (const card of cards) {
+        card.hidden = false;
+        card.removeAttribute("style");
+        card.removeAttribute("tabindex");
+      }
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
@@ -312,37 +302,18 @@ function PhotoTunnel({ choose, sheet }) {
     size.observe(stage);
     size.observe(runway);
     window.addEventListener("scroll", schedule, { passive: true });
-    reduce.addEventListener("change", schedule);
+    reduce.addEventListener("change", motionChanged);
     return () => {
       observer.disconnect();
       size.disconnect();
       window.removeEventListener("scroll", schedule);
-      reduce.removeEventListener("change", schedule);
+      reduce.removeEventListener("change", motionChanged);
       cancelAnimationFrame(raf);
     };
   }, []);
-  function goToSheet() {
-    const target = sheet.current;
-    target.focus({ preventScroll: true });
-    moveTo(window.scrollY + target.getBoundingClientRect().top);
-  }
   return (
     <div className="tunnel-runway" ref={root}>
       <div className="tunnel-sticky">
-        <div className="tunnel-head">
-          <div>
-            <span>
-              <Aperture size={17} /> Documentation
-            </span>
-            <h2>
-              Studio prints<span>.</span>
-            </h2>
-          </div>
-          <button onClick={goToSheet}>
-            <Grid2X2 size={16} />
-            All photos <span>{prints.length}</span>
-          </button>
-        </div>
         <div className="tunnel-field" ref={field}>
           <div className="tunnel-depth" aria-hidden="true">
             {Array.from({ length: 9 }, (_, i) => (
@@ -354,11 +325,8 @@ function PhotoTunnel({ choose, sheet }) {
               type="button"
               key={src}
               className="tunnel-card"
-              tabIndex={-1}
               aria-label={"Open " + title}
               onClick={() => choose(i)}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
             >
               <span className="tunnel-paper">
                 <span className="tunnel-picture">
@@ -371,48 +339,10 @@ function PhotoTunnel({ choose, sheet }) {
                   />
                   <Expand size={16} />
                 </span>
-                <span className="tunnel-name">
-                  <b>{no(i)}</b>
-                  {title}
-                </span>
+                <span className="tunnel-name">{title}</span>
               </span>
             </button>
           ))}
-        </div>
-        <div className="tunnel-controls">
-          <div className="tunnel-info">
-            <span>
-              <Mouse size={16} /> Scroll to explore
-            </span>
-            <span>
-              {hover === null
-                ? "Select a photo"
-                : no(hover) + "  /  " + prints[hover].title}
-            </span>
-          </div>
-          <div
-            className="tunnel-strip"
-            ref={strip}
-            role="group"
-            aria-label="Choose any photo"
-          >
-            {prints.map(({ src, title }, i) => (
-              <button
-                type="button"
-                key={src}
-                aria-label={"View " + title}
-                title={title}
-                onClick={() => choose(i)}
-                onMouseEnter={() => setHover(i)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(i)}
-                onBlur={() => setHover(null)}
-              >
-                <Image src={src} alt="" fill unoptimized sizes="50px" />
-              </button>
-            ))}
-          </div>
-          <div className="tunnel-meter" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -420,59 +350,10 @@ function PhotoTunnel({ choose, sheet }) {
 }
 
 export default function Documentation() {
-  const sheet = useRef(null);
   const [chosen, choose] = useState(null);
   return (
     <section id="documentation" aria-label="Studio prints">
-      <PhotoTunnel choose={choose} sheet={sheet} />
-      <div
-        className="photo-index"
-        tabIndex={-1}
-        ref={sheet}
-        aria-labelledby="prints-title"
-      >
-        <div className="print-heading">
-          <div>
-            <span>
-              <Images size={17} /> Documentation
-            </span>
-            <h2 id="prints-title">
-              All photos<span>.</span>
-            </h2>
-          </div>
-          <p>
-            {prints.length} frames <span>/</span> Select a photo
-          </p>
-        </div>
-        <div className="print-wall">
-          {prints.map(({ title, src, alt }, i) => (
-            <div key={src} className="print-slot">
-              <button
-                className="contact-print"
-                onClick={() => choose(i)}
-                aria-label={"Enlarge " + title}
-              >
-                <span className="paper-face">
-                  <span className="print-image">
-                    <Image
-                      src={src}
-                      alt={alt}
-                      fill
-                      unoptimized
-                      sizes="(max-width:600px) 45vw,25vw"
-                    />
-                    <Expand size={18} />
-                  </span>
-                  <span className="print-id">
-                    <b>{no(i)}</b>
-                    {title}
-                  </span>
-                </span>
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+      <PhotoTunnel choose={choose} />
       {chosen !== null && (
         <PrintViewer start={chosen} close={() => choose(null)} />
       )}

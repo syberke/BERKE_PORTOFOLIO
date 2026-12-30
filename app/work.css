@@ -93,7 +93,6 @@
   margin-left: auto;
   transition: transform 0.42s var(--ease);
 }
-.card-name .mono,
 .row > span,
 .row time {
   color: var(--sub);
@@ -238,13 +237,6 @@
 .index-head {
   margin-bottom: 38px;
 }
-.index-head sup {
-  font-size: 0.44em;
-  letter-spacing: -0.04em;
-  color: var(--heat);
-  vertical-align: top;
-  margin-left: 6px;
-}
 .filters {
   display: flex;
   gap: 4px;
@@ -277,13 +269,13 @@
   width: 100%;
   position: relative;
   display: grid;
-  grid-template-columns: 6% 1fr 24% 13% 4%;
+  grid-template-columns: 1fr 24% 13% 4%;
   align-items: center;
   border-top: 1px solid var(--rule);
   padding: clamp(19px, 2vw, 38px) 0;
   transition: color 0.25s;
 }
-.row strong {
+.row > strong {
   font-size: clamp(20px, 2.05vw, 44px);
   font-weight: 500;
   letter-spacing: -0.048em;
@@ -389,7 +381,7 @@
     scrollbar-width: none;
   }
   .row {
-    grid-template-columns: 7% 1fr 26% 13% 4%;
+    grid-template-columns: 1fr 26% 13% 4%;
     font-size: 14px;
   }
 }
@@ -437,15 +429,15 @@
     margin-bottom: 26px;
   }
   .row {
-    grid-template-columns: 10% 1fr auto auto;
+    grid-template-columns: 1fr auto auto;
     gap: 4px;
     font-size: 12px;
   }
-  .row strong {
+  .row > strong {
     font-size: 18px;
     max-width: 93%;
   }
-  .row > span:nth-child(3) {
+  .row .row-meta {
     display: none;
   }
   .row > svg {

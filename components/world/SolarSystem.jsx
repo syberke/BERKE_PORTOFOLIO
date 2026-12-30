@@ -113,7 +113,7 @@ export default function SolarSystem({ onExit, onHistory, paused }) {
                 ? "Our star"
                 : index === bodies.length
                   ? "Messier 31  /  Spiral galaxy"
-                  : "Planet 0" + index + "  /  08"}
+                  : "Planet"}
         </small>
         <h2>{target?.name || "Solar system"}</h2>
         {!target && (

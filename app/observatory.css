@@ -208,125 +208,12 @@ body:has(.narrative) {
   isolation: isolate;
   color: #fff1d7;
 }
-.print-heading,
-.print-heading > div > span,
-.print-id,
-.print-caption,
 .print-strip {
   display: flex;
   align-items: center;
-  gap: 10px;
 }
-.print-heading {
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 2.4vw;
-  margin-bottom: 2vw;
-  border-bottom: 1px solid #f8dfa947;
-}
-.print-heading > div > span,
-.print-heading p,
-.print-caption > span {
-  font-size: clamp(12px, 1vw, 15px);
-  font-weight: 600;
-}
-.print-heading h2 {
-  font-size: clamp(48px, 7.2vw, 136px);
-  margin-top: 14px;
-  line-height: 0.98;
-}
-.print-heading h2 span,
-.print-heading svg,
-.print-caption > span,
-.print-heading p span {
-  color: #ffad76;
-}
-.print-heading p span {
-  padding-inline: 0.5em;
-}
-.print-wall {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(13px, 1.7vw, 35px);
-  row-gap: 3vw;
-
-  position: relative;
-}
-.print-slot {
-  min-width: 0;
-  transform-origin: 50% 4%;
-}
-.print-slot:nth-child(4n + 2),
-.print-slot:nth-child(4n + 4) {
-  position: relative;
-  top: 2.3vw;
-}
-.contact-print {
-  display: block;
-  width: 100%;
-}
-.paper-face {
-  pointer-events: none;
-  display: block;
-  width: 100%;
-  padding: clamp(6px, 0.7vw, 14px);
-  padding-bottom: 0;
-  background: #faead1;
-  color: #2c2234;
-  box-shadow: 0 8px 16px #0a082440;
-  transition:
-    transform 0.45s var(--ease),
-    background 0.25s;
-  border-radius: 2px;
-}
-.print-image {
-  display: block;
-  position: relative;
-  aspect-ratio: 4/3;
-  overflow: hidden;
-  background: #70627d;
-}
-.print-image img,
 .print-strip img {
   object-fit: cover;
-  transition: transform 0.7s var(--ease);
-}
-.print-id {
-  font-weight: 650;
-  line-height: 1.12;
-  min-height: clamp(35px, 3.3vw, 61px);
-  font-size: clamp(12px, 1.04vw, 19px);
-  gap: 0.8em;
-}
-.print-id b {
-  font: 500 0.8em/1 monospace;
-  opacity: 0.6;
-}
-.print-image svg {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 7px;
-  width: 32px;
-  height: 32px;
-  color: #fff2df;
-  background: #231932dc;
-  border-radius: 50%;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: 0.3s;
-}
-.contact-print:is(:focus-visible, :hover) {
-  transform: translateY(-5px) rotate(-1deg);
-  background: #fff4e0;
-}
-.contact-print:is(:focus-visible, :hover) .print-image img {
-  transform: scale(1.06);
-}
-.contact-print:is(:focus-visible, :hover) svg {
-  opacity: 1;
-  transform: none;
 }
 .dialog.print-view {
   width: 100%;
@@ -342,10 +229,6 @@ body:has(.narrative) {
     max(18px, env(safe-area-inset-bottom));
   height: 100%;
 }
-.print-caption {
-  padding-right: 65px;
-  gap: 2vw;
-}
 .print-caption h3 {
   font-size: clamp(23px, 2.4vw, 54px);
   letter-spacing: -0.055em;
@@ -354,9 +237,6 @@ body:has(.narrative) {
   font-size: 13px;
   color: #decfbf;
   margin-top: 4px;
-}
-.print-caption > span {
-  white-space: nowrap;
 }
 .print-large {
   position: relative;
@@ -386,48 +266,6 @@ body:has(.narrative) {
   outline: 2px solid #ffb678;
   outline-offset: 2px;
 }
-@media (max-width: 970px) {
-  .print-wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 650px) {
-  .print-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .print-heading {
-    align-items: start;
-    flex-direction: column;
-    padding-bottom: 17px;
-    margin-bottom: 19px;
-  }
-  .print-heading h2 {
-    font-size: 13.7vw;
-  }
-  .print-caption {
-    gap: 14px;
-  }
-  .print-id {
-    font-size: clamp(10px, 2.9vw, 14px);
-    gap: 6px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .contact-print,
-  .contact-print img,
-  .contact-print svg {
-    transition: none;
-  }
-  .print-flight img {
-    animation: none;
-  }
-  .contact-print:is(:hover, :focus-visible),
-  .contact-print:is(:hover, :focus-visible) img {
-    transform: none;
-  }
-}
-
 .print-stage:fullscreen {
   background: #151429;
   position: relative;
@@ -518,19 +356,10 @@ body:has(.narrative) {
   }
   .print-caption {
     padding-right: 96px;
-    gap: 8px;
   }
   .print-caption h3 {
     font-size: 20px;
   }
-  .print-caption > span {
-    font-size: 11px;
-  }
-}
-.photo-index {
-  padding: clamp(52px, 7vw, 124px) var(--gutter) 10vw;
-  outline: none;
-  overflow: clip;
 }
 .tunnel-runway {
   height: 540svh;
@@ -541,7 +370,7 @@ body:has(.narrative) {
   top: 0;
   height: 100svh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   overflow: clip;
   isolation: isolate;
   background:
@@ -561,66 +390,6 @@ body:has(.narrative) {
   background: url(/media/grain.svg);
   opacity: 0.12;
   mix-blend-mode: soft-light;
-}
-.tunnel-head,
-.tunnel-info,
-.tunnel-info span,
-.tunnel-head button,
-.tunnel-head > div > span,
-.tunnel-name {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.tunnel-head,
-.tunnel-controls {
-  position: relative;
-  z-index: 2;
-  margin-inline: var(--gutter);
-  pointer-events: none;
-}
-.tunnel-head {
-  justify-content: space-between;
-  padding-top: max(3.1svh, 18px);
-  padding-bottom: 1.4svh;
-}
-.tunnel-head > div > span,
-.tunnel-info {
-  font-size: clamp(12px, 1vw, 16px);
-  font-weight: 600;
-}
-.tunnel-head h2 {
-  font-size: clamp(42px, min(5vw, 7.3svh), 98px);
-  letter-spacing: -0.065em;
-  margin-top: 8px;
-}
-.tunnel-head h2 span,
-.tunnel-head svg,
-.tunnel-info svg {
-  color: #ffae7f;
-}
-.tunnel-head button {
-  border: 1px solid #f9dfb863;
-  background: #1d192cd9;
-  border-radius: 40px;
-  min-height: 46px;
-  padding: 0 18px;
-  font-weight: 650;
-  font-size: 14px;
-  pointer-events: auto;
-}
-.tunnel-head button span {
-  opacity: 0.67;
-  font-size: 0.83em;
-  font-variant-numeric: tabular-nums;
-}
-.tunnel-head button:hover,
-.tunnel-head button:focus-visible {
-  color: #231733;
-  background: #fff1d6;
-}
-.tunnel-head button:hover svg {
-  color: inherit;
 }
 .tunnel-field {
   position: relative;
@@ -682,8 +451,7 @@ body:has(.narrative) {
   overflow: hidden;
   background: #755570;
 }
-.tunnel-picture img,
-.tunnel-strip img {
+.tunnel-picture img {
   object-fit: cover;
 }
 .tunnel-picture svg {
@@ -699,16 +467,13 @@ body:has(.narrative) {
   border-radius: 50%;
 }
 .tunnel-name {
+  display: flex;
+  align-items: center;
   font-size: clamp(10px, 4.6cqw, 21px);
   height: 3em;
   font-weight: 650;
-  gap: 0.66em;
   padding: 0 0.25em;
   white-space: nowrap;
-}
-.tunnel-name b {
-  font: 500 0.8em monospace;
-  color: #924729;
 }
 @media (hover: hover) {
   .tunnel-card:hover .tunnel-paper {
@@ -719,57 +484,6 @@ body:has(.narrative) {
     opacity: 1;
   }
 }
-.tunnel-controls {
-  max-width: 1150px;
-  justify-self: center;
-  width: calc(100% - var(--gutter) * 2);
-  padding: 1.4svh 0 max(2.5svh, env(safe-area-inset-bottom));
-}
-.tunnel-info {
-  justify-content: space-between;
-  margin-bottom: 11px;
-}
-.tunnel-info span:last-child {
-  color: #ffcfaa;
-}
-.tunnel-strip {
-  display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: clamp(3px, 0.44vw, 7px);
-  pointer-events: auto;
-}
-.tunnel-strip button {
-  position: relative;
-  aspect-ratio: 1.32;
-  opacity: 0.73;
-  transition:
-    opacity 0.2s,
-    transform 0.25s var(--ease);
-}
-.tunnel-strip button[data-near],
-.tunnel-strip button:is(:hover, :focus-visible) {
-  opacity: 1;
-  outline: 2px solid #ffb574;
-  outline-offset: 1px;
-  z-index: 1;
-}
-.tunnel-strip button:is(:hover, :focus-visible) {
-  transform: translateY(-3px);
-}
-.tunnel-meter {
-  height: 2px;
-  background: #fff1d73b;
-  margin-top: 13px;
-}
-.tunnel-meter:after {
-  content: "";
-  background: #ffb57f;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: left;
-  transform: scaleX(var(--tunnel-progress, 0));
-}
 @container (aspect-ratio < 1) {
   .tunnel-card {
     width: min(41cqw, 37cqh);
@@ -778,91 +492,33 @@ body:has(.narrative) {
     font-size: clamp(9px, 6.15cqw, 16px);
   }
 }
-@media (max-width: 850px) and (orientation: portrait) {
-  .tunnel-strip {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 5px;
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .tunnel-runway,
+  .tunnel-sticky {
+    position: relative;
+    height: auto;
   }
-  .tunnel-strip button {
-    aspect-ratio: 1.17;
+  .tunnel-field {
+    container-type: normal;
+    mask-image: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(40%, 255px), 1fr));
+    padding: 8vw var(--gutter);
+    gap: 3vw;
   }
-  .tunnel-head button {
-    font-size: 12px;
-    gap: 6px;
-    padding-inline: 12px;
-    min-height: 40px;
-  }
-  .tunnel-head h2 {
-    font-size: clamp(29px, 8.7vw, 58px);
-  }
-  .tunnel-info,
-  .tunnel-head > div > span {
-    font-size: 12px;
-  }
-  .tunnel-head > div > span,
-  .tunnel-info span {
-    gap: 6px;
-  }
-  .tunnel-controls {
-    padding-bottom: max(16px, env(safe-area-inset-bottom));
-  }
-  .tunnel-meter {
-    margin-top: 10px;
-  }
-}
-@media (max-width: 370px) {
-  .tunnel-head h2 {
-    font-size: 7.85vw;
-  }
-  .tunnel-head button {
-    white-space: nowrap;
-    padding-inline: 9px;
-    gap: 5px;
-  }
-  .tunnel-head button span {
+  .tunnel-depth {
     display: none;
   }
-  .tunnel-strip {
-    gap: 3px;
+  .tunnel-card {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    opacity: 1;
   }
-  .tunnel-strip button {
-    aspect-ratio: 1;
+  .tunnel-card .tunnel-paper {
+    transition: none;
   }
-  .tunnel-info {
-    font-size: 11px;
-  }
-}
-@media (max-height: 550px) and (orientation: landscape) {
-  .tunnel-head {
-    padding-block: 7px 0;
-  }
-  .tunnel-head h2 {
-    font-size: 30px;
-    margin-top: 0;
-  }
-  .tunnel-head > div > span,
-  .tunnel-info,
-  .tunnel-meter {
-    display: none;
-  }
-  .tunnel-head button {
-    min-height: 35px;
-    font-size: 12px;
-  }
-  .tunnel-controls {
-    padding-block: 4px 9px;
-    max-width: 850px;
-  }
-  .tunnel-strip button {
-    aspect-ratio: 1.42;
-  }
-  .tunnel-name {
-    font-size: 9px;
-    height: 2.25em;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tunnel-runway {
-    display: none;
+  .tunnel-card:hover .tunnel-paper {
+    transform: none;
   }
 }

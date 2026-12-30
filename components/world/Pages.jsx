@@ -108,7 +108,8 @@ export function Awards() {
                 "https://drive.google.com/file/d/" + link + "/view?usp=sharing"
               }
             >
-              Certificate {n + 1}
+              View certificate
+              {links.length > 1 && <span className="sr"> {n + 1}</span>}
             </Out>
           ))}
         </details>

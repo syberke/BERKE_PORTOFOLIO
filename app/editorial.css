@@ -479,9 +479,6 @@
   .lab-controls [role="group"] button {
     font-size: 16px;
   }
-  .lab-controls [role="group"] .mono {
-    display: none;
-  }
   .lab-stage {
     aspect-ratio: 1/1.06;
   }

@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, PencilLine, Mouse, X } from "lucide-react";
+import { ArrowUpRight, PencilLine, X } from "lucide-react";
 import { stories } from "../../data/objectStories.mjs";
 import { ink } from "./ink.mjs";
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
-const number = (n) => String(n + 1).padStart(2, "0");
 
 export default function History({ id, close }) {
   const dialog = useRef(null),
@@ -153,7 +152,7 @@ export default function History({ id, close }) {
                 opacity=".3"
                 fill="none"
               />
-              {frames.map(([key], i) => (
+              {frames.map(([key]) => (
                 <g
                   className="study-item"
                   key={key}
@@ -188,9 +187,6 @@ export default function History({ id, close }) {
                     pathLength="1"
                     strokeDasharray="1"
                   />
-                  <text x="57" y="89" fontSize="5" stroke="none" fill="#a14e34">
-                    {number(i)}
-                  </text>
                 </g>
               ))}
               <g className="nib" stroke="#29233a" strokeWidth=".8">
@@ -203,22 +199,32 @@ export default function History({ id, close }) {
               </g>
             </svg>
             <div className="ink-script" aria-live="polite" aria-atomic="true">
-              <span>{number(current)} / 03</span>
               <p key={current}>{frames[current][1]}</p>
             </div>
             <div className="notebook-foot">
-              <span>
-                <Mouse size={16} /> Scroll
-              </span>
               <div>
-                {frames.map(([key], i) => (
+                {frames.map(([key, caption], i) => (
                   <button
                     key={key}
-                    aria-label={"Drawing " + (i + 1)}
+                    aria-label={caption}
                     aria-pressed={current === i}
                     onClick={() => seek(i)}
                   >
-                    {number(i)}
+                    <svg
+                      viewBox="0 0 120 88"
+                      width="32"
+                      height="26"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d={ink[key]}
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
+                    </svg>
                   </button>
                 ))}
               </div>

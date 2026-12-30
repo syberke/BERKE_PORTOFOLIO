@@ -74,13 +74,12 @@ export default function Lab() {
         <div className="experiments">
           <div className="lab-controls">
             <div role="group" aria-label="Choose experiment">
-              {order.map((i, slot) => (
+              {order.map((i) => (
                 <button
                   key={i}
                   aria-pressed={index === i}
                   onClick={() => change(i)}
                 >
-                  <span className="mono">0{slot + 1}</span>
                   {scenes[i]}
                   <ArrowRight />
                 </button>

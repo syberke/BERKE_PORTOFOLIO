@@ -11,7 +11,6 @@ import useRail from "../motion/useRail";
 import Cover from "./Media";
 
 const all = [...current, ...archive];
-const pad = (i) => String(i + 1).padStart(2, "0");
 
 export function CaseStudy({ project, items, close, open }) {
   const reduce = useReducedMotion();
@@ -130,7 +129,6 @@ function Showcase({ open }) {
                 </span>
               </button>
               <div className="card-name">
-                <span className="mono">{pad(i)} /</span>
                 <h3>{p.name}</h3>
                 <ArrowUpRight />
               </div>
@@ -187,10 +185,7 @@ export default function Projects() {
       >
         <div className="index-head">
           <h3>
-            <span>Project index</span>{" "}
-            <sup aria-live="polite">
-              {String(filtered.length).padStart(2, "0")}
-            </sup>
+            <span>Project index</span>
           </h3>
           <div className="filters" role="group" aria-label="Filter projects">
             {filters.map((f) => (
@@ -221,7 +216,6 @@ export default function Projects() {
                 onFocus={() => setHighlight(p)}
                 onClick={() => open(p, filtered)}
               >
-                <span className="mono file-code">{pad(all.indexOf(p))}</span>
                 <strong>{p.name}</strong>
                 <span className="row-meta">
                   {p.role.replace(" developer", "") || "Current"}
@@ -241,13 +235,9 @@ export default function Projects() {
               aria-label={"View " + preview.name + " details"}
               onClick={() => open(preview, filtered)}
             >
-              <span className="tab-cut mono">Preview</span>
-              <div className="sleeve-top mono">
-                <span>
-                  File {pad(all.indexOf(preview))} / {all.length}
-                </span>
-                <ArrowUpRight size={20} />
-              </div>
+              <span className="tab-cut mono">
+                Preview <ArrowUpRight size={16} />
+              </span>
               <motion.div
                 key={preview.id}
                 className="sleeve-frame"

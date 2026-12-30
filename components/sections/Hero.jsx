@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  ArrowDown,
   ArrowUpRight,
   Globe2,
   Gamepad2,
@@ -55,7 +54,7 @@ function Clock() {
 
 function Header() {
   const [menu, setMenu] = useState(false);
-  const items = links.map(([id, name], i) => (
+  const items = links.map(([id, name]) => (
     <a
       key={id}
       href={"#" + id}
@@ -72,7 +71,6 @@ function Header() {
         });
       }}
     >
-      <small className="mono">0{i + 1}</small>
       {name}
       <ArrowUpRight />
     </a>
@@ -108,7 +106,7 @@ function Header() {
           <nav aria-label="Primary">
             {items}
             <Link href="/world" prefetch={false}>
-              <small className="mono">08</small>3D Room <ArrowUpRight />
+              3D Room <ArrowUpRight />
             </Link>
           </nav>
         </Dialog>
@@ -176,9 +174,6 @@ export default function Hero() {
         </span>
       </Magnet>
       <div className="hero-info inset mono">
-        <a href="#atlas" className="explore">
-          <ArrowDown /> <span>Scroll to explore</span>
-        </a>
         {(status === "turntable" || status === "ready" || hero.video) &&
         !reduce ? (
           <button

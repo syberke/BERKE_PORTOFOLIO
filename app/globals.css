@@ -233,19 +233,6 @@ h2 em {
   overflow: clip;
   height: 100svh;
   min-height: 640px;
-  background:
-    radial-gradient(
-      ellipse 50% 58% at 48% 51%,
-      #383635 0%,
-      #242322 36%,
-      transparent 82%
-    ),
-    radial-gradient(
-      ellipse 92% 114% at 74% 38%,
-      #1d1c1b 0%,
-      #121212 57%,
-      #0d0d0e 100%
-    );
 }
 .hero:before,
 .cover:after {
@@ -257,18 +244,6 @@ h2 em {
   background-image: url("/media/grain.svg");
   background-size: 160px 160px;
   mix-blend-mode: screen;
-}
-.hero:after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 84%;
-  width: 28%;
-  height: 3.6%;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse, #000a, transparent 67%);
-  filter: blur(9px);
 }
 header {
   position: absolute;
@@ -441,11 +416,10 @@ header nav a:hover:after {
 .hero-info {
   height: 10%;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto;
   align-items: center;
   position: absolute;
   inset: auto 0 0;
-  border-top: 1px solid #ffffff35;
   gap: 18px;
 }
 .hero-info a,
@@ -470,7 +444,7 @@ header nav a:hover:after {
   color: var(--heat);
 }
 .location {
-  justify-self: end;
+  margin-left: auto;
 }
 .location svg {
   margin-right: 1px;
@@ -478,17 +452,6 @@ header nav a:hover:after {
 .clock {
   color: #aaa;
   margin-left: 4px;
-}
-.explore svg {
-  color: var(--heat);
-  width: 17px;
-  height: 19px;
-  animation: nudge 2.2s ease-in-out infinite alternate;
-}
-@keyframes nudge {
-  to {
-    translate: 0 4px;
-  }
 }
 .dialog {
   border: none;
@@ -659,10 +622,6 @@ input {
     top: 46.5%;
     min-width: 225px;
   }
-  .hero:after {
-    width: 62%;
-    top: 70%;
-  }
   .occupation {
     font-size: clamp(30px, 8.3vw, 42px);
     bottom: 14%;
@@ -698,7 +657,7 @@ input {
     translate: none;
     font-size: 0;
     gap: 0;
-    width: 32px;
+    width: 42px;
     justify-content: center;
   }
   .hero-info button.rotate svg:nth-of-type(2) {
@@ -744,12 +703,6 @@ input {
   }
   .hero-info {
     font-size: 9px;
-  }
-  .hero-info button.rotate {
-    width: 22px;
-  }
-  .hero-info:has(button) .clock {
-    display: none;
   }
 }
 @media (max-height: 575px) and (orientation: landscape) {
