@@ -42,7 +42,9 @@ export default function History({ id, close }) {
       scenes.forEach(({ g, path, length, under }, i) => {
         const d = i - x;
         const emphasis = clamp(1 - Math.abs(d));
-        const amount = reduce.matches ? 1 : clamp((x - i + 0.47) * 1.57);
+        const amount = reduce.matches
+          ? 1
+          : clamp(i === 2 ? (x - i + 0.47) * 2.15 : (x - i + 0.47) * 1.57);
         const scale = 1.05 + emphasis * 0.77;
         const px = 202 + d * 169,
           py = 99 + Math.abs(d) * 15;

@@ -184,7 +184,12 @@ export function openSky(canvas, onPick) {
     if (paused || document.hidden || !w || !h) return;
     if (
       !reduced.matches &&
-      now - last < (low && !drag && focus === 0 && enter === 1 ? 31 : 13)
+      now - last <
+        (!drag && (focus === 0 || focus === 1) && enter === 1
+          ? low
+            ? 40
+            : 28
+          : 13)
     ) {
       launch();
       return;
@@ -212,14 +217,23 @@ export function openSky(canvas, onPick) {
       focus = reduced.matches ? 1 : clamp(focus + dt * 1.75);
     }
     draw();
-    if (!reduced.matches) launch();
+    if (
+      !reduced.matches &&
+      (focus !== 1 ||
+        follow === bodies.length ||
+        drag ||
+        Math.abs(heading - theta) > 0.001 ||
+        Math.abs(pitch - tilt) > 0.001 ||
+        enter < 1)
+    )
+      launch();
   }
   function draw() {
     const c = ctx,
       compact = w < 665 && h > w,
       small = h < 510;
     const cx = w * 0.5,
-      cy = h * (compact ? 0.44 : small ? 0.49 : 0.49);
+      cy = h * (compact ? 0.44 : 0.48);
     const progress = focus * focus * (3 - 2 * focus),
       distant = follow === bodies.length;
     const warp = (1 - enter) ** 3;
@@ -324,6 +338,8 @@ export function openSky(canvas, onPick) {
         continue;
       c.save();
       c.translate(x, y);
+      if (chosen)
+        c.rotate(progress * (0.2 * Math.sin(theta) + 0.42 * (tilt - 0.54)));
       c.globalAlpha = chosen ? 1 : layer;
       glow(c, 0, 0, r * (i === 0 ? 3 : 1.45), b.color, i === 0 ? 0.8 : 0.37);
       if (i === 6) drawRings(c, r, false);

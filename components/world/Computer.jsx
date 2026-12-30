@@ -132,6 +132,7 @@ function FileWindow({ id, close, minimize, hidden }) {
     </section>
   );
 }
+import { stories } from "../../data/objectStories.mjs";
 export default function Computer({ initial, onExit, onHistory }) {
   const panel = useRef(null);
   const [id, launch] = useState(initial === "computer" ? null : initial);
@@ -211,6 +212,12 @@ export default function Computer({ initial, onExit, onHistory }) {
                 </button>
               ))}
             </div>
+            {!id && !menu && (
+              <button className="os-note" onClick={onHistory}>
+                <strong>Fun fact</strong>
+                {stories.computer.fact}
+              </button>
+            )}
             <div className="desktop-type" aria-hidden="true">
               <small>STUDIO EDITION</small>
               <b>

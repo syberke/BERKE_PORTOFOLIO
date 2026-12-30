@@ -251,8 +251,7 @@ body:has(.narrative) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(13px, 1.7vw, 35px);
   row-gap: 3vw;
-  perspective: 1250px;
-  perspective-origin: 50% 32%;
+
   position: relative;
 }
 .print-slot {
@@ -265,6 +264,11 @@ body:has(.narrative) {
   top: 2.3vw;
 }
 .contact-print {
+  display: block;
+  width: 100%;
+}
+.paper-face {
+  pointer-events: none;
   display: block;
   width: 100%;
   padding: clamp(6px, 0.7vw, 14px);
@@ -358,9 +362,8 @@ body:has(.narrative) {
 .print-large {
   position: relative;
 }
-.print-large img {
+.print-flight img {
   object-fit: contain;
-  animation: print-in 0.38s var(--ease);
 }
 .print-strip {
   position: relative;
@@ -383,12 +386,6 @@ body:has(.narrative) {
   opacity: 1;
   outline: 2px solid #ffb678;
   outline-offset: 2px;
-}
-@keyframes print-in {
-  from {
-    opacity: 0.04;
-    transform: scale(0.96);
-  }
 }
 @media (max-width: 970px) {
   .print-wall {
@@ -423,11 +420,111 @@ body:has(.narrative) {
   .contact-print svg {
     transition: none;
   }
-  .print-large img {
+  .print-flight img {
     animation: none;
   }
   .contact-print:is(:hover, :focus-visible),
   .contact-print:is(:hover, :focus-visible) img {
     transform: none;
+  }
+}
+
+.print-stage:fullscreen {
+  background: #151429;
+  position: relative;
+}
+.print-stage:fullscreen .print-full {
+  right: 4vw;
+}
+.print-full {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: 94px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: #ffdfc8;
+  border-radius: 50%;
+  border: 1px solid #ffe4c547;
+  z-index: 3;
+}
+.print-full:hover {
+  background: #493e61;
+}
+.print-caption {
+  padding-right: 137px;
+}
+.print-large {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-y pinch-zoom;
+}
+.print-flight {
+  position: relative;
+  overflow: clip;
+  perspective: 950px;
+  margin-bottom: 0;
+  pointer-events: none;
+}
+.exposure {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+.print-stop {
+  height: 100%;
+  scroll-snap-align: start;
+  pointer-events: none;
+  scroll-snap-stop: normal;
+}
+.print-flight,
+.print-large {
+  grid-area: 2/1;
+  min-width: 0;
+  min-height: 0;
+  overflow-anchor: none;
+}
+.print-large {
+  position: relative;
+  z-index: 1;
+}
+.print-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.print-strip {
+  grid-area: 3/1;
+}
+.print-view .close {
+  top: max(15px, env(safe-area-inset-top));
+}
+@media (max-width: 650px) {
+  .print-view .close {
+    right: 13px;
+    width: 39px;
+    height: 39px;
+  }
+  .print-full {
+    top: max(15px, env(safe-area-inset-top));
+  }
+}
+@media (max-width: 650px) {
+  .print-full {
+    top: 15px;
+    right: 67px;
+    width: 37px;
+    height: 37px;
+  }
+  .print-caption {
+    padding-right: 96px;
+    gap: 8px;
+  }
+  .print-caption h3 {
+    font-size: 20px;
+  }
+  .print-caption > span {
+    font-size: 11px;
   }
 }
