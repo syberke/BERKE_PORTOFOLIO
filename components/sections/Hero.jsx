@@ -5,7 +5,7 @@ import {
   ArrowUpRight,
   Globe2,
   Gamepad2,
-  Menu,
+  LayoutGrid,
   Play,
   Rotate3D,
   Pause,
@@ -15,6 +15,7 @@ import dynamic from "next/dynamic";
 import { useReducedMotion } from "framer-motion";
 import { Wordmark, Star, Brand } from "./Identity";
 import Magnet from "../motion/Magnet";
+import { moveTo } from "../motion/Director";
 import Dialog from "../motion/Dialog";
 import { Frame } from "./Media";
 import { profile } from "../../data/portfolio";
@@ -23,10 +24,12 @@ import { hero } from "../../data/media";
 const Reel = dynamic(() => import("./Reel"), { ssr: false });
 const links = [
   ["work", "Work"],
+  ["index", "Project index"],
   ["about", "About"],
   ["lab", "Playground"],
   ["documentation", "Gallery"],
   ["journey", "Journey"],
+  ["contact", "Contact"],
 ];
 
 function Clock() {
@@ -52,9 +55,26 @@ function Clock() {
 
 function Header() {
   const [menu, setMenu] = useState(false);
-  const items = links.map(([id, name]) => (
-    <a key={id} href={"#" + id} onClick={() => setMenu(false)}>
+  const items = links.map(([id, name], i) => (
+    <a
+      key={id}
+      href={"#" + id}
+      onClick={(e) => {
+        e.preventDefault();
+        setMenu(false);
+        requestAnimationFrame(() => {
+          const dest = document.getElementById(id);
+          if (!dest) return;
+          history.pushState(null, "", "#" + id);
+          dest.tabIndex = -1;
+          dest.focus({ preventScroll: true });
+          moveTo(dest.getBoundingClientRect().top + scrollY, true);
+        });
+      }}
+    >
+      <small className="mono">0{i + 1}</small>
       {name}
+      <ArrowUpRight />
     </a>
   ));
   return (
@@ -71,17 +91,13 @@ function Header() {
           </Link>
         </div>
       </div>
-      <nav aria-label="Primary">{items}</nav>
-      <Magnet className="pill talk" href="#contact">
-        Let’s talk <ArrowUpRight />
-      </Magnet>
       <button
-        className="menu-toggle circle"
+        className="directory-toggle"
         onClick={() => setMenu(true)}
         aria-label="Open menu"
         aria-expanded={menu}
       >
-        <Menu />
+        <LayoutGrid size={18} /> Menu
       </button>
       {menu && (
         <Dialog
@@ -89,14 +105,11 @@ function Header() {
           onClose={() => setMenu(false)}
           variant="menu"
         >
-          <nav aria-label="Mobile">
+          <nav aria-label="Primary">
             {items}
             <Link href="/world" prefetch={false}>
-              3D Room
+              <small className="mono">08</small>3D Room <ArrowUpRight />
             </Link>
-            <a href="#contact" onClick={() => setMenu(false)}>
-              Contact
-            </a>
           </nav>
         </Dialog>
       )}

@@ -73,7 +73,7 @@ The release uses the web-specific React Spring package and the maintained React 
 
 [GSAP installation](https://gsap.com/docs/v3/Installation/) and [GSAP Standard License](https://gsap.com/community/standard-license/) cover the npm distribution and commercial portfolio use. Version 3.15 includes the former premium plugins. Keep the license terms in view when repackaging for other products.
 
-The intro uses DrawSVG, ScrambleText, CustomEase and SplitText. ScrollTrigger, Observer, Flip, Draggable and InertiaPlugin handle navigation and filtering. The Orbit experiment uses MorphSVG, MotionPath, CustomWiggle, CustomBounce and SlowMo from EasePack. React effects revert GSAP contexts and dispose scene resources.
+The intro uses DrawSVG, CustomEase and SplitText. ScrollTrigger, Observer, Flip, Draggable and InertiaPlugin handle navigation and filtering. The Orbit experiment uses MorphSVG, MotionPath, CustomWiggle, CustomBounce and SlowMo from EasePack. React effects revert GSAP contexts and dispose scene resources.
 
 ## Asset workflow references
 
@@ -88,7 +88,7 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 
 ## Two portfolio modes
 
-[Story](https://jaisyporto.vercel.app/) moves a vintage film camera from the cover through the cards and the remaining chapters. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. The desk camera follows the introduction and fades into a solid ground for the project index. Hover or focus a row for a file preview. On small screens each row carries a thumbnail. The Playground opens with a working arcade and includes five motion experiments. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
+[Story](https://jaisyporto.vercel.app/) moves a vintage film camera from the cover through Studio files. The 3D tour ends before Selected work. Open a folder to reveal a chapter, browse the index or reopen a project from the typographic room in the footer. The measured path in `components/motion/path.mjs` updates when the viewport or document changes. The desk camera follows the introduction and fades into a solid ground for the project index. Hover or focus a row for a file preview. On small screens each row carries a thumbnail. The Playground opens with a working arcade and includes five motion experiments. A visitor who prefers reduced motion can navigate the chapters without the automatic camera tour.
 
 [Berke’s studio](https://jaisyporto.vercel.app/world) is an original single-room scene. The desk and wall objects open the same verified portfolio content as Story. Aki, Mio and Ren are available as desktop avatars.
 
@@ -97,7 +97,9 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 | Drag the scene, use the wheel, or press the arrow keys | Turn 360° and look up or down from an eye-level viewpoint |
 | Desk, Sofa, Rooftop, Cat, Stereo | Travel to a landmark without hunting for a precise hit area. The cube toggles a cutaway view |
 | Day / Night | Swap the baked lighting on the room, props and window views. Day textures load on demand |
-| Select a photo, the rocket, planets or telescope, then Gallery | Travel to the rooftop and scroll through the image collection |
+| Telescope or Gallery | Zoom along the eyepiece to a night sky with four planets and two constellations. Select one for details, then scroll into the gallery or jump to All photos |
+| Fun fact | Open an illustrated notebook with a page for each of 27 objects |
+| Radio or record player | Draft a song request with a title and optional artist in your own email app. The site does not send email or play the song |
 | Click an object, its dot or its entry under Objects | Interact with it, including while the markers are switched off |
 | Open computer | Zoom into the CRT to launch Berke OS with seven apps, the WIB clock, avatar switcher and window controls |
 | Pet the cat | Zoom in to watch the cat raise its paw, blink and groom. The sound button mutes the meow |
@@ -110,9 +112,9 @@ See [HANDOFF.md](HANDOFF.md) for release checkpoints and remaining validation.
 | P or Pause | Pause a game. Minimizing the game or leaving the tab also pauses it |
 | Escape | Dismiss the menu or app, then return to the room |
 
-Story uses Lenis, ScrollTrigger and a measured camera path. The room has no page scroll. A GSAP Observer handles wheel input, pointer capture handles touch and mouse gestures, and GSAP animates the lens between poses. MotionPath animates the hearts, MorphSVG changes the marker switch and Anime.js animates the object index. The camera interpolates independently of the 12 fps stop-motion rig. Both modes respect reduced motion.
+Story uses Lenis, ScrollTrigger and a measured camera path. The room has no page scroll. A GSAP Observer handles wheel input, pointer capture handles touch and mouse gestures, and GSAP animates the lens between poses. MotionPath animates the hearts, MorphSVG changes the marker switch and Anime.js animates the object index. The camera interpolates independently of animated props. The worker uses 12 exposures per second and WebGL uses up to 30 for the props. Static geometry is grouped into spatial cells so the camera can skip geometry outside its frustum. The windows respond to the viewpoint. WebGL scales the drawing buffer down during sustained slow movement and restores detail at rest. Both modes respect reduced motion.
 
-[Documentation](https://jaisyporto.vercel.app/#documentation) starts at the same rooftop as the studio windows. Edit the image paths, titles, labels and alt text in `data/documentation.js`. The sample images are concept artwork and a studio render. The first is the full-bleed cover. Select a frame to see the whole image. The star field updates only while the gallery is visible and its scroll position changes.
+[Documentation](https://jaisyporto.vercel.app/#documentation) shares its sky chart, scroll-driven photo tunnel and final mosaic with the telescope. The sky is an illustration, not a live astronomical chart. Edit the targets in `data/sky.js` and notebook drawings in `data/notes.js`. Edit the image paths, titles, labels and alt text in `data/documentation.js`. The sample images are concept artwork and a studio render. Select a frame to see the whole image. Swipe horizontally, use the arrow keys or tap the controls to change frames. Stars animate briefly on entering the telescope, then update on scroll.
 
 ## Studio assets
 

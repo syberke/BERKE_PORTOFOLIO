@@ -25,6 +25,7 @@ import {
   Compass,
   Sparkles,
   Aperture,
+  BookOpen,
 } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -37,6 +38,11 @@ import { items, stations } from "./look.mjs";
 import { About, Skills, Projects, Journey, Awards, Contact } from "./Pages";
 import { Brand } from "../sections/Identity";
 
+const Notebook = dynamic(() => import("./Notebook"), { ssr: false });
+const Observatory = dynamic(
+  () => import("../sections/Documentation").then((m) => m.Observatory),
+  { ssr: false },
+);
 const Computer = dynamic(() => import("./Computer"), { ssr: false });
 const Reel = dynamic(() => import("../sections/Reel"), { ssr: false });
 const Arcade = dynamic(() => import("./Arcade"), { ssr: false });
@@ -55,7 +61,7 @@ const actions = {
   profile: "Read profile",
   skills: "View skills",
   awards: "View awards",
-  journey: "Read timeline",
+  journey: "Open book",
   projects: "View projects",
   mail: "Contact me",
 };
@@ -67,7 +73,7 @@ const effects = {
   rain: ["Make it rain", "Clear sky"],
   drapes: ["Draw", "Open"],
 };
-const toSpace = ["gallery", "scope", "orbits", "rocket"];
+const toSpace = ["gallery", "orbits", "rocket"];
 const orbit = "M2 12Q12 -2 22 12Q12 26 2 12Z";
 const hidden = "M2 9Q12 19 22 9Q12 14 2 9Z";
 
@@ -136,7 +142,10 @@ function ObjectSheet({ id, close }) {
   }, []);
   return (
     <dialog
-      className={"object-sheet" + (game ? " arcade" : "")}
+      className={
+        "object-sheet" +
+        (game ? " arcade" : id === "journey" ? " timeline-book" : "")
+      }
       ref={dialog}
       aria-labelledby="sheet-title"
       onCancel={(e) => {
@@ -165,13 +174,13 @@ function ObjectSheet({ id, close }) {
     </dialog>
   );
 }
-function SpaceLink() {
+function SpaceLink({ launch }) {
   return (
-    <Link className="space-link" href="/#documentation" prefetch={false}>
+    <button className="space-link" onClick={launch}>
       <Aperture />
       Gallery
       <ArrowUpRight />
-    </Link>
+    </button>
   );
 }
 export default function World() {
@@ -187,6 +196,7 @@ export default function World() {
   const [markers, show] = useState(true),
     [audible, setAudible] = useState(true),
     [panel, setPanel] = useState(""),
+    [note, setNote] = useState(""),
     [station, locate] = useState("desk"),
     [inspection, inspect] = useState(""),
     [day, setDay] = useState(false),
@@ -310,11 +320,12 @@ export default function World() {
   }, [inspect, busy, setPanel]);
   useEffect(() => {
     function cancel(e) {
-      if (e.key === "Escape" && !panel && (inspection || zoom)) leave();
+      if (e.key === "Escape" && !panel && !note && (inspection || zoom))
+        leave();
     }
     window.addEventListener("keydown", cancel);
     return () => window.removeEventListener("keydown", cancel);
-  }, [inspection, panel, zoom, leave]);
+  }, [inspection, panel, note, zoom, leave]);
   function act(id) {
     controller.current?.act(id);
     if (id in effects) change((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -333,6 +344,16 @@ export default function World() {
       inspect("");
       locate("");
       busy(false);
+      return;
+    }
+    if (id === "scope") {
+      void import("../sections/Documentation");
+      busy(true);
+      inspect("");
+      controller.current?.focus("ocular", true, () => {
+        setPanel("observatory");
+        busy(false);
+      });
       return;
     }
     if (id === "computer") {
@@ -367,7 +388,7 @@ export default function World() {
     <main
       ref={root}
       className="room"
-      data-open={!!panel || zoom}
+      data-open={!!panel || !!note || zoom}
       data-day={day}
       data-switching={switching}
       data-lamp={toggles.lamp}
@@ -378,6 +399,7 @@ export default function World() {
       <audio ref={sound} preload="auto" src="/studio/meow.mp3" />
       <Stage onController={onController} pins={pins} open={open} />
       <div className="skyfade" aria-hidden="true" />
+      <div className="lens-port" aria-hidden="true" hidden />
       <div className="room-pins" data-show={markers && !inspection} ref={pins}>
         {items.map((o, i) => (
           <button
@@ -485,6 +507,16 @@ export default function World() {
               {inspection === "cat" ? <Heart /> : <RotateCcw />}
               {replay}
             </button>
+            <button
+              className="read-note"
+              onClick={() => setNote(inspection)}
+              disabled={!arrived}
+            >
+              <BookOpen />{" "}
+              {["deck", "radio"].includes(inspection)
+                ? "Request song"
+                : "Fun fact"}
+            </button>
             {actions[inspection] && (
               <button
                 className="open-item"
@@ -495,7 +527,9 @@ export default function World() {
                 <ArrowUpRight />
               </button>
             )}
-            {toSpace.includes(inspection) && <SpaceLink />}
+            {toSpace.includes(inspection) && (
+              <SpaceLink launch={() => choose("scope")} />
+            )}
           </div>
         ) : (
           <nav className="landmarks" aria-label="Room views">
@@ -516,7 +550,7 @@ export default function World() {
         )}
         <div className="quick-actions">
           {station === "sky" && !item ? (
-            <SpaceLink />
+            <SpaceLink launch={() => choose("scope")} />
           ) : (
             <button
               title="Computer"
@@ -550,12 +584,19 @@ export default function World() {
           Changing light…
         </div>
       )}
-      {panel === "index" ? (
+      {note && <Notebook id={note} close={() => setNote("")} />}
+      {panel === "observatory" ? (
+        <Observatory exit={leave} notebook={() => setNote("scope")} />
+      ) : panel === "index" ? (
         <Index close={() => setPanel("")} choose={choose} />
       ) : panel === "reel" ? (
         <Reel onClose={() => setPanel("")} />
       ) : panel === "computer" ? (
-        <Computer initial="computer" onExit={leave} />
+        <Computer
+          initial="computer"
+          onExit={leave}
+          notebook={() => setNote("computer")}
+        />
       ) : panel ? (
         <ObjectSheet id={panel} close={() => setPanel("")} />
       ) : null}

@@ -1,6 +1,6 @@
 // REPLACE_WITH_MY_MEDIA — these are concept illustrations and a render of
 // this website. Add one entry per image. Use landscape shots where possible.
-// The first frame fills the viewport; the lightbox preserves the full image.
+// The telescope and Story use the same prints. The lightbox shows uncropped images.
 export const documentation = [
   {
     src: "/media/rooftop.webp",

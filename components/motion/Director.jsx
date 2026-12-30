@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { Flip } from "gsap/Flip";
 import { connectStory } from "./Choreography";
@@ -70,7 +70,7 @@ export default function Director() {
       ScrollTrigger,
       SplitText,
       CustomEase,
-      ScrambleTextPlugin,
+
       DrawSVGPlugin,
       Flip,
     );
@@ -95,11 +95,27 @@ export default function Director() {
           charsClass: "letter",
         });
         if (!location.hash && window.scrollY < 12) {
-          const counter = intro.querySelector("output");
-          const count = { v: 0 };
           const sequence = gsap.timeline({ defaults: { ease: "power3.out" } });
           sequence
             .set(intro, { autoAlpha: 1 })
+            .fromTo(
+              intro.querySelector(".brand"),
+              { scale: 0.65, rotation: -14 },
+              { scale: 1, rotation: 0, duration: 0.65 },
+              0,
+            )
+            .fromTo(
+              intro.querySelectorAll(".intro-orbit"),
+              { scale: 0.45, rotation: -95, opacity: 0 },
+              {
+                scale: 1,
+                rotation: 90,
+                opacity: 1,
+                stagger: 0.07,
+                duration: 0.75,
+              },
+              0,
+            )
             .fromTo(
               intro.querySelectorAll("path"),
               { drawSVG: "0%" },
@@ -112,29 +128,19 @@ export default function Director() {
               0.35,
             )
             .to(
-              intro.querySelector("small"),
-              {
-                scrambleText: { text: "BERKE", chars: "0123456789ABCDEF" },
-                duration: 0.58,
-              },
-              0,
+              intro.querySelectorAll(".intro-orbit,.brand"),
+              { scale: 1.34, opacity: 0, duration: 0.34, stagger: 0.035 },
+              0.72,
             )
             .to(
-              count,
+              intro.querySelectorAll(".shutter"),
               {
-                v: 100,
-                duration: 0.68,
-                onUpdate: () => {
-                  counter.value =
-                    String(Math.round(count.v)).padStart(3, "0") + "%";
-                },
+                yPercent: (i) => (i % 2 ? 102 : -102),
+                duration: 0.76,
+                ease,
+                stagger: { each: 0.048, from: "center" },
               },
-              0,
-            )
-            .to(
-              intro,
-              { clipPath: "inset(0 0 100% 0)", duration: 0.68, ease },
-              0.67,
+              0.72,
             )
             .from(
               ".masthead path",
@@ -167,7 +173,7 @@ export default function Director() {
               },
               1.24,
             )
-            .set(intro, { autoAlpha: 0 }, 1.36);
+            .set(intro, { autoAlpha: 0 }, 1.66);
         }
         gsap.fromTo(
           ".narrative .desk-lens",
@@ -227,11 +233,12 @@ export default function Director() {
   }, []);
   return (
     <div className="curtain" ref={curtain} aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <i key={i} className="shutter" />
+      ))}
+      <span className="intro-orbit" />
+      <span className="intro-orbit inner" />
       <Brand />
-      <div>
-        <small>BERKE</small>
-        <output>000%</output>
-      </div>
     </div>
   );
 }

@@ -235,22 +235,6 @@
     opacity 0.25s;
   pointer-events: none;
 }
-.line {
-  height: 1px;
-  background: #fff3;
-  margin-top: clamp(25px, 4.3svh, 78px);
-  display: none;
-}
-.pinned .line {
-  display: block;
-}
-.line i {
-  background: var(--heat);
-  display: block;
-  height: 2px;
-  transform-origin: left;
-  transform: scaleX(0.1);
-}
 .index-head {
   margin-bottom: 38px;
 }

@@ -44,12 +44,13 @@ export async function lighting(day, full, signal) {
 }
 
 export function glazing(name, x, y, z, width, height) {
-  const geometry = new PlaneGeometry(width, height);
+  const geometry = new PlaneGeometry(width, height, 1, 8);
   const rear = name === "sky";
   geometry.rotateY(rear ? Math.PI : 0);
   geometry.translate(x, y, z);
   const pane = new Mesh(geometry, new MeshBasicMaterial());
   pane.name = name;
+  pane.userData.glass = geometry.attributes.uv.array.slice();
   return pane;
 }
 export function mountGlass(scene) {

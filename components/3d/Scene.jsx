@@ -127,6 +127,7 @@ export default function Scene({
   return (
     <Canvas
       orthographic
+      resize={{ offsetSize: true, scroll: false }}
       camera={{
         position: [0, 0, 5],
         near: 0.1,

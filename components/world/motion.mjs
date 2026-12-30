@@ -23,10 +23,16 @@ const tilt = (
 
 // Rigid pivots match the Blender bones. Share the resulting model-space matrices
 // with the WebGL meshes and the depth-buffered worker.
-export function movements(t, events, flags, reduce = false, now = new Date()) {
-  // Pose the clay figures at twelve exposures per second, independently
-  // from the continuously interpolated camera.
-  const fps = 12;
+export function movements(
+  t,
+  events,
+  flags,
+  reduce = false,
+  now = new Date(),
+  fps = 12,
+) {
+  // Keep the worker's cheaper exposure rate independent of the camera.
+  // WebGL can animate the same pivots more often.
   if (!reduce) t = Math.floor(t * fps) / fps;
   const age = (id) => (reduce ? Infinity : t - (events[id] ?? -Infinity));
   const hit = (id, duration = 1) => pulse(age(id), duration);

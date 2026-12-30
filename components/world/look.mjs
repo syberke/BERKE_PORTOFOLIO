@@ -84,7 +84,7 @@ export function selected(point) {
   const part = point.part;
   if (part === "dial") return "radio";
   if (part === "drapeL" || part === "drapeR") return "drapes";
-  if (part === "sky") return "scope";
+  if (part === "sky" || part === "scope") return "scope";
   if (part === "bay") return "rain";
   return vistaObjects.find((o) =>
     o.at.every((v, i) => Math.abs(point[i] - v) <= o.box[i]),
@@ -111,7 +111,22 @@ export function turn(p, yaw, pitch) {
     p[6],
   ];
 }
+// Axis from scripts/studio/vista.py, converted from Blender Z-up.
+// Stay in front of the glass and zoom optically for the last few centimetres.
+export function ocular(distance, w, h) {
+  const length = Math.hypot(0.664, 0.558, 0.499);
+  const [x, y, z] = [0.664, 0.558, 0.499].map((n) => n / length);
+  const end = [0.714 - 1.73 * x, 3.04 - 1.73 * y, 8.164 - 1.73 * z];
+  return [
+    end[0] - distance * x,
+    end[1] - distance * y,
+    end[2] - distance * z,
+    ...end,
+    Math.min(distance * 0.88, 1.45) / factor(w / h),
+  ];
+}
 export function view(id, w, h, close = false) {
+  if (id === "ocular") return ocular(0.155, w, h);
   if (id === "inside" || id === "room") return focusPose(id, w, h);
   const base = close ? details[id] : stations.find((s) => s[0] === id)?.[2];
   if (!base) return frames.desk.slice();
@@ -150,4 +165,20 @@ export function approach(a, b, t) {
   }
   direction[6] = a[6] * Math.pow(b[6] / a[6], t);
   return direction;
+}
+
+// The eyepiece has a clear radius of about 0.11 studio units. Reveal the
+// approaching sky through that opening, then expand to cover the corners.
+export function lensRadius(t, w, h) {
+  if (t <= 0.54) return 0;
+  const x = Math.min(1, (t - 0.54) / 0.46);
+  const u = x * x * (3 - 2 * x);
+  const distance = 1.48 + (0.155 - 1.48) * u;
+  const glass = (0.11 * h) / (0.88 * distance);
+  const start = Math.min(1, x * 5);
+  const exit = Math.max(0, (x - 0.46) / 0.54);
+  return (
+    glass * start * start * (3 - 2 * start) +
+    Math.hypot(w, h) * 0.51 * exit ** 3
+  );
 }

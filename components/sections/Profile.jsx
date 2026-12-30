@@ -4,12 +4,16 @@ import { ArrowUpRight, ArrowUp, Check, Copy, Plus } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   profile,
+  current,
   certificates,
   experience,
   awards,
   skills,
 } from "../../data/portfolio";
 import { profilePhoto } from "../../data/media";
+import { CaseStudy } from "./Projects";
+import { Folder } from "lucide-react";
+import Link from "next/link";
 import Marquee from "../motion/Marquee";
 import { Star, Brand } from "./Identity";
 import Magnet from "../motion/Magnet";
@@ -54,10 +58,6 @@ export function About() {
   return (
     <section id="about" className="paper section">
       <div className="inset">
-        <span className="mono overline">
-          <i />
-          02 / About me
-        </span>
         <p className="manifesto">
           I build web applications, from the interface people see to the{" "}
           <span ref={highlight}>APIs</span> and databases behind it.
@@ -104,30 +104,30 @@ export function About() {
 }
 const groups = ["Experience & education", "Certifications", "Awards"];
 export function Journey() {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState([0]);
   const reduce = useReducedMotion();
   return (
     <section className="journey section inset" id="journey">
-      <span className="mono overline">
-        <i />
-        05 / Journey
-      </span>
       <h2>
         Background<em>.</em>
       </h2>
       {groups.map((title, i) => (
         <div className="group" key={title}>
           <button
-            aria-expanded={active === i}
+            aria-expanded={active.includes(i)}
             aria-controls={"panel" + i}
-            onClick={() => setActive((v) => (v === i ? -1 : i))}
+            onClick={() =>
+              setActive((v) =>
+                v.includes(i) ? v.filter((k) => k !== i) : [...v, i],
+              )
+            }
           >
             <span>{title}</span>
             <Plus />
           </button>
           <div id={"panel" + i}>
             <AnimatePresence initial={false}>
-              {active === i && (
+              {active.includes(i) && (
                 <motion.div
                   initial={{ height: 0 }}
                   animate={{ height: "auto" }}
@@ -172,6 +172,7 @@ export function Journey() {
   );
 }
 export function Contact() {
+  const [file, setFile] = useState(null);
   const [copied, setCopied] = useState("");
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -193,15 +194,42 @@ export function Contact() {
   return (
     <footer id="contact" className="section">
       <div className="inset">
-        <span className="mono overline">
-          <i />
-          06 / Contact
-        </span>
-        <h2>
-          <a href={"mailto:" + profile.email}>
-            <span>Let’s talk</span> <ArrowUpRight />
+        <div className="type-room">
+          <a className="type-wall left" href="#index">
+            Projects
           </a>
-        </h2>
+          <Link prefetch={false} className="type-wall right" href="/world">
+            Studio
+          </Link>
+          <h2>
+            <a href={"mailto:" + profile.email}>
+              <span>Let’s talk</span> <ArrowUpRight />
+            </a>
+          </h2>
+          <div className="desk-files">
+            {current.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setFile(p)}
+                aria-label={"Open " + p.name}
+              >
+                <Folder strokeWidth={1.25} />
+                <span>{p.name}</span>
+              </button>
+            ))}
+          </div>
+          <div aria-hidden="true" className="type-floor">
+            BERKE
+          </div>
+        </div>
+        {file && (
+          <CaseStudy
+            project={file}
+            items={current}
+            open={setFile}
+            close={() => setFile(null)}
+          />
+        )}
         <div className="details">
           <div>
             <a className="email" href={"mailto:" + profile.email}>
