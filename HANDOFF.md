@@ -31,6 +31,12 @@ Browser cloud memakai renderer CPU. Pengujian mencakup desktop dan pratinjau pon
 
 Pada branch `fix/studio-navigation`, `components/world/World.jsx` memilih tombol dari elemen ruangan yang aktif. Dengan begitu, ScrollSmoother bisa menyelesaikan pembaruan saat berpindah halaman tanpa mengakses ref lama. Dua putaran dari 3D Room ke Story dan kembali lewat Explore my room berhasil di browser lokal tanpa peringatan GSAP. Lint, pengecekan tipe, 14 tes, build Next.js dan ekspor statis juga lulus. Status merge dan URL deployment perbaikan ada di [PR #13](https://github.com/syberke/BERKE_PORTOFOLIO/pull/13).
 
+[PR #13](https://github.com/syberke/BERKE_PORTOFOLIO/pull/13) sudah digabung ke [c9e4a72](https://github.com/syberke/BERKE_PORTOFOLIO/commit/c9e4a7253dd8ee1f54757d71100bfc40f02df91f). Di [Vercel](https://vercel.com/qiageng-berkejaiysurrohmans-projects/jaisyporto/BA8nwpSFaDD7wyjC5gWNPXayrDxo) kedua mode bisa dibuka dan perpindahan bolak-balik tidak lagi memicu peringatan GSAP. Berkas JavaScript navigasi dan 15 aset produksi cocok dengan build lokal.
+
+## Transisi poster ke ruangan
+
+Di `app/stage.css`, latar dan gambar 3D kini muncul sebagai satu lapisan di atas poster. Ketika bingkai pertama tersedia, poster tetap menutupi layar selama transisi. Sebelumnya titik interaksi dan layar komputer sempat terlihat melayang di latar kosong. Bayangan lantai ikut memudar bersama ruangan. Posisi dan ukuran poster mengikuti lensa kamera. Uji visual berdampingan pada opasitas 8% dan 100% memperlihatkan monitor dan objek tetap di tempatnya. Perubahan berlaku di Story dan 3D Room. Status merge dan URL rilis terakhir ada di [PR transisi](https://github.com/syberke/BERKE_PORTOFOLIO/pulls?q=is%3Apr+head%3Afix%2Fstudio-crossfade).
+
 ## Resume prompt
 
-Baca HANDOFF.md, cek git status dan PR #13 (fix/studio-navigation). Lanjutkan dari main jika PR sudah digabung. Jika masih terbuka, cek branch kerja dan preview Vercel sebelum merge aman. Jalankan npm run check setelah perubahan. Cek /, /world, perpindahan Story ↔ 3D Room, /studio/studio.glb dan /media/pad.glb di jaisyporto.vercel.app. Pertahankan sumber fakta dari CV dan chat.
+Baca HANDOFF.md, cek git status dan PR fix/studio-crossfade. Lanjutkan dari main jika PR sudah digabung. Jika masih terbuka, cek branch kerja dan preview Vercel sebelum merge aman. Jalankan npm run check setelah perubahan. Cek tampilan awal / dan /world, perpindahan Story ↔ 3D Room, /studio/studio.glb dan /media/pad.glb di jaisyporto.vercel.app. Pertahankan sumber fakta dari CV dan chat.
