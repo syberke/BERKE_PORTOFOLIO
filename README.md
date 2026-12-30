@@ -18,7 +18,7 @@ npm run check
 npm start
 ```
 
-`check` runs ESLint, TypeScript with JS and JSX checking enabled, eleven Node tests, and the production Next.js build. For a portable static build, use `PORTFOLIO_STATIC=1 npm run build` and serve `out/`. On Vercel, use the Next.js preset with the repository root and leave `PORTFOLIO_STATIC` unset.
+`check` runs ESLint, TypeScript with JS and JSX checking enabled, the Node regression suite, and the production Next.js build. For a portable static build, use `PORTFOLIO_STATIC=1 npm run build` and serve `out/`. On Vercel, use the Next.js preset with the repository root and leave `PORTFOLIO_STATIC` unset.
 
 ## Editing guide
 
